@@ -1,4 +1,4 @@
-import { setupOverlay } from "../core/overlay.js";
+import { defineOverlay } from "../core/overlay.js";
 
 /**
  * Dialog — modal dialog using native <dialog>.
@@ -22,13 +22,12 @@ import { setupOverlay } from "../core/overlay.js";
  * `data-cu-dialog` on the <dialog> is required: without it the trigger still opens it, but close buttons,
  * backdrop click, the aria-labelledby / aria-describedby links and focus return are not wired up.
  */
-export function setupDialogs() {
-  setupOverlay({
-    triggerAttr: "data-cu-dialog-trigger",
-    dialogAttr: "data-cu-dialog",
-    closeAttrs: ["data-cu-dialog-close"],
-    closeOnBackdrop: true,
-    titleClass: "cu-dialog-title",
-    descClass: "cu-dialog-description",
-  });
-}
+export default defineOverlay({
+  name: "dialog",
+  triggerAttr: "data-cu-dialog-trigger",
+  dialogAttr: "data-cu-dialog",
+  closeAttrs: ["data-cu-dialog-close"],
+  closeOnBackdrop: true,
+  titleClass: "cu-dialog-title",
+  descClass: "cu-dialog-description",
+});

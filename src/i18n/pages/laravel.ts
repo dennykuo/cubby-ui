@@ -147,7 +147,7 @@ export const laravelPage: Record<
     dynamic: {
       heading: "Dynamic content",
       description:
-        "When loading HTML containing interactive components dynamically (Livewire, AJAX, etc.), re-initialize after the content is inserted:",
+        'When interactive components are added or replaced dynamically (Livewire — including <code class="cu-code">wire:navigate</code> and DOM morphing —, HTMX, AJAX), call <code class="cu-code">CubbyUI.observe()</code> once: added components are initialized and removed ones cleaned up automatically. <code class="cu-code">CubbyUI.refresh()</code> after each update also works.',
     },
 
     jsApi: {
@@ -248,7 +248,8 @@ export const laravelPage: Record<
 
     dynamic: {
       heading: "動態內容",
-      description: "透過 Livewire、AJAX 等方式動態載入含互動元件的 HTML 後，需重新初始化：",
+      description:
+        '互動元件由 Livewire（含 <code class="cu-code">wire:navigate</code> 與 DOM morph）、HTMX、AJAX 動態加入或替換時，呼叫一次 <code class="cu-code">CubbyUI.observe()</code>，之後新增的元件自動初始化、移除的元件自動清理；也可以在每次更新後呼叫 <code class="cu-code">CubbyUI.refresh()</code>。',
     },
 
     jsApi: {

@@ -1,19 +1,16 @@
 ---
-import { TOP_CLASS } from "../../config";
+// Generated from src/components/spec — do not edit (npm run spec:build)
 
 interface Props {
-	active?: boolean;
-	disabled?: boolean;
-	class?: string;
-	[key: string]: any;
+  active?: boolean;
+  disabled?: boolean;
+  class?: string;
+  [key: string]: any;
 }
 
 const { active = false, disabled = false, class: className, ...rest } = Astro.props;
-const baseClass = `${TOP_CLASS}-nav-item`;
-const activeClass = active ? `${TOP_CLASS}-nav-item-active` : "";
-const disabledClass = disabled ? `${TOP_CLASS}-nav-item-disabled` : "";
 ---
 
-<a class:list={[baseClass, activeClass, disabledClass, className]} aria-disabled={disabled || undefined} {...rest}>
-	<slot />
+<a class:list={["cu-nav-item", (active ? "cu-nav-item-active" : undefined), (disabled ? "cu-nav-item-disabled" : undefined), className]} aria-disabled={(disabled ? true : undefined)} {...rest}>
+  <slot />
 </a>

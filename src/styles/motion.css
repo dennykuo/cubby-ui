@@ -1,0 +1,11 @@
+/* 使用者偏好減少動態時，全域停用動畫與轉場（NPM 套件、分類 CSS 的 base.css 與 Tailwind 原始碼入口共用） */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

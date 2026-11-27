@@ -16,7 +16,7 @@
 
 /* Fills the space after the tags (placeholder + chevron); the focus ring is drawn on the control */
 .cu-multi-select-trigger {
-  @apply flex min-w-6 flex-1 cursor-pointer items-center gap-1 self-stretch bg-transparent text-left outline-none disabled:pointer-events-none;
+  @apply flex min-w-6 flex-1 cursor-pointer items-center gap-1 self-stretch bg-transparent text-start outline-none disabled:pointer-events-none;
 }
 
 .cu-multi-select-tags {
@@ -40,11 +40,11 @@
 }
 
 .cu-multi-select-icon {
-  @apply ml-auto size-4 shrink-0 text-muted-foreground/60;
+  @apply ms-auto size-4 shrink-0 text-muted-foreground/60;
 }
 
 .cu-multi-select-item {
-  @apply relative flex w-full cursor-pointer items-center rounded-md px-2 py-1.5 pl-8 text-sm transition-colors duration-150 outline-none hover:bg-accent hover:text-accent-foreground;
+  @apply relative flex w-full cursor-pointer items-center rounded-md px-2 py-1.5 ps-8 text-sm transition-colors duration-150 outline-none hover:bg-accent hover:text-accent-foreground;
 }
 
 .cu-multi-select-item-active {
@@ -56,7 +56,7 @@
 }
 
 .cu-multi-select-item-check {
-  @apply absolute left-2 size-4 text-primary;
+  @apply absolute start-2 size-4 text-primary;
 }
 
 /* Forced colors（Windows 高對比）：與 Combobox 相同，hover / 鍵盤高亮以系統選取色填滿，已選取以內框標示 */

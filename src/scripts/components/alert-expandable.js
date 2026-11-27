@@ -1,4 +1,4 @@
-import { track, restore } from "../core/registry.js";
+import { defineComponent } from "../core/component.js";
 
 // Alert Expandable
 /**
@@ -18,20 +18,16 @@ import { track, restore } from "../core/registry.js";
  *     </div>
  *   </div>
  */
-export function setupAlertExpandables() {
-  document.querySelectorAll("[data-cu-alert-expandable]").forEach(function (el) {
-    if (el._cuInit) {
-      restore("alertExpandables", el);
-      return;
-    }
-    el._cuInit = true;
-
-    var trigger = el.querySelector("[data-cu-alert-expand-trigger]");
-    var content = el.querySelector("[data-cu-alert-expandable-content]");
+export default defineComponent({
+  name: "alert-expandable",
+  selector: "[data-cu-alert-expandable]",
+  setup(el) {
+    const trigger = el.querySelector("[data-cu-alert-expand-trigger]");
+    const content = el.querySelector("[data-cu-alert-expandable-content]");
     if (!trigger || !content) return;
 
     trigger.addEventListener("click", function () {
-      var expanded = trigger.getAttribute("aria-expanded") === "true";
+      const expanded = trigger.getAttribute("aria-expanded") === "true";
       trigger.setAttribute("aria-expanded", String(!expanded));
       if (expanded) {
         content.removeAttribute("data-cu-expanded");
@@ -39,7 +35,5 @@ export function setupAlertExpandables() {
         content.setAttribute("data-cu-expanded", "");
       }
     });
-
-    track("alertExpandables", { el: el });
-  });
-}
+  },
+});

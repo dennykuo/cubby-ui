@@ -1,24 +1,16 @@
 ---
-import { TOP_CLASS } from "../../config";
+// Generated from src/components/spec — do not edit (npm run spec:build)
 
 interface Props {
-    active?: boolean;
-    disabled?: boolean;
-    class?: string;
-    [key: string]: any;
+  active?: boolean;
+  disabled?: boolean;
+  class?: string;
+  [key: string]: any;
 }
 
 const { active, disabled, class: className, ...rest } = Astro.props;
-const baseClass = `${TOP_CLASS}-toggle-group-item`;
-const activeClass = active ? `${baseClass}-active` : undefined;
 ---
 
-<button
-    type="button"
-    class:list={[baseClass, activeClass, className]}
-    disabled={disabled}
-    aria-pressed={active ? "true" : "false"}
-    {...rest}
->
-    <slot />
+<button type="button" class:list={["cu-toggle-group-item", (active ? "cu-toggle-group-item-active" : undefined), className]} disabled={disabled} aria-pressed={(active ? "true" : "false")} {...rest}>
+  <slot />
 </button>

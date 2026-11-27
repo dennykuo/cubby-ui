@@ -1,17 +1,17 @@
+import { defineComponent } from "../core/component.js";
 // ── Checkbox Group ────────────────────────────────────────────
-export function setupCheckboxGroups() {
-  document.querySelectorAll("[data-cu-checkbox-group]").forEach(function (group) {
-    if (group._cuInit) return;
-    group._cuInit = true;
-
-    var selectAll = /** @type {HTMLInputElement} */ (group.querySelector("[data-cu-checkbox-group-selectall]"));
+export default defineComponent({
+  name: "checkbox-group",
+  selector: "[data-cu-checkbox-group]",
+  setup(group) {
+    const selectAll = /** @type {HTMLInputElement} */ (group.querySelector("[data-cu-checkbox-group-selectall]"));
     if (!selectAll) return;
 
-    var items = /** @type {NodeListOf<HTMLInputElement>} */ (group.querySelectorAll("[data-cu-checkbox-group-item]"));
+    const items = /** @type {NodeListOf<HTMLInputElement>} */ (group.querySelectorAll("[data-cu-checkbox-group-item]"));
 
     function updateSelectAll() {
-      var total = items.length;
-      var checked = 0;
+      const total = items.length;
+      let checked = 0;
       items.forEach(function (cb) {
         if (cb.checked) checked++;
       });
@@ -20,7 +20,7 @@ export function setupCheckboxGroups() {
     }
 
     selectAll.addEventListener("change", function () {
-      var state = selectAll.checked;
+      const state = selectAll.checked;
       items.forEach(function (cb) {
         if (!cb.disabled) cb.checked = state;
       });
@@ -31,5 +31,5 @@ export function setupCheckboxGroups() {
     });
 
     updateSelectAll();
-  });
-}
+  },
+});

@@ -1,16 +1,15 @@
 ---
-import { TOP_CLASS } from "../../config";
+// Generated from src/components/spec — do not edit (npm run spec:build)
 
 interface Props {
-    value?: string;
-    class?: string;
-    [key: string]: any;
+  value?: string;
+  class?: string;
+  [key: string]: any;
 }
 
 const { value, class: className, ...rest } = Astro.props;
-const baseClass = `${TOP_CLASS}-command-item`;
 ---
 
-<div class:list={[baseClass, className]} data-cu-command-item data-cu-command-value={value} {...rest}>
-    <slot />
+<div class:list={["cu-command-item", className]} data-cu-command-item data-cu-command-value={value} {...rest}>
+  <slot />
 </div>

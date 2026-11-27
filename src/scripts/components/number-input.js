@@ -1,4 +1,4 @@
-import { track, restore } from "../core/registry.js";
+import { defineComponent } from "../core/component.js";
 import { roundToStep, clampValue } from "../core/utils.js";
 
 /**
@@ -16,26 +16,22 @@ import { roundToStep, clampValue } from "../core/utils.js";
  * - On blur, sanitizes input: non-numeric → 0, then clamps and rounds to step.
  * - ARIA: adds role="spinbutton" + aria-valuemin/max/now automatically.
  */
-export function setupNumberInputs() {
-  document.querySelectorAll("[data-cu-number-input]").forEach(function (container) {
-    if (container._cuInit) {
-      restore("numberInputs", container);
-      return;
-    }
-    container._cuInit = true;
-
-    var field = /** @type {HTMLInputElement} */ (container.querySelector("[data-cu-number-field]"));
-    var decrement = container.querySelector("[data-cu-number-decrement]");
-    var increment = container.querySelector("[data-cu-number-increment]");
+export default defineComponent({
+  name: "number-input",
+  selector: "[data-cu-number-input]",
+  setup(container) {
+    const field = /** @type {HTMLInputElement} */ (container.querySelector("[data-cu-number-field]"));
+    const decrement = container.querySelector("[data-cu-number-decrement]");
+    const increment = container.querySelector("[data-cu-number-increment]");
     if (!field) return;
 
-    var getStep = function () {
+    const getStep = function () {
       return Number(field.step) || 1;
     };
-    var getMin = function () {
+    const getMin = function () {
       return field.min !== "" ? Number(field.min) : -Infinity;
     };
-    var getMax = function () {
+    const getMax = function () {
       return field.max !== "" ? Number(field.max) : Infinity;
     };
 
@@ -50,8 +46,8 @@ export function setupNumberInputs() {
 
     decrement &&
       decrement.addEventListener("click", function () {
-        var current = Number(field.value) || 0;
-        var next = roundToStep(current - getStep(), getStep());
+        const current = Number(field.value) || 0;
+        const next = roundToStep(current - getStep(), getStep());
         if (next >= getMin()) {
           field.value = String(next);
           field.dispatchEvent(new Event("input", { bubbles: true }));
@@ -60,8 +56,8 @@ export function setupNumberInputs() {
 
     increment &&
       increment.addEventListener("click", function () {
-        var current = Number(field.value) || 0;
-        var next = roundToStep(current + getStep(), getStep());
+        const current = Number(field.value) || 0;
+        const next = roundToStep(current + getStep(), getStep());
         if (next <= getMax()) {
           field.value = String(next);
           field.dispatchEvent(new Event("input", { bubbles: true }));
@@ -70,7 +66,7 @@ export function setupNumberInputs() {
 
     // Sanitize manual input on blur: filter non-numeric, clamp to min/max, round to step
     field.addEventListener("change", function () {
-      var raw = field.value.trim();
+      const raw = field.value.trim();
       if (raw === "" || isNaN(Number(raw))) {
         field.value = String(clampValue(0, getMin(), getMax()));
       } else {
@@ -78,7 +74,5 @@ export function setupNumberInputs() {
       }
       field.dispatchEvent(new Event("input", { bubbles: true }));
     });
-
-    track("numberInputs", { el: container });
-  });
-}
+  },
+});

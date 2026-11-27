@@ -1,4 +1,4 @@
-import { track, restore } from "../core/registry.js";
+import { defineComponent } from "../core/component.js";
 
 // Tour / Spotlight
 /**
@@ -13,17 +13,14 @@ import { track, restore } from "../core/registry.js";
  *
  * Step format: { target: CSS selector, title, description, placement?: top|bottom|left|right }
  */
-export function setupTours() {
-  document.querySelectorAll("[data-cu-tour]").forEach(function (el) {
-    if (el._cuInit) {
-      restore("tours", el);
-      return;
-    }
-    el._cuInit = true;
-
-    var stepsAttr = el.getAttribute("data-cu-tour-steps");
+export default defineComponent({
+  name: "tour",
+  selector: "[data-cu-tour]",
+  events: ["complete"],
+  setup(el, ctx) {
+    const stepsAttr = el.getAttribute("data-cu-tour-steps");
     if (!stepsAttr) return;
-    var steps;
+    let steps;
     try {
       steps = JSON.parse(stepsAttr);
     } catch (_) {
@@ -31,14 +28,14 @@ export function setupTours() {
     }
     if (!steps.length) return;
 
-    var overlay = null;
-    var tooltip = null;
-    var spotlight = null;
-    var currentTarget = null;
+    let overlay = null;
+    let tooltip = null;
+    let spotlight = null;
+    let currentTarget = null;
 
     function show(index) {
-      var step = steps[index];
-      var targetEl = document.querySelector(step.target);
+      const step = steps[index];
+      const targetEl = document.querySelector(step.target);
       if (!targetEl) return;
 
       currentTarget = targetEl;
@@ -59,41 +56,41 @@ export function setupTours() {
         document.body.appendChild(tooltip);
       }
 
-      var rect = targetEl.getBoundingClientRect();
-      var pad = 8;
+      const rect = targetEl.getBoundingClientRect();
+      const pad = 8;
       spotlight.style.top = rect.top + window.scrollY - pad + "px";
       spotlight.style.left = rect.left + window.scrollX - pad + "px";
       spotlight.style.width = rect.width + pad * 2 + "px";
       spotlight.style.height = rect.height + pad * 2 + "px";
 
-      var placement = step.placement || "bottom";
+      const placement = step.placement || "bottom";
       while (tooltip.firstChild) tooltip.removeChild(tooltip.firstChild);
 
-      var titleEl = document.createElement("div");
+      const titleEl = document.createElement("div");
       titleEl.className = "cu-tour-tooltip-title";
       titleEl.textContent = step.title || "";
       tooltip.appendChild(titleEl);
 
       if (step.description) {
-        var descEl = document.createElement("div");
+        const descEl = document.createElement("div");
         descEl.className = "cu-tour-tooltip-description";
         descEl.textContent = step.description;
         tooltip.appendChild(descEl);
       }
 
-      var footer = document.createElement("div");
+      const footer = document.createElement("div");
       footer.className = "cu-tour-tooltip-footer";
 
-      var progress = document.createElement("div");
+      const progress = document.createElement("div");
       progress.className = "cu-tour-tooltip-progress";
       progress.textContent = index + 1 + " / " + steps.length;
       footer.appendChild(progress);
 
-      var actions = document.createElement("div");
+      const actions = document.createElement("div");
       actions.className = "cu-tour-tooltip-actions";
 
       if (index > 0) {
-        var prevBtn = document.createElement("button");
+        const prevBtn = document.createElement("button");
         prevBtn.className = "cu-button cu-button-ghost cu-button-sm";
         prevBtn.textContent = "Back";
         prevBtn.addEventListener("click", function () {
@@ -104,7 +101,7 @@ export function setupTours() {
       }
 
       if (index < steps.length - 1) {
-        var nextBtn = document.createElement("button");
+        const nextBtn = document.createElement("button");
         nextBtn.className = "cu-button cu-button-default cu-button-sm";
         nextBtn.textContent = "Next";
         nextBtn.addEventListener("click", function () {
@@ -113,7 +110,7 @@ export function setupTours() {
         });
         actions.appendChild(nextBtn);
       } else {
-        var doneBtn = document.createElement("button");
+        const doneBtn = document.createElement("button");
         doneBtn.className = "cu-button cu-button-default cu-button-sm";
         doneBtn.textContent = "Done";
         doneBtn.addEventListener("click", function () {
@@ -126,7 +123,7 @@ export function setupTours() {
       tooltip.appendChild(footer);
 
       // Position tooltip
-      var tRect = tooltip.getBoundingClientRect();
+      const tRect = tooltip.getBoundingClientRect();
       if (placement === "bottom") {
         tooltip.style.top = rect.bottom + window.scrollY + 12 + "px";
         tooltip.style.left = rect.left + window.scrollX + rect.width / 2 - tRect.width / 2 + "px";
@@ -156,7 +153,7 @@ export function setupTours() {
       overlay = null;
       tooltip = null;
       spotlight = null;
-      el.dispatchEvent(new CustomEvent("cu:tour:complete", { bubbles: true }));
+      ctx.emit("complete");
     }
 
     // Auto-start if data-cu-tour-auto is present
@@ -169,6 +166,6 @@ export function setupTours() {
       show(0);
     });
 
-    track("tours", { el: el, close: close });
-  });
-}
+    return { start: () => show(0), close: close, suspend: close };
+  },
+});

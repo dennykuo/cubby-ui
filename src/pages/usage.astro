@@ -7,31 +7,45 @@ import { usagePage } from "@/i18n/pages/usage";
 const locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(usagePage, locale);
 
-const cdnCssCode = `<link rel="stylesheet" href="https://unpkg.com/cubby-ui/dist/core/cubby-ui.min.css" />`;
+const cdnCssCode = `<link rel="stylesheet" href="https://unpkg.com/cubby-ui@0.5/dist/core/cubby-ui.min.css" />`;
 
-const cdnJsCode = `<script src="https://unpkg.com/cubby-ui/dist/core/cubby-ui.min.js"><\/script>`;
+const cdnJsCode = `<!-- data-cu-observe: also set up components added later (Livewire, HTMX, Turbo) -->
+<script src="https://unpkg.com/cubby-ui@0.5/dist/core/cubby-ui.min.js" data-cu-observe><\/script>`;
 
 const cdnJsdelivrCode = `<!-- CSS -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cubby-ui/dist/core/cubby-ui.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cubby-ui@0.5/dist/core/cubby-ui.min.css" />
 
 <!-- JS -->
-<script src="https://cdn.jsdelivr.net/npm/cubby-ui/dist/core/cubby-ui.min.js"><\/script>`;
+<script src="https://cdn.jsdelivr.net/npm/cubby-ui@0.5/dist/core/cubby-ui.min.js"><\/script>`;
 
 const npmInstallCode = `npm install cubby-ui`;
 
-const npmUsageCode = `// Import CSS (in your main JS/TS file)
+const npmUsageCode = `// Everything (in your main JS/TS file)
 import 'cubby-ui/css';
+import 'cubby-ui'; // interactive components, auto-initialized
 
-// Import JS for interactive components
-import 'cubby-ui';`;
+// …or only what you use
+import 'cubby-ui/css/base';     // required: preflight, tokens, focus, reduced motion
+import 'cubby-ui/css/overlay';  // typography, basic, forms, data-display, feedback, overlay, navigation, content, layout, ai
+import { register, init } from 'cubby-ui/esm/core';
+import dropdown from 'cubby-ui/esm/components/dropdown';
+register(dropdown);
+init();`;
 
 const manualCssImportCode = `@import "tailwindcss";
+/* Design tokens + component styles, compiled by your Tailwind */
+@import "cubby-ui/tailwind.css";
 
-/* Design tokens (colors, fonts, etc.) */
-@import "./cubby-ui/theme.css";
+/* Override any token */
+@theme {
+  --color-primary: oklch(0.55 0.2 260);
+}`;
 
-/* Cubby UI component styles */
-@import "./cubby-ui/components.css";`;
+const jsApiCode = `CubbyUI.observe();                 // auto-init components added later, clean up removed ones
+CubbyUI.get(el).open();             // overlays: open() / close() / toggle() / isOpen()
+
+el.addEventListener("cu:dropdown:open", () => { /* … */ });
+el.addEventListener("cu:multi-select:change", (e) => console.log(e.detail.selected));`;
 
 const manualHtmlCode = `<!DOCTYPE html>
 <html lang="en">
@@ -190,7 +204,7 @@ const darkModeCode = `<html class="dark">
       <!-- NPM -->
       <div class="space-y-3">
         <h3 class="text-base font-medium">{t.npm.heading}</h3>
-        <p class="text-sm text-muted-foreground">{t.npm.description}</p>
+        <p class="text-sm text-muted-foreground" set:html={t.npm.description} />
         <div class="rounded-xl border border-border bg-muted/20 overflow-hidden">
           <div class="flex items-center px-4 py-2.5 border-b border-border/40">
             <span class="text-[11px] font-medium tracking-wider text-muted-foreground/60">Bash</span>
@@ -528,6 +542,28 @@ const darkModeCode = `<html class="dark">
           <Code code={darkModeCode} lang="html" />
         </div>
       </div>
+    </section>
+
+    <!-- JavaScript API & dynamic content -->
+    <section class="space-y-4">
+      <h2 class="text-lg font-semibold tracking-tight">{t.jsApi.heading}</h2>
+      <p class="text-base text-muted-foreground leading-relaxed" set:html={t.jsApi.description} />
+      <p class="text-base text-muted-foreground leading-relaxed" set:html={t.jsApi.events} />
+      <div class="rounded-xl border border-border bg-muted/20 overflow-hidden">
+        <div class="flex items-center px-4 py-2.5 border-b border-border/40">
+          <span class="text-[11px] font-medium tracking-wider text-muted-foreground/60">JavaScript</span>
+        </div>
+        <div class="px-4 py-3">
+          <Code code={jsApiCode} lang="js" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Browser support -->
+    <section class="space-y-4">
+      <h2 class="text-lg font-semibold tracking-tight">{t.browserSupport.heading}</h2>
+      <p class="text-base text-muted-foreground leading-relaxed" set:html={t.browserSupport.description} />
+      <p class="text-base text-muted-foreground leading-relaxed" set:html={t.browserSupport.rtl} />
     </section>
   </div>
 </Layout>

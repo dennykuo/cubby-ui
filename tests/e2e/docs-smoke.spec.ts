@@ -469,6 +469,36 @@ test.describe("docs theme toggle", () => {
   }
 });
 
+// ── 元件預覽的 RTL 切換：iframe 的 <html dir> 跟著切換，元件 CSS 以邏輯屬性鏡像 ──
+test.describe("docs preview direction", () => {
+  test("RTL 按鈕切換預覽 iframe 的 dir，Blockquote 的線改到右側", async ({ page }) => {
+    await page.route("**/*", (route) => {
+      route.request().url().startsWith(origin) ? route.continue() : route.abort();
+    });
+    await page.goto(baseURL + "/components/blockquote/", { waitUntil: "load" });
+
+    const preview = page.locator("[data-cu-component-preview]").first();
+    const toggle = preview.locator("[data-cu-preview-dir]");
+    const frame = preview.frameLocator("[data-cu-preview-iframe]");
+    const quote = frame.locator(".cu-blockquote").first();
+    await expect(quote).toBeVisible();
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    await expect(frame.locator("html")).toHaveAttribute("dir", "ltr");
+    const border = (side: "left" | "right") =>
+      quote.evaluate((el, s) => getComputedStyle(el).getPropertyValue(`border-${s}-width`), side);
+    expect(await border("left")).not.toBe("0px");
+
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await expect(frame.locator("html")).toHaveAttribute("dir", "rtl");
+    await expect.poll(() => border("right")).not.toBe("0px");
+    expect(await border("left")).toBe("0px");
+
+    await toggle.click();
+    await expect(frame.locator("html")).toHaveAttribute("dir", "ltr");
+  });
+});
+
 // ── 範例頁的 <dialog>：含 Cubby 關閉按鈕時必須帶對應的根屬性，否則可開啟但關閉按鈕無效 ──
 test.describe("docs example dialogs", () => {
   const examplePages = pages.filter((p) => p.startsWith("/examples/"));

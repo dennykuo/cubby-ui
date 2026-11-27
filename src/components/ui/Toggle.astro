@@ -1,22 +1,19 @@
 ---
-import { TOP_CLASS } from "../../config";
+// Generated from src/components/spec — do not edit (npm run spec:build)
 
 interface Props {
-    size?: "default" | "sm" | "lg";
-    class?: string;
-    [key: string]: any;
+  size?: "default" | "sm" | "lg";
+  class?: string;
+  [key: string]: any;
 }
 
 const { size = "default", class: className, ...rest } = Astro.props;
-
-const getSizeClass = (s: string) =>
-    s === "default" ? `${TOP_CLASS}-toggle` : `${TOP_CLASS}-toggle ${TOP_CLASS}-toggle-${s}`;
 ---
 
-<label class:list={[`${TOP_CLASS}-toggle-wrapper`, className]}>
-    <input type="checkbox" class={`${TOP_CLASS}-toggle-input`} {...rest} />
-    <span class={getSizeClass(size)}>
-        <span class={`${TOP_CLASS}-toggle-thumb`}></span>
-    </span>
-    <slot />
+<label class:list={["cu-toggle-wrapper", className]}>
+  <input type="checkbox" class="cu-toggle-input" {...rest} />
+  <span class:list={["cu-toggle", ((size !== "default") ? `cu-toggle-${size}` : undefined)]}>
+    <span class="cu-toggle-thumb"></span>
+  </span>
+  <slot />
 </label>

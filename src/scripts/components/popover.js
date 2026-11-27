@@ -1,5 +1,6 @@
-import { track, restore } from "../core/registry.js";
-import { genId } from "../core/utils.js";
+import { defineComponent } from "../core/component.js";
+import { createFloating } from "../core/floating.js";
+import { focusWithinOrLost, genId } from "../core/utils.js";
 
 /**
  * Popover — click-triggered floating content panel.
@@ -18,16 +19,13 @@ import { genId } from "../core/utils.js";
  * - Closes on outside click or Escape key.
  * - ARIA: aria-haspopup="dialog" + aria-expanded + aria-controls auto-set.
  */
-export function setupPopovers() {
-  document.querySelectorAll("[data-cu-popover]").forEach(function (popover) {
-    if (popover._cuInit) {
-      restore("popovers", popover);
-      return;
-    }
-    popover._cuInit = true;
-
-    var trigger = popover.querySelector("[data-cu-popover-trigger]");
-    var content = popover.querySelector("[data-cu-popover-content]");
+export default defineComponent({
+  name: "popover",
+  selector: "[data-cu-popover]",
+  events: ["open", "close"],
+  setup(popover, ctx) {
+    const trigger = popover.querySelector("[data-cu-popover-trigger]");
+    const content = popover.querySelector("[data-cu-popover-content]");
     if (!trigger || !content) return;
 
     // ARIA setup
@@ -37,10 +35,40 @@ export function setupPopovers() {
     trigger.setAttribute("aria-controls", content.id);
 
     content.setAttribute("hidden", "");
+    const floating = createFloating(content, trigger, { offset: 8 });
+
+    function isOpen() {
+      return !content.hasAttribute("hidden");
+    }
+    function open() {
+      if (isOpen()) return;
+      content.removeAttribute("hidden");
+      trigger.setAttribute("aria-expanded", "true");
+      floating.show();
+      ctx.emit("open");
+    }
+    function close() {
+      if (!isOpen()) return;
+      floating.hide();
+      content.setAttribute("hidden", "");
+      trigger.setAttribute("aria-expanded", "false");
+      ctx.emit("close");
+    }
+
     trigger.addEventListener("click", function () {
-      content.toggleAttribute("hidden");
-      trigger.setAttribute("aria-expanded", String(!content.hasAttribute("hidden")));
+      if (isOpen()) close();
+      else open();
     });
-    track("popovers", { el: popover, trigger: trigger, content: content });
-  });
-}
+    ctx.on("click", function (e) {
+      if (!popover.contains(e.target)) close();
+    });
+    ctx.on("keydown", function (e) {
+      if (e.key !== "Escape" || !isOpen()) return;
+      const restore = focusWithinOrLost(content);
+      close();
+      if (restore) trigger.focus();
+    });
+
+    return { open: open, close: close, toggle: () => (isOpen() ? close() : open()), isOpen: isOpen, suspend: close };
+  },
+});

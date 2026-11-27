@@ -1,14 +1,12 @@
 ---
-import type { HTMLAttributes } from "astro/types";
-import { TOP_CLASS } from "../../config";
+// Generated from src/components/spec — do not edit (npm run spec:build)
 
-// type 固定為 radio
-interface Props extends Omit<HTMLAttributes<"input">, "type"> {
-	class?: string;
+interface Props {
+  class?: string;
+  [key: string]: any;
 }
 
 const { class: className, ...rest } = Astro.props;
-const baseClass = `${TOP_CLASS}-radio`;
 ---
 
-<input type="radio" class:list={[baseClass, className]} {...rest} />
+<input class:list={["cu-radio", className]} type="radio" {...rest} />

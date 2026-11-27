@@ -35,7 +35,7 @@ export const popoverPage: Record<
       topPosition: {
         title: "Top Position",
         description:
-          'Add <code class="cu-code">bottom-full mb-2</code> utility classes to the content to position above the trigger.',
+          'Add <code class="cu-code">data-cu-placement="top"</code> to the content to prefer the side above the trigger (<code class="cu-code">top-end</code> / <code class="cu-code">bottom-end</code> align to the end). The panel opens in the top layer, so <code class="cu-code">overflow</code> containers never clip it, and it flips to the other side when there is not enough room.',
       },
       sizes: {
         title: "Sizes",
@@ -76,7 +76,7 @@ export const popoverPage: Record<
       topPosition: {
         title: "上方位置",
         description:
-          '在內容元素上加上 <code class="cu-code">bottom-full mb-2</code> 工具類別，使其定位在觸發元素上方。',
+          '在內容元素加上 <code class="cu-code">data-cu-placement="top"</code>，優先顯示在觸發元素上方（<code class="cu-code">top-end</code> / <code class="cu-code">bottom-end</code> 改為對齊尾端）。面板在 top layer 開啟，不會被 <code class="cu-code">overflow</code> 容器裁切，空間不足時會翻到另一側。',
       },
       sizes: {
         title: "尺寸",

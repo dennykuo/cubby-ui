@@ -110,6 +110,7 @@ const PART_ROOT: Record<string, string> = {
   "data-cu-alert-dialog-action": "[data-cu-alert-dialog]",
   "data-cu-popover-trigger": "[data-cu-popover]",
   "data-cu-popover-content": "[data-cu-popover]",
+  "data-cu-hover-card-trigger": "[data-cu-hover-card]",
   "data-cu-menubar-menu": "[data-cu-menubar]",
   "data-cu-menubar-trigger": "[data-cu-menubar-menu]",
   "data-cu-menubar-content": "[data-cu-menubar-menu]",
@@ -194,6 +195,7 @@ const ROOT_PARTS: Record<string, string[]> = {
   "[data-cu-number-input]": ["[data-cu-number-field]"],
   "[data-cu-dropzone]": ["[data-cu-dropzone-input]"],
   "[data-cu-popover]": ["[data-cu-popover-trigger]", "[data-cu-popover-content]"],
+  "[data-cu-hover-card]": [".cu-hover-card-content"],
   "[data-cu-menubar]": ["[data-cu-menubar-menu]"],
   "[data-cu-menubar-menu]": ["[data-cu-menubar-trigger]", "[data-cu-menubar-content]"],
   "[data-cu-transfer-list]": ['[data-cu-transfer-panel="left"]', '[data-cu-transfer-panel="right"]'],
@@ -559,6 +561,15 @@ type Probe = (page: Page, root: Locator) => Promise<string | void>;
 
 const hiddenAttr = async (loc: Locator) => (await loc.getAttribute("hidden")) !== null;
 const isShown = async (loc: Locator) => !(await hiddenAttr(loc)) && (await loc.isVisible());
+/** 等到顯示 / 隱藏（有延遲開關的元件，例如 Hover Card 的 data-cu-hover-card-delay）；逾時回傳 false */
+const becomes = async (loc: Locator, shown: boolean, timeout = 1500) => {
+  try {
+    await expect.poll(() => isShown(loc), { timeout }).toBe(shown);
+    return true;
+  } catch {
+    return false;
+  }
+};
 
 /** 以鍵盤啟動（聚焦後按 Enter），模擬鍵盤使用者 */
 async function pressEnterOn(page: Page, loc: Locator) {
@@ -772,12 +783,26 @@ const PROBES: Array<{ selector: string; run: Probe }> = [
     },
   },
   {
+    selector: "[data-cu-hover-card]",
+    run: async (page, root) => {
+      const content = root.locator(".cu-hover-card-content").first();
+      const trigger = root.locator("[data-cu-hover-card-trigger], :scope > :not(.cu-hover-card-content)").first();
+      await trigger.focus();
+      // JS 模式延遲開啟（預設 200ms），關閉有 opacity / visibility 轉場
+      if (!(await becomes(content, true))) return "以鍵盤聚焦 trigger 後 hover card 沒有開啟";
+      await page.keyboard.press("Escape");
+      if (!(await becomes(content, false))) return "按 Escape 後 hover card 沒有關閉";
+    },
+  },
+  {
     selector: "[data-cu-menubar]",
     run: async (page, root) => {
       const menu = root.locator("[data-cu-menubar-menu]").first();
       await pressEnterOn(page, menu.locator("[data-cu-menubar-trigger]").first());
       if (!(await isShown(menu.locator("[data-cu-menubar-content]").first())))
         return "以鍵盤（Enter）啟動 trigger 後選單沒有開啟";
+      await page.keyboard.press("Escape");
+      if (await isShown(menu.locator("[data-cu-menubar-content]").first())) return "按 Escape 後選單沒有關閉";
     },
   },
   {

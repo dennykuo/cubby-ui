@@ -38,10 +38,23 @@ All classes use the `cu-` prefix.
 Interactive components are initialized automatically on `DOMContentLoaded`.
 
 ```js
-CubbyUI.init()     // Initialize all interactive components. Safe to call repeatedly.
-CubbyUI.destroy()  // Clear internal tracking arrays (use before SPA route transition).
-CubbyUI.refresh()  // Remove stale refs + re-init (use after dynamic content updates).
+CubbyUI.init(root?)     // Initialize registered components (whole document, or only inside root). Safe to call repeatedly.
+CubbyUI.destroy()       // Stop tracking everything + remove document-level listeners (before an SPA route change). init() re-registers.
+CubbyUI.refresh()       // Untrack removed elements + re-init (after dynamic content updates).
+CubbyUI.observe(root?)  // Watch DOM mutations: added components init automatically, removed ones are untracked (Livewire / HTMX / Turbo).
+CubbyUI.unobserve()
+CubbyUI.get(el, name?)  // Component instance: overlays expose open() / close() / toggle() / isOpen(); Tabs select(value).
+CubbyUI.register(CubbyUI.defineComponent({ name, selector, setup(el, ctx) { … } }))  // Custom components share the same lifecycle.
+CubbyUI.DATA_ATTRS      // Every data-* attribute name (also a named export).
 ```
+
+Auto-observe: add `data-cu-observe` to the `<script src="cubby-ui.js">` tag or to `<html>`.
+
+On-demand ESM (bundlers): `import { register, init } from "cubby-ui/esm/core"; import dropdown from "cubby-ui/esm/components/dropdown"; register(dropdown); init();` — `cubby-ui/esm` is the full build with auto-init.
+
+Events: every component dispatches bubbling, cancelable `cu:<component>:<event>` CustomEvents on its root, named like its `data-cu-<component>` attribute (e.g. `cu:multi-select:change`, `cu:sortable-list:change`). Overlays (Dropdown, Popover, Menubar, Combobox, Multi Select, Date Picker, Context Menu, Command Palette, Dialog, Drawer, Alert Dialog, Mobile Nav, Speed Dial, Hover Card) fire `cu:<component>:open` / `cu:<component>:close`.
+
+Browser support: Baseline 2024 (Chrome / Edge 120+, Firefox 121+, Safari 17.2+).
 
 Interactive components use `data-*` attributes — no JS calls required for markup-driven usage.
 
@@ -63,6 +76,8 @@ Semantic color tokens (CSS variables, use in Tailwind or plain CSS):
 
 Dark mode: add `.dark` class on `<html>` or `<body>`.
 
+Right-to-left: component CSS uses logical properties — set `dir="rtl"` on `<html>` (or a container) and paddings, icons, close buttons and corner rounding mirror automatically. Classes named after a physical side (`cu-drawer-left` / `right`, Toast position classes) keep their side.
+
 Forced colors (Windows High Contrast): built in, no extra markup. `:focus-visible` gets a `Highlight` outline (box-shadow rings are dropped), selected / highlighted items (tabs, segmented control, toggle group, pagination, nav, sidebar, menus, listbox options, calendar selected day, completed steps) fill with `Highlight` / `HighlightText`, surfaces drawn only by background (solid buttons, badges, tags, chat bubbles, tooltips, progress tracks) get a border or outline, and color-as-content (chart series, color picker, image compare) keeps its author colors. Semantic variant hues (success / warning / destructive) cannot survive forced colors, so keep their meaning in text or an icon. When you style your own state classes, do the same inside `@media (forced-colors: active)`.
 
 ---
@@ -82,8 +97,8 @@ Forced colors (Windows High Contrast): built in, no extra markup. `:focus-visibl
 
 **Paragraph**
 ```html
-<p class="cu-paragraph">Body text</p>
-<p class="cu-paragraph cu-paragraph-lead">Lead paragraph (larger)</p>
+<p class="cu-p">Body text</p>
+<p class="cu-p cu-p-lead">Lead paragraph (larger)</p>
 ```
 
 **Kbd** — keyboard shortcut badge
@@ -207,16 +222,16 @@ Requires explicit direction class.
 ```
 
 **Avatar**
-Sizes: `cu-avatar-sm`, `cu-avatar-lg`, `cu-avatar-xl`
+Sizes (required): `cu-avatar-sm`, `cu-avatar-md`, `cu-avatar-lg`
 Status: `cu-avatar-status` + `cu-avatar-status-online` / `cu-avatar-status-offline` / `cu-avatar-status-busy` / `cu-avatar-status-away`
 Forced colors (Windows High Contrast): the status dot switches from hue to shape — online filled, offline hollow, busy filled with a bar, away half-filled. Still state the status in text (e.g. a visually hidden label) for screen readers.
 Shape: `cu-avatar-square` (rounded-lg instead of rounded-full)
 Ring: `cu-avatar-ring`
 ```html
-<div class="cu-avatar">
+<span class="cu-avatar cu-avatar-md">
   <img class="cu-avatar-image" src="photo.jpg" alt="User">
   <span class="cu-avatar-fallback">AB</span>
-</div>
+</span>
 ```
 
 **Badge**
@@ -401,15 +416,17 @@ Styles apply only via `.cu-toggle-input + .cu-toggle`: never put `cu-toggle` on 
 
 **Search Input**
 ```html
-<div class="cu-search-input-wrapper">
-  <input type="search" class="cu-search-input" placeholder="Search...">
+<div class="cu-input-search">
+  <svg class="cu-input-search-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+  <input type="search" class="cu-input-search-field" placeholder="Search..." aria-label="Search">
 </div>
 ```
 
 **File Input**
 ```html
-<div class="cu-file-input-wrapper">
-  <input type="file" class="cu-file-input">
+<div class="cu-form-group">
+  <label class="cu-label" for="avatar">Avatar</label>
+  <input type="file" class="cu-input-file" id="avatar">
 </div>
 ```
 
@@ -500,7 +517,7 @@ A11y (APG Date Picker Dialog + grid, set by JS): trigger `aria-haspopup="dialog"
 
 **Multi Select** ⚡ Interactive — multiple selection with tags
 Key data attributes: `data-cu-multi-select`, `data-cu-multi-select-trigger`, `data-cu-multi-select-content`, `data-cu-multi-select-input`, `data-cu-multi-select-item` (with `data-cu-value`), `data-cu-multi-select-tags`, `data-cu-multi-select-placeholder`, `data-cu-multi-select-list`, `data-cu-multi-select-empty`
-Search debounce (optional): `data-cu-multi-select-debounce="300"` on the root delays filtering until typing pauses for N ms (default: filter on every keystroke). Clearing the query, arrow keys and Enter apply pending filtering immediately. Events: `cu:multiselect:change` (`{ selected }`), `cu:multiselect:search` (`{ query }`, fired when the applied query changes — use it for remote search).
+Search debounce (optional): `data-cu-multi-select-debounce="300"` on the root delays filtering until typing pauses for N ms (default: filter on every keystroke). Clearing the query, arrow keys and Enter apply pending filtering immediately. Events: `cu:multi-select:change` (`{ selected }`), `cu:multi-select:search` (`{ query }`, fired when the applied query changes — use it for remote search).
 Trigger: a `<button type="button">` — a `<div>` trigger cannot be focused or opened with the keyboard. Pre-select items with `cu-multi-select-item-active`; selected tags (with remove buttons) are rendered by JS into `data-cu-multi-select-tags`.
 Structure: `cu-multi-select-control` (the box) holds the tags container `data-cu-multi-select-tags` and the trigger `<button>` as SIBLINGS — tags carry their own remove `<button type="button">`, so never put the tags inside the trigger (markup from earlier versions that does is restructured on init). The placeholder lives in the trigger; leave the tags container empty (JS renders tags, it collapses while empty). Clicking empty space in the control opens the panel.
 A11y: same combobox ARIA as Combobox (search input, or the trigger when there is none, owns `aria-activedescendant`). Generated tag remove buttons are named "Remove {label}"; localize with `data-cu-multi-select-remove-text="移除 {label}"` on the root (`{label}` = item text). Remove buttons precede the trigger in Tab order; removing one from the keyboard focuses the next tag's remove button, or the trigger after the last. With a search input the trigger stays a button named by its text, so while tags hide the placeholder it keeps that text as its name (`aria-labelledby`), unless it has `aria-label` / `aria-labelledby` / `<label for>` (without a search input the trigger is a select-only combobox and, like Combobox, gets the placeholder text as its `aria-label`).
@@ -1183,6 +1200,8 @@ Closes on cancel or action buttons (NOT on backdrop click). The `<dialog>` needs
   </div>
 </div>
 ```
+Keyboard (APG Menu Button): Enter / Space / ↓ on the trigger open the menu with focus on the first item (↑: last); ↑ / ↓ / Home / End / type-ahead move, Enter / Space activate (the menu closes and focus returns to the trigger — add `data-cu-menu-keep-open` to keep it open), Escape closes, Tab closes.
+Positioning: the panel opens in the top layer (never clipped by `overflow` containers) and flips above when needed; `data-cu-placement="bottom-end"` etc. on `data-cu-dropdown-content` sets the preferred side.
 
 **Popover** ⚡ Interactive — click to toggle panel
 Sizes: `cu-popover-content-sm` (w-56), `cu-popover-content-lg` (w-96)
@@ -1194,21 +1213,32 @@ Sizes: `cu-popover-content-sm` (w-56), `cu-popover-content-lg` (w-96)
   </div>
 </div>
 ```
+Placement: the panel opens in the top layer under the trigger and flips above when there is no room; `data-cu-placement="top"` (or `top-end` / `bottom-end` …) on `data-cu-popover-content` sets the preferred side.
 
-**Hover Card** — CSS hover-triggered card
+**Hover Card** — shown on hover / keyboard focus; optional JS mode (`data-cu-hover-card`) positions it in the top layer
 ```html
+<!-- CSS only: :hover / :focus-within (the trigger should be focusable) -->
 <div class="cu-hover-card">
-  <span>Hover me</span>
-  <div class="cu-hover-card-content">Card content on hover</div>
+  <a href="#">Hover or focus me</a>
+  <div class="cu-hover-card-content">Card content</div>
+</div>
+
+<!-- JS mode: top layer + flip, open delay, Escape to close -->
+<div class="cu-hover-card" data-cu-hover-card>
+  <a href="/users/jane" data-cu-hover-card-trigger>@jane</a>
+  <div class="cu-hover-card-content">Jane Doe — Product designer</div>
 </div>
 ```
 
-**Tooltip** — CSS hover-triggered
+**Tooltip** — CSS hover-triggered; text comes from `data-cu-tooltip`
+Positions: `cu-tooltip-top` (default), `cu-tooltip-bottom`, `cu-tooltip-left`, `cu-tooltip-right`
 ```html
-<div class="cu-tooltip">
-  <button class="cu-button cu-button-outline">Hover</button>
-  <div class="cu-tooltip-content">Tooltip text</div>
-</div>
+<span class="cu-tooltip" data-cu-tooltip="Tooltip text">
+  <button type="button" class="cu-button cu-button-outline">Hover</button>
+</span>
+<span class="cu-tooltip cu-tooltip-bottom" data-cu-tooltip="Bold">
+  <button type="button" class="cu-button cu-button-ghost cu-button-icon" aria-label="Bold">B</button>
+</span>
 ```
 
 **Menubar** ⚡ Interactive — top-level menu bar with sub-menus
@@ -1227,6 +1257,7 @@ Sizes: `cu-popover-content-sm` (w-56), `cu-popover-content-lg` (w-96)
   </div>
 </div>
 ```
+Keyboard (APG Menubar): ← / → between menus, ↓ / Enter / Space open and focus the first item, ↑ the last; inside a menu ↑ / ↓ / Home / End / type-ahead, ← / → open the adjacent menu, Escape closes and returns focus to the trigger. Roles (menubar / menuitem / menu / separator) are added by JS; give the root an `aria-label`.
 
 **Tour** ⚡ Interactive — guided tour overlay with spotlight highlighting
 Classes: `cu-tour-overlay`, `cu-tour-spotlight`, `cu-tour-tooltip`, `cu-tour-tooltip-title`, `cu-tour-tooltip-description`, `cu-tour-tooltip-footer`, `cu-tour-tooltip-progress`, `cu-tour-tooltip-actions`, `cu-tour-dots`, `cu-tour-dot`, `cu-tour-dot-active`, `cu-tour-target`
@@ -1499,8 +1530,9 @@ Centered variant: add `cu-page-header-centered` for center-aligned layout (opt-i
 <div class="cu-filter-bar">
   <div class="cu-filter-bar-inner">
     <div class="cu-filter-bar-search">
-      <div class="cu-search-input-wrapper">
-        <input type="search" class="cu-search-input" placeholder="Search...">
+      <div class="cu-input-search">
+        <svg class="cu-input-search-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="search" class="cu-input-search-field" placeholder="Search..." aria-label="Search">
       </div>
     </div>
     <div class="cu-filter-bar-filters">
@@ -1648,3 +1680,18 @@ Data attributes: `data-cu-resizable`, `data-cu-resizable-panel`, `data-cu-resiza
 | Code Block | `data-cu-code-block` | `data-cu-code-block-copy` | — | — | `data-cu-code-block-label`, `data-cu-code-block-success-text`, `data-cu-code-block-error-text` (on container); states `data-cu-copied`, `data-cu-copy-failed` (on button) |
 | Popover | `data-cu-popover` | `data-cu-popover-trigger` | `data-cu-popover-content` | — | — |
 | Menubar | `data-cu-menubar` | `data-cu-menubar-trigger` | `data-cu-menubar-content` | — | `data-cu-menubar-menu` (per menu wrapper) |
+
+---
+
+## Common Mistakes
+
+1. **Separator without a direction class** — `cu-separator` has no size on its own; add `cu-separator-horizontal` or `cu-separator-vertical`.
+2. **Missing wrapper** — Checkbox, Radio, Toggle, Select, Search Input and File Input need their `cu-*-wrapper` outer element.
+3. **Dialog trigger / marker mismatch** — the value of `data-cu-dialog-trigger` must match the `<dialog id="...">`, and the `<dialog>` itself needs `data-cu-dialog` / `data-cu-drawer` / `data-cu-alert-dialog`; without the marker it still opens, but close buttons, backdrop click and focus return do nothing.
+4. **Tabs `hidden`** — the initially active panel has no `hidden`; every other panel does.
+5. **Floating content `hidden`** — Dropdown, Combobox, Multi Select, Popover and Menubar content start with the `hidden` attribute; the JS opens it in the top layer.
+6. **Multi Select items without `data-cu-value`** — tags cannot render. Keep the tag container `data-cu-multi-select-tags` outside the trigger `<button>` (siblings inside `cu-multi-select-control`); remove buttons must not be nested in a button.
+7. **Container without a size class** — `cu-container` needs a size such as `cu-container-xl`.
+8. **Adding JS to CSS-only components** — Accordion, Collapsible (`<details>`), Tooltip and Hover Card work without JS (Hover Card has an optional JS mode via `data-cu-hover-card` for delays and viewport-aware placement).
+
+<!-- Generated from src/components/meta/ — do not edit (npm run meta:build) -->

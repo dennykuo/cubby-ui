@@ -1,4 +1,4 @@
-import { track, restore } from "../core/registry.js";
+import { defineComponent } from "../core/component.js";
 
 /**
  * Transfer List — move items between two panels using checkboxes.
@@ -29,18 +29,14 @@ import { track, restore } from "../core/registry.js";
  * - `data-cu-value` on each checkbox item: identifies which item to move.
  * - `cu-transfer-list-item-checked`: toggled automatically based on checkbox state.
  */
-export function setupTransferLists() {
-  document.querySelectorAll("[data-cu-transfer-list]").forEach(function (container) {
-    if (container._cuInit) {
-      restore("transferLists", container);
-      return;
-    }
-    container._cuInit = true;
-
-    var leftPanel = container.querySelector('[data-cu-transfer-panel="left"]');
-    var rightPanel = container.querySelector('[data-cu-transfer-panel="right"]');
-    var toRight = /** @type {HTMLButtonElement} */ (container.querySelector("[data-cu-transfer-to-right]"));
-    var toLeft = /** @type {HTMLButtonElement} */ (container.querySelector("[data-cu-transfer-to-left]"));
+export default defineComponent({
+  name: "transfer-list",
+  selector: "[data-cu-transfer-list]",
+  setup(container) {
+    const leftPanel = container.querySelector('[data-cu-transfer-panel="left"]');
+    const rightPanel = container.querySelector('[data-cu-transfer-panel="right"]');
+    const toRight = /** @type {HTMLButtonElement} */ (container.querySelector("[data-cu-transfer-to-right]"));
+    const toLeft = /** @type {HTMLButtonElement} */ (container.querySelector("[data-cu-transfer-to-left]"));
     if (!leftPanel || !rightPanel) return;
 
     function getChecked(panel) {
@@ -52,10 +48,10 @@ export function setupTransferLists() {
     }
 
     function updateCount(panel) {
-      var side = panel.dataset.cuTransferPanel;
-      var all = getAllItems(panel);
-      var checked = getChecked(panel);
-      var countEl = container.querySelector('[data-cu-transfer-count="' + side + '"]');
+      const side = panel.dataset.cuTransferPanel;
+      const all = getAllItems(panel);
+      const checked = getChecked(panel);
+      const countEl = container.querySelector('[data-cu-transfer-count="' + side + '"]');
       if (countEl) countEl.textContent = checked.length + "/" + all.length;
     }
 
@@ -65,10 +61,10 @@ export function setupTransferLists() {
     }
 
     function updateCheckAll(panel) {
-      var side = panel.dataset.cuTransferPanel;
-      var all = getAllItems(panel);
-      var checked = getChecked(panel);
-      var checkAll = /** @type {HTMLInputElement} */ (
+      const side = panel.dataset.cuTransferPanel;
+      const all = getAllItems(panel);
+      const checked = getChecked(panel);
+      const checkAll = /** @type {HTMLInputElement} */ (
         container.querySelector('[data-cu-transfer-check-all="' + side + '"]')
       );
       if (checkAll) {
@@ -80,7 +76,7 @@ export function setupTransferLists() {
     function bindPanel(panel) {
       panel.addEventListener("change", function (e) {
         if (e.target.matches("[data-cu-transfer-check]")) {
-          var item = e.target.closest(".cu-transfer-list-item");
+          const item = e.target.closest(".cu-transfer-list-item");
           item && item.classList.toggle("cu-transfer-list-item-checked", e.target.checked);
           updateCount(panel);
           updateButtons();
@@ -88,15 +84,15 @@ export function setupTransferLists() {
         }
       });
 
-      var side = panel.dataset.cuTransferPanel;
-      var checkAll = /** @type {HTMLInputElement} */ (
+      const side = panel.dataset.cuTransferPanel;
+      const checkAll = /** @type {HTMLInputElement} */ (
         container.querySelector('[data-cu-transfer-check-all="' + side + '"]')
       );
       checkAll &&
         checkAll.addEventListener("change", function () {
-          var items = getAllItems(panel);
+          const items = getAllItems(panel);
           items.forEach(function (item) {
-            var cb = /** @type {HTMLInputElement} */ (item.querySelector("[data-cu-transfer-check]"));
+            const cb = /** @type {HTMLInputElement} */ (item.querySelector("[data-cu-transfer-check]"));
             if (cb) {
               cb.checked = checkAll.checked;
               item.classList.toggle("cu-transfer-list-item-checked", checkAll.checked);
@@ -107,26 +103,26 @@ export function setupTransferLists() {
         });
 
       // Search filtering
-      var searchInput = /** @type {HTMLInputElement} */ (
+      const searchInput = /** @type {HTMLInputElement} */ (
         container.querySelector('[data-cu-transfer-search="' + side + '"]')
       );
       searchInput &&
         searchInput.addEventListener("input", function () {
-          var query = searchInput.value.toLowerCase();
-          var items = getAllItems(panel);
+          const query = searchInput.value.toLowerCase();
+          const items = getAllItems(panel);
           items.forEach(function (item) {
-            var span = item.querySelector("span");
-            var text = (span ? span.textContent : "").toLowerCase();
+            const span = item.querySelector("span");
+            const text = (span ? span.textContent : "").toLowerCase();
             item.toggleAttribute("hidden", !text.includes(query));
           });
         });
     }
 
     function moveItems(fromPanel, toPanel) {
-      var checked = getChecked(fromPanel);
-      var content = toPanel.querySelector(".cu-transfer-list-content");
+      const checked = getChecked(fromPanel);
+      const content = toPanel.querySelector(".cu-transfer-list-content");
       checked.forEach(function (cb) {
-        var item = cb.closest(".cu-transfer-list-item");
+        const item = cb.closest(".cu-transfer-list-item");
         cb.checked = false;
         item && item.classList.remove("cu-transfer-list-item-checked");
         item && item.removeAttribute("hidden");
@@ -152,7 +148,5 @@ export function setupTransferLists() {
     bindPanel(rightPanel);
     updateCount(leftPanel);
     updateCount(rightPanel);
-
-    track("transferLists", { el: container });
-  });
-}
+  },
+});

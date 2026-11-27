@@ -1,3 +1,4 @@
+import { defineComponent } from "../core/component.js";
 import {
   DEFAULT_COPY_DURATION,
   DEFAULT_COPY_ERROR,
@@ -32,22 +33,22 @@ import {
  *   <pre class="cu-code-block-pre"><code>npm install cubby-ui</code></pre>
  * </div>
  */
-export function setupCodeBlocks() {
-  document.querySelectorAll("[data-cu-code-block]").forEach(function (block) {
-    if (block._cuInit) return;
-    block._cuInit = true;
-
-    var btn = /** @type {HTMLElement} */ (block.querySelector("[data-cu-code-block-copy]"));
+export default defineComponent({
+  name: "code-block",
+  selector: "[data-cu-code-block]",
+  events: ["copy", "error"],
+  setup(block) {
+    const btn = /** @type {HTMLElement} */ (block.querySelector("[data-cu-code-block-copy]"));
     if (!btn) return;
 
     // 預先建立共用 live region，確保第一次播報能被螢幕閱讀器讀出
     getLiveRegion();
 
     btn.addEventListener("click", function () {
-      var pre = block.querySelector(".cu-code-block-pre");
+      const pre = block.querySelector(".cu-code-block-pre");
       if (!pre) return;
 
-      var text = pre.textContent || "";
+      const text = pre.textContent || "";
       writeClipboard(text).then(
         function () {
           setCopyState(block, btn, true, null, text);
@@ -57,8 +58,8 @@ export function setupCodeBlocks() {
         },
       );
     });
-  });
-}
+  },
+});
 
 function setCopyState(block, btn, ok, err, text) {
   showCopyResult(btn, {

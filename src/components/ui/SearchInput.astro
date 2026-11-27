@@ -1,35 +1,27 @@
 ---
-import { TOP_CLASS } from "../../config";
+// Generated from src/components/spec — do not edit (npm run spec:build)
 
 interface Props {
-	clearable?: boolean;
-	class?: string;
-	[key: string]: any;
+  clearable?: boolean;
+  class?: string;
+  [key: string]: any;
 }
 
-const { class: className, clearable = false, ...rest } = Astro.props;
+const { clearable = false, class: className, ...rest } = Astro.props;
 ---
 
-<div class:list={[`${TOP_CLASS}-input-search`, className]}>
-    <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        class={`${TOP_CLASS}-input-search-icon`}
-    >
-        <circle cx="11" cy="11" r="8"></circle>
-        <path d="m21 21-4.3-4.3"></path>
-    </svg>
-    <input class={`${TOP_CLASS}-input-search-field`} type="search" {...rest} />
-    {clearable && (
-        <button type="button" class={`${TOP_CLASS}-input-search-clear`} data-cu-search-clear>
-            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-        </button>
-    )}
+<div class:list={["cu-input-search", className]}>
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="cu-input-search-icon">
+    <circle cx="11" cy="11" r="8" />
+    <path d="m21 21-4.3-4.3" />
+  </svg>
+  <input class="cu-input-search-field" type="search" {...rest} />
+  {clearable ? (
+    <button type="button" class="cu-input-search-clear" data-cu-search-clear>
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 6 6 18" />
+        <path d="m6 6 12 12" />
+      </svg>
+    </button>
+  ) : null}
 </div>

@@ -1,17 +1,15 @@
 ---
-import { TOP_CLASS } from "../../config";
+// Generated from src/components/spec — do not edit (npm run spec:build)
 
 interface Props {
-	active?: boolean;
-	class?: string;
-	[key: string]: any;
+  active?: boolean;
+  class?: string;
+  [key: string]: any;
 }
 
 const { active = false, class: className, ...rest } = Astro.props;
-const baseClass = `${TOP_CLASS}-toolbar-button`;
-const activeClass = `${TOP_CLASS}-toolbar-button-active`;
 ---
 
-<button class:list={[baseClass, active && activeClass, className]} {...rest}>
-	<slot />
+<button class:list={["cu-toolbar-button", (active ? "cu-toolbar-button-active" : undefined), className]} {...rest}>
+  <slot />
 </button>

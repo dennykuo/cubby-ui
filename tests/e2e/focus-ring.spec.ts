@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { openFixture } from "./helpers";
+import { openFixture, pressTab } from "./helpers";
 
 /**
  * 全站焦點環（src/styles/theme.css）：
@@ -8,7 +8,7 @@ import { openFixture } from "./helpers";
  */
 async function focusButtonByKeyboard(page: Page) {
   await page.locator("#before").focus();
-  await page.keyboard.press("Tab");
+  await pressTab(page);
   await expect(page.locator("#button")).toBeFocused();
 }
 

@@ -1,25 +1,15 @@
 ---
-import { TOP_CLASS } from "../../config";
+// Generated from src/components/spec — do not edit (npm run spec:build)
 
 interface Props {
-    class?: string;
-    multi?: 2 | 3;
-    [key: string]: any;
+  multi?: 2 | 3;
+  class?: string;
+  [key: string]: any;
 }
 
-const { class: className, multi, ...rest } = Astro.props;
-const baseClass = `${TOP_CLASS}-carousel`;
+const { multi, class: className, ...rest } = Astro.props;
 ---
 
-<div
-    class:list={[
-        baseClass,
-        multi === 2 && `${baseClass}-multi-2`,
-        multi === 3 && `${baseClass}-multi-3`,
-        className,
-    ]}
-    data-cu-carousel
-    {...rest}
->
-    <slot />
+<div class:list={["cu-carousel", ((multi === 2) ? "cu-carousel-multi-2" : undefined), ((multi === 3) ? "cu-carousel-multi-3" : undefined), className]} data-cu-carousel {...rest}>
+  <slot />
 </div>

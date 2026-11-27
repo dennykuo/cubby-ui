@@ -1,14 +1,14 @@
 (function () {
   "use strict";
 
-  var root = document.getElementById("cu-playground");
+  const root = document.getElementById("cu-playground");
   if (!root) return;
 
   // ── i18n helpers ──────────────────────────────────────────────────
   function t(key) {
     return root.getAttribute("data-cu-pg-t-" + key) || key;
   }
-  var catLabels = {
+  const catLabels = {
     basic: root.getAttribute("data-cu-pg-t-cat-basic") || "Basic",
     typography: root.getAttribute("data-cu-pg-t-cat-typography") || "Typography",
     forms: root.getAttribute("data-cu-pg-t-cat-forms") || "Forms",
@@ -17,7 +17,7 @@
   };
 
   // ── Component registry ────────────────────────────────────────────
-  var COMPONENTS = [
+  const COMPONENTS = [
     // ── Basic ─────────
     {
       id: "button",
@@ -36,10 +36,10 @@
         { type: "toggle", prop: "disabled", label: "Disabled", defaultValue: false },
       ],
       codeTemplate: function (p) {
-        var cls = ["cu-button"];
+        const cls = ["cu-button"];
         if (p.variant !== "default") cls.push("cu-button-" + p.variant);
         if (p.size !== "md") cls.push("cu-button-" + p.size);
-        var attrs = p.disabled ? " disabled" : "";
+        const attrs = p.disabled ? " disabled" : "";
         return '<button class="' + cls.join(" ") + '"' + attrs + ">" + esc(p.content) + "</button>";
       },
     },
@@ -58,7 +58,7 @@
         { type: "text", prop: "content", label: "Text", defaultValue: "Badge" },
       ],
       codeTemplate: function (p) {
-        var cls = ["cu-badge"];
+        const cls = ["cu-badge"];
         if (p.variant !== "default") cls.push("cu-badge-" + p.variant);
         return '<span class="' + cls.join(" ") + '">' + esc(p.content) + "</span>";
       },
@@ -74,7 +74,7 @@
         { type: "text", prop: "content", label: "Content", defaultValue: "Card content area." },
       ],
       codeTemplate: function (p) {
-        var cls = ["cu-card"];
+        const cls = ["cu-card"];
         if (p.hover) cls.push("cu-card-hover");
         return (
           '<div class="' +
@@ -127,7 +127,7 @@
         { type: "text", prop: "content", label: "Text", defaultValue: "The quick brown fox" },
       ],
       codeTemplate: function (p) {
-        var tag = "h" + p.level;
+        const tag = "h" + p.level;
         return "<" + tag + ' class="cu-h' + p.level + '">' + esc(p.content) + "</" + tag + ">";
       },
     },
@@ -148,7 +148,7 @@
         { type: "toggle", prop: "disabled", label: "Disabled", defaultValue: false },
       ],
       codeTemplate: function (p) {
-        var attrs = ' type="' + p.type + '"';
+        let attrs = ' type="' + p.type + '"';
         attrs += ' placeholder="' + esc(p.placeholder) + '"';
         if (p.disabled) attrs += " disabled";
         return '<input class="cu-input max-w-sm"' + attrs + " />";
@@ -163,7 +163,7 @@
         { type: "toggle", prop: "disabled", label: "Disabled", defaultValue: false },
       ],
       codeTemplate: function (p) {
-        var attrs = ' placeholder="' + esc(p.placeholder) + '"';
+        let attrs = ' placeholder="' + esc(p.placeholder) + '"';
         if (p.disabled) attrs += " disabled";
         return '<textarea class="cu-textarea max-w-sm"' + attrs + "></textarea>";
       },
@@ -174,7 +174,7 @@
       category: "forms",
       controls: [{ type: "toggle", prop: "disabled", label: "Disabled", defaultValue: false }],
       codeTemplate: function (p) {
-        var attrs = p.disabled ? " disabled" : "";
+        const attrs = p.disabled ? " disabled" : "";
         return (
           '<div class="cu-select-wrapper max-w-sm">\n' +
           '  <select class="cu-select"' +
@@ -199,7 +199,7 @@
         { type: "toggle", prop: "disabled", label: "Disabled", defaultValue: false },
       ],
       codeTemplate: function (p) {
-        var attrs = "";
+        let attrs = "";
         if (p.checked) attrs += " checked";
         if (p.disabled) attrs += " disabled";
         return (
@@ -220,7 +220,7 @@
       category: "forms",
       controls: [{ type: "toggle", prop: "disabled", label: "Disabled", defaultValue: false }],
       codeTemplate: function (p) {
-        var attrs = p.disabled ? " disabled" : "";
+        const attrs = p.disabled ? " disabled" : "";
         return (
           '<div class="cu-radio-group">\n' +
           '  <label class="cu-radio-wrapper">\n' +
@@ -256,10 +256,10 @@
         { type: "toggle", prop: "disabled", label: "Disabled", defaultValue: false },
       ],
       codeTemplate: function (p) {
-        var inputAttrs = "";
+        let inputAttrs = "";
         if (p.checked) inputAttrs += " checked";
         if (p.disabled) inputAttrs += " disabled";
-        var sizeCls = p.size !== "default" ? " cu-toggle-" + p.size : "";
+        const sizeCls = p.size !== "default" ? " cu-toggle-" + p.size : "";
         return (
           '<label class="cu-toggle-wrapper">\n' +
           '  <input type="checkbox" class="cu-toggle-input"' +
@@ -284,7 +284,7 @@
         { type: "toggle", prop: "disabled", label: "Disabled", defaultValue: false },
       ],
       codeTemplate: function (p) {
-        var attrs = ' value="' + p.value + '"';
+        let attrs = ' value="' + p.value + '"';
         if (p.disabled) attrs += " disabled";
         return '<input type="range" class="cu-range max-w-sm"' + attrs + " />";
       },
@@ -311,7 +311,7 @@
         },
       ],
       codeTemplate: function (p) {
-        var cls = ["cu-alert"];
+        const cls = ["cu-alert"];
         if (p.variant !== "default") cls.push("cu-alert-" + p.variant);
         else cls.push("cu-alert-default");
         return (
@@ -351,7 +351,7 @@
         { type: "select", prop: "animation", label: "Animation", defaultValue: "pulse", options: ["pulse", "shimmer"] },
       ],
       codeTemplate: function (p) {
-        var cls = p.animation === "shimmer" ? "cu-skeleton-shimmer" : "cu-skeleton";
+        const cls = p.animation === "shimmer" ? "cu-skeleton-shimmer" : "cu-skeleton";
         return (
           '<div class="flex items-center gap-4">\n' +
           '  <div class="' +
@@ -379,7 +379,7 @@
         { type: "text", prop: "fallback", label: "Fallback", defaultValue: "CN" },
       ],
       codeTemplate: function (p) {
-        var cls = ["cu-avatar", "cu-avatar-" + p.size];
+        const cls = ["cu-avatar", "cu-avatar-" + p.size];
         return (
           '<div class="' +
           cls.join(" ") +
@@ -395,13 +395,13 @@
 
   // ── Utility ───────────────────────────────────────────────────────
   function esc(s) {
-    var d = document.createElement("div");
+    const d = document.createElement("div");
     d.textContent = s;
     return d.innerHTML;
   }
 
   function el(tag, attrs, children) {
-    var node = document.createElement(tag);
+    const node = document.createElement(tag);
     if (attrs) {
       Object.keys(attrs).forEach(function (k) {
         if (k === "className") node.className = attrs[k];
@@ -419,38 +419,38 @@
   }
 
   // ── State ─────────────────────────────────────────────────────────
-  var currentComponentId = COMPONENTS[0].id;
-  var propValues = {};
-  var isCodeManuallyEdited = false;
-  var codeDebounceTimer = null;
+  let currentComponentId = COMPONENTS[0].id;
+  let propValues = {};
+  let isCodeManuallyEdited = false;
+  let codeDebounceTimer = null;
 
   // ── DOM refs ──────────────────────────────────────────────────────
-  var controlsDesktop = document.getElementById("cu-pg-controls-inner");
-  var controlsMobile = document.getElementById("cu-pg-controls-inner-mobile");
-  var previewEl = document.getElementById("cu-pg-preview");
-  var codeEl = document.getElementById("cu-pg-code");
-  var darkToggle = document.getElementById("cu-pg-dark-toggle");
-  var copyBtn = document.getElementById("cu-pg-copy-code");
-  var resetCodeBtn = document.getElementById("cu-pg-reset-code");
-  var manualWarning = document.getElementById("cu-pg-manual-warning");
-  var resetThemeBtn = document.getElementById("cu-pg-reset-theme");
-  var themeColorsEl = document.getElementById("cu-pg-theme-colors");
-  var radiusInput = document.getElementById("cu-pg-radius");
-  var radiusValue = document.getElementById("cu-pg-radius-value");
-  var tabs = root.querySelectorAll(".cu-pg-tab");
-  var panelCode = document.getElementById("cu-pg-panel-code");
-  var panelTheme = document.getElementById("cu-pg-panel-theme");
+  const controlsDesktop = document.getElementById("cu-pg-controls-inner");
+  const controlsMobile = document.getElementById("cu-pg-controls-inner-mobile");
+  const previewEl = document.getElementById("cu-pg-preview");
+  const codeEl = document.getElementById("cu-pg-code");
+  const darkToggle = document.getElementById("cu-pg-dark-toggle");
+  const copyBtn = document.getElementById("cu-pg-copy-code");
+  const resetCodeBtn = document.getElementById("cu-pg-reset-code");
+  const manualWarning = document.getElementById("cu-pg-manual-warning");
+  const resetThemeBtn = document.getElementById("cu-pg-reset-theme");
+  const themeColorsEl = document.getElementById("cu-pg-theme-colors");
+  const radiusInput = document.getElementById("cu-pg-radius");
+  const radiusValue = document.getElementById("cu-pg-radius-value");
+  const tabs = root.querySelectorAll(".cu-pg-tab");
+  const panelCode = document.getElementById("cu-pg-panel-code");
+  const panelTheme = document.getElementById("cu-pg-panel-theme");
 
   // ── Helpers ───────────────────────────────────────────────────────
   function getComponent(id) {
-    for (var i = 0; i < COMPONENTS.length; i++) {
+    for (let i = 0; i < COMPONENTS.length; i++) {
       if (COMPONENTS[i].id === id) return COMPONENTS[i];
     }
     return null;
   }
 
   function getDefaultProps(comp) {
-    var p = {};
+    const p = {};
     comp.controls.forEach(function (c) {
       p[c.prop] = c.defaultValue;
     });
@@ -462,22 +462,22 @@
     container.innerHTML = "";
 
     // Component selector
-    var selectorSection = el("div", { className: "mb-5" });
+    const selectorSection = el("div", { className: "mb-5" });
     selectorSection.appendChild(el("label", { className: "cu-label block mb-1.5" }, t("component")));
 
-    var selectWrapper = el("div", { className: "cu-select-wrapper" });
-    var select = el("select", {
+    const selectWrapper = el("div", { className: "cu-select-wrapper" });
+    const select = el("select", {
       className: "cu-select",
       id: container === controlsDesktop ? "cu-pg-select" : "cu-pg-select-mobile",
     });
 
     // Group by category
-    var categories = ["basic", "typography", "forms", "feedback", "dataDisplay"];
+    const categories = ["basic", "typography", "forms", "feedback", "dataDisplay"];
     categories.forEach(function (cat) {
-      var group = el("optgroup", { label: catLabels[cat] || cat });
+      const group = el("optgroup", { label: catLabels[cat] || cat });
       COMPONENTS.forEach(function (comp) {
         if (comp.category === cat) {
-          var opt = el("option", { value: comp.id }, comp.name);
+          const opt = el("option", { value: comp.id }, comp.name);
           if (comp.id === currentComponentId) opt.selected = true;
           group.appendChild(opt);
         }
@@ -495,7 +495,7 @@
 
     selectWrapper.appendChild(select);
     // chevron icon
-    var icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     icon.setAttribute("class", "cu-select-icon");
     icon.setAttribute("viewBox", "0 0 24 24");
     icon.setAttribute("fill", "none");
@@ -503,7 +503,7 @@
     icon.setAttribute("stroke-width", "2");
     icon.setAttribute("stroke-linecap", "round");
     icon.setAttribute("stroke-linejoin", "round");
-    var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
     path.setAttribute("d", "m6 9 6 6 6-6");
     icon.appendChild(path);
     selectWrapper.appendChild(icon);
@@ -511,12 +511,12 @@
     container.appendChild(selectorSection);
 
     // Props section
-    var comp = getComponent(currentComponentId);
+    const comp = getComponent(currentComponentId);
     if (!comp || comp.controls.length === 0) return;
 
-    var propsHeader = el("div", { className: "flex items-center justify-between mb-3" });
+    const propsHeader = el("div", { className: "flex items-center justify-between mb-3" });
     propsHeader.appendChild(el("span", { className: "cu-label" }, t("props")));
-    var resetBtn = el("button", { className: "cu-button cu-button-ghost cu-button-xs" }, t("reset"));
+    const resetBtn = el("button", { className: "cu-button cu-button-ghost cu-button-xs" }, t("reset"));
     resetBtn.addEventListener("click", function () {
       propValues = getDefaultProps(comp);
       isCodeManuallyEdited = false;
@@ -526,18 +526,18 @@
     propsHeader.appendChild(resetBtn);
     container.appendChild(propsHeader);
 
-    var propsContainer = el("div", { className: "space-y-3" });
+    const propsContainer = el("div", { className: "space-y-3" });
 
     comp.controls.forEach(function (ctrl) {
-      var wrapper = el("div");
-      var label = el("label", { className: "cu-label block mb-1" }, ctrl.label);
+      let wrapper = el("div");
+      const label = el("label", { className: "cu-label block mb-1" }, ctrl.label);
       wrapper.appendChild(label);
 
       if (ctrl.type === "select") {
-        var sw = el("div", { className: "cu-select-wrapper" });
-        var sel = el("select", { className: "cu-select cu-pg-control", "data-prop": ctrl.prop });
+        const sw = el("div", { className: "cu-select-wrapper" });
+        const sel = el("select", { className: "cu-select cu-pg-control", "data-prop": ctrl.prop });
         ctrl.options.forEach(function (opt) {
-          var o = el("option", { value: opt }, opt);
+          const o = el("option", { value: opt }, opt);
           if (propValues[ctrl.prop] === opt) o.selected = true;
           sel.appendChild(o);
         });
@@ -549,12 +549,16 @@
         });
         sw.appendChild(sel);
         // chevron
-        var si = icon.cloneNode(true);
+        const si = icon.cloneNode(true);
         sw.appendChild(si);
         wrapper.appendChild(sw);
       } else if (ctrl.type === "toggle") {
-        var tw = el("label", { className: "cu-toggle-wrapper mt-0.5" });
-        var ti = el("input", { type: "checkbox", className: "cu-toggle-input cu-pg-control", "data-prop": ctrl.prop });
+        const tw = el("label", { className: "cu-toggle-wrapper mt-0.5" });
+        const ti = el("input", {
+          type: "checkbox",
+          className: "cu-toggle-input cu-pg-control",
+          "data-prop": ctrl.prop,
+        });
         ti.checked = !!propValues[ctrl.prop];
         ti.addEventListener("change", function () {
           propValues[ctrl.prop] = this.checked;
@@ -563,17 +567,17 @@
           updatePreviewAndCode();
         });
         tw.appendChild(ti);
-        var ts = el("span", { className: "cu-toggle cu-toggle-sm" });
+        const ts = el("span", { className: "cu-toggle cu-toggle-sm" });
         ts.appendChild(el("span", { className: "cu-toggle-thumb" }));
         tw.appendChild(ts);
         wrapper.replaceChild(tw, label);
         // Reconstruct: label text after toggle
-        var wrapOuter = el("div", { className: "flex items-center justify-between" });
+        const wrapOuter = el("div", { className: "flex items-center justify-between" });
         wrapOuter.appendChild(el("span", { className: "cu-label" }, ctrl.label));
         wrapOuter.appendChild(tw);
         wrapper = wrapOuter;
       } else if (ctrl.type === "text") {
-        var inp = el("input", {
+        const inp = el("input", {
           type: "text",
           className: "cu-input cu-pg-control",
           value: propValues[ctrl.prop] || "",
@@ -587,8 +591,8 @@
         });
         wrapper.appendChild(inp);
       } else if (ctrl.type === "range") {
-        var rd = el("div", { className: "flex items-center gap-2" });
-        var ri = el("input", {
+        const rd = el("div", { className: "flex items-center gap-2" });
+        const ri = el("input", {
           type: "range",
           className: "cu-range flex-1 cu-pg-control",
           "data-prop": ctrl.prop,
@@ -597,13 +601,13 @@
           step: ctrl.step != null ? ctrl.step : 1,
         });
         ri.value = propValues[ctrl.prop];
-        var rv = el(
+        const rv = el(
           "span",
           { className: "text-xs text-muted-foreground w-8 text-right font-mono" },
           String(propValues[ctrl.prop]),
         );
         ri.addEventListener("input", function () {
-          var val = Number(this.value);
+          const val = Number(this.value);
           propValues[ctrl.prop] = val;
           rv.textContent = String(val);
           isCodeManuallyEdited = false;
@@ -623,9 +627,9 @@
 
   // Sync matching control in the other container (desktop <-> mobile)
   function syncControlsInOtherContainer(sourceContainer, prop, value) {
-    var otherContainer = sourceContainer === controlsDesktop ? controlsMobile : controlsDesktop;
+    const otherContainer = sourceContainer === controlsDesktop ? controlsMobile : controlsDesktop;
     if (!otherContainer) return;
-    var ctrl = otherContainer.querySelector('.cu-pg-control[data-prop="' + prop + '"]');
+    const ctrl = otherContainer.querySelector('.cu-pg-control[data-prop="' + prop + '"]');
     if (!ctrl) return;
     if (ctrl.type === "checkbox") ctrl.checked = !!value;
     else ctrl.value = value;
@@ -640,10 +644,10 @@
 
   // ── Preview & Code ────────────────────────────────────────────────
   function updatePreviewAndCode() {
-    var comp = getComponent(currentComponentId);
+    const comp = getComponent(currentComponentId);
     if (!comp) return;
 
-    var code = comp.codeTemplate(propValues);
+    const code = comp.codeTemplate(propValues);
 
     // Update preview
     previewEl.innerHTML = code;
@@ -687,7 +691,7 @@
   // ── Copy code ─────────────────────────────────────────────────────
   copyBtn.addEventListener("click", function () {
     navigator.clipboard.writeText(codeEl.value).then(function () {
-      var original = copyBtn.textContent;
+      const original = copyBtn.textContent;
       copyBtn.textContent = t("copied");
       setTimeout(function () {
         copyBtn.textContent = original;
@@ -696,7 +700,7 @@
   });
 
   // ── Dark mode toggle ──────────────────────────────────────────────
-  var darkVars = {
+  const darkVars = {
     "--color-background": "hsl(224 71% 4%)",
     "--color-foreground": "hsl(213 31% 91%)",
     "--color-border": "hsl(217 33% 17.5%)",
@@ -744,7 +748,7 @@
   // ── Tabs ──────────────────────────────────────────────────────────
   tabs.forEach(function (tab) {
     tab.addEventListener("click", function () {
-      var target = this.getAttribute("data-cu-pg-tab");
+      const target = this.getAttribute("data-cu-pg-tab");
       tabs.forEach(function (t) {
         if (t.getAttribute("data-cu-pg-tab") === target) {
           t.classList.add("border-primary", "text-foreground");
@@ -760,7 +764,7 @@
   });
 
   // ── Theme customization ───────────────────────────────────────────
-  var THEME_COLORS = [
+  const THEME_COLORS = [
     { key: "primary", label: "Primary" },
     { key: "primary-foreground", label: "Primary FG" },
     { key: "secondary", label: "Secondary" },
@@ -780,11 +784,11 @@
     h = h / 360;
     s = s / 100;
     l = l / 100;
-    var r, g, b;
+    let r, g, b;
     if (s === 0) {
       r = g = b = l;
     } else {
-      var hue2rgb = function (p, q, t) {
+      const hue2rgb = function (p, q, t) {
         if (t < 0) t += 1;
         if (t > 1) t -= 1;
         if (t < 1 / 6) return p + (q - p) * 6 * t;
@@ -792,32 +796,31 @@
         if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
         return p;
       };
-      var q = l < 0.5 ? l * (1 + s) : l + s - l * s;
-      var p = 2 * l - q;
+      const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+      const p = 2 * l - q;
       r = hue2rgb(p, q, h + 1 / 3);
       g = hue2rgb(p, q, h);
       b = hue2rgb(p, q, h - 1 / 3);
     }
-    var toHex = function (x) {
-      var hex = Math.round(x * 255).toString(16);
+    const toHex = function (x) {
+      const hex = Math.round(x * 255).toString(16);
       return hex.length === 1 ? "0" + hex : hex;
     };
     return "#" + toHex(r) + toHex(g) + toHex(b);
   }
 
   function hexToHsl(hex) {
-    var r = parseInt(hex.slice(1, 3), 16) / 255;
-    var g = parseInt(hex.slice(3, 5), 16) / 255;
-    var b = parseInt(hex.slice(5, 7), 16) / 255;
-    var max = Math.max(r, g, b),
+    const r = parseInt(hex.slice(1, 3), 16) / 255;
+    const g = parseInt(hex.slice(3, 5), 16) / 255;
+    const b = parseInt(hex.slice(5, 7), 16) / 255;
+    const max = Math.max(r, g, b),
       min = Math.min(r, g, b);
-    var h,
-      s,
-      l = (max + min) / 2;
+    const l = (max + min) / 2;
+    let h, s;
     if (max === min) {
       h = s = 0;
     } else {
-      var d = max - min;
+      const d = max - min;
       s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
       switch (max) {
         case r:
@@ -839,14 +842,14 @@
   }
 
   function parseHslString(str) {
-    var match = str.match(/hsl\(\s*([\d.]+)\s+([\d.]+)%?\s+([\d.]+)%?\s*\)/);
+    const match = str.match(/hsl\(\s*([\d.]+)\s+([\d.]+)%?\s+([\d.]+)%?\s*\)/);
     if (!match) return null;
     return { h: parseFloat(match[1]), s: parseFloat(match[2]), l: parseFloat(match[3]) };
   }
 
   function getDefaultColorHex(key) {
     // Read from theme.css defaults (light mode)
-    var defaults = {
+    const defaults = {
       primary: "hsl(221 83% 53%)",
       "primary-foreground": "hsl(0 0% 100%)",
       secondary: "hsl(210 40% 94.2%)",
@@ -861,9 +864,9 @@
       muted: "hsl(210 40% 96.1%)",
       "muted-foreground": "hsl(215 20% 41.5%)",
     };
-    var hslStr = defaults[key];
+    const hslStr = defaults[key];
     if (!hslStr) return "#000000";
-    var hsl = parseHslString(hslStr);
+    const hsl = parseHslString(hslStr);
     if (!hsl) return "#000000";
     return hslToHex(hsl.h, hsl.s, hsl.l);
   }
@@ -871,18 +874,18 @@
   function renderThemeColors() {
     themeColorsEl.innerHTML = "";
     THEME_COLORS.forEach(function (c) {
-      var row = el("div", { className: "flex items-center gap-2" });
-      var colorInput = el("input", {
+      const row = el("div", { className: "flex items-center gap-2" });
+      const colorInput = el("input", {
         type: "color",
         className: "size-8 shrink-0 cursor-pointer rounded border border-border bg-transparent p-0.5",
       });
       colorInput.value = getDefaultColorHex(c.key);
       colorInput.setAttribute("data-theme-key", c.key);
-      var labelEl = el("span", { className: "text-xs text-muted-foreground truncate" }, c.label);
+      const labelEl = el("span", { className: "text-xs text-muted-foreground truncate" }, c.label);
 
       colorInput.addEventListener("input", function () {
-        var hsl = hexToHsl(this.value);
-        var hslValue = "hsl(" + hsl.h + " " + hsl.s + "% " + hsl.l + "%)";
+        const hsl = hexToHsl(this.value);
+        const hslValue = "hsl(" + hsl.h + " " + hsl.s + "% " + hsl.l + "%)";
         previewEl.style.setProperty("--color-" + c.key, hslValue);
       });
 
@@ -894,7 +897,7 @@
 
   // Border radius
   radiusInput.addEventListener("input", function () {
-    var val = parseFloat(this.value);
+    const val = parseFloat(this.value);
     radiusValue.textContent = val + "rem";
     previewEl.style.setProperty("--radius-lg", val + "rem");
     previewEl.style.setProperty("--radius-md", "calc(" + val + "rem - 2px)");
@@ -914,7 +917,7 @@
     radiusValue.textContent = "0.5rem";
     // Reset color inputs
     themeColorsEl.querySelectorAll('input[type="color"]').forEach(function (inp) {
-      var key = inp.getAttribute("data-theme-key");
+      const key = inp.getAttribute("data-theme-key");
       inp.value = getDefaultColorHex(key);
     });
     // Re-apply dark vars if dark is toggled

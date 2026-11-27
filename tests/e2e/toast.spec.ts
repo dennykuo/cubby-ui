@@ -1,5 +1,16 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { openFixture } from "./helpers";
+
+/**
+ * 安裝假時鐘並暫停：Playwright 的 clock.install() 之後時間預設仍隨真實時間流動，點擊與斷言本身的耗時
+ * （WebKit / Firefox 較明顯）會被算進 toast 的自動消失時間；暫停後只有 runFor() 會推進時間。
+ */
+async function installPausedClock(page: Page) {
+  await page.clock.install();
+  await page.reload();
+  await page.waitForFunction(() => typeof (window as any).CubbyUI !== "undefined");
+  await page.clock.pauseAt(Date.now() + 1_000);
+}
 
 declare const CubbyUI: any;
 
@@ -51,16 +62,14 @@ test.describe("Toast", () => {
   });
 
   test('trigger 的 data-cu-toast-duration="0" 不自動消失', async ({ page }) => {
-    await page.clock.install();
-    await page.reload();
+    await installPausedClock(page);
     await page.click("#trigger");
     await page.clock.runFor(10_000);
     await expect(page.locator(".cu-toast:not(.cu-toast-exit)")).toHaveCount(1);
   });
 
   test("trigger 未設定 data-cu-toast-duration 時沿用預設 5000ms", async ({ page }) => {
-    await page.clock.install();
-    await page.reload();
+    await installPausedClock(page);
     await page.click("#trigger-default");
     const live = page.locator(".cu-toast:not(.cu-toast-exit)");
     await page.clock.runFor(4_900);
@@ -157,9 +166,7 @@ test.describe("Toast", () => {
   });
 
   test("promise API：success / error 的 duration: 0 不自動消失，未指定時 5000ms 消失", async ({ page }) => {
-    await page.clock.install();
-    await page.reload();
-    await page.waitForFunction(() => typeof (window as any).CubbyUI !== "undefined");
+    await installPausedClock(page);
     await page.evaluate(() => {
       CubbyUI.toast.promise(Promise.resolve("ok"), {
         loading: "Saving",

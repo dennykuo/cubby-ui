@@ -1,4 +1,4 @@
-import { track, restore } from "../core/registry.js";
+import { defineComponent } from "../core/component.js";
 
 /**
  * Generic overlay initializer — shared logic for Dialog, Drawer, Alert Dialog.
@@ -16,7 +16,7 @@ import { track, restore } from "../core/registry.js";
  * Focus is restored to the trigger element when dialog closes.
  */
 // --- Mobile Nav helpers ---
-export function closeMobileNav(mn) {
+function closeMobileNav(mn) {
   mn.panel.removeAttribute("data-cu-mobile-nav-open");
   mn.backdrop.removeAttribute("data-cu-mobile-nav-open");
   mn.trigger.setAttribute("aria-expanded", "false");
@@ -56,41 +56,38 @@ export function closeMobileNav(mn) {
  * ```
  * Add `data-cu-mobile-nav-clone` to auto-clone desktop nav into the panel.
  */
-export function setupMobileNav() {
-  document.querySelectorAll("[data-cu-mobile-nav-trigger]").forEach(function (trigger) {
-    if (trigger._cuInit) {
-      restore("mobileNavs", trigger);
-      return;
-    }
-    trigger._cuInit = true;
-
-    var backdropId = trigger.getAttribute("data-cu-mobile-nav-trigger");
-    var backdrop = document.getElementById(backdropId);
-    var panel = document.querySelector("[data-cu-mobile-nav-panel='" + backdropId + "']");
+export default defineComponent({
+  name: "mobile-nav",
+  selector: "[data-cu-mobile-nav-trigger]",
+  events: ["open", "close"],
+  setup(trigger, ctx) {
+    const backdropId = trigger.getAttribute("data-cu-mobile-nav-trigger");
+    const backdrop = document.getElementById(backdropId);
+    const panel = document.querySelector("[data-cu-mobile-nav-panel='" + backdropId + "']");
     if (!backdrop || !panel) return;
 
     // Auto-clone desktop nav if panel has data-cu-mobile-nav-clone
     if (panel.hasAttribute("data-cu-mobile-nav-clone")) {
-      var content = panel.querySelector(".cu-header-mobile-content");
+      const content = panel.querySelector(".cu-header-mobile-content");
       if (content && content.children.length === 0) {
-        var header = trigger.closest(".cu-header");
+        const header = trigger.closest(".cu-header");
         if (header) {
-          var desktopNav = header.querySelector(".cu-header-nav");
+          const desktopNav = header.querySelector(".cu-header-nav");
           if (desktopNav) {
-            var clone = /** @type {Element} */ (desktopNav.cloneNode(true));
+            const clone = /** @type {Element} */ (desktopNav.cloneNode(true));
             // Convert to vertical mobile nav
             clone.classList.remove("cu-header-nav");
             clone.classList.remove("hidden");
             clone.removeAttribute("class");
-            var navEl = clone.querySelector(".cu-nav");
+            const navEl = clone.querySelector(".cu-nav");
             if (navEl) {
               navEl.classList.add("cu-nav-vertical");
               content.appendChild(navEl);
             } else {
               // The clone itself might be the nav wrapper
-              var items = clone.querySelectorAll(".cu-nav-item");
+              const items = clone.querySelectorAll(".cu-nav-item");
               if (items.length > 0) {
-                var newNav = document.createElement("nav");
+                const newNav = document.createElement("nav");
                 newNav.className = "cu-nav cu-nav-vertical";
                 items.forEach(function (item) {
                   newNav.appendChild(item.cloneNode(true));
@@ -103,12 +100,20 @@ export function setupMobileNav() {
       }
     }
 
-    var closeBtn = /** @type {HTMLElement} */ (panel.querySelector("[data-cu-mobile-nav-close]"));
+    const closeBtn = /** @type {HTMLElement} */ (panel.querySelector("[data-cu-mobile-nav-close]"));
 
-    var mn = { trigger: trigger, backdrop: backdrop, panel: panel, el: trigger };
-    track("mobileNavs", mn);
+    const mn = { trigger: trigger, backdrop: backdrop, panel: panel, el: trigger };
 
-    trigger.addEventListener("click", function () {
+    function isOpen() {
+      return panel.hasAttribute("data-cu-mobile-nav-open");
+    }
+    function close() {
+      if (!isOpen()) return;
+      closeMobileNav(mn);
+      ctx.emit("close");
+    }
+    function open() {
+      if (isOpen()) return;
       // Drop the FOUC-guard `hidden` attribute (UA-hidden until CSS loads) so
       // the panel re-enters the a11y tree; the closed state is governed by the
       // CSS display:none from here on.
@@ -122,16 +127,20 @@ export function setupMobileNav() {
         document.body.style.overflow = "hidden";
       }
       if (closeBtn) closeBtn.focus({ preventScroll: true });
-    });
-
-    if (closeBtn) {
-      closeBtn.addEventListener("click", function () {
-        closeMobileNav(mn);
-      });
+      ctx.emit("open");
     }
 
-    backdrop.addEventListener("click", function () {
-      closeMobileNav(mn);
+    trigger.addEventListener("click", open);
+
+    if (closeBtn) {
+      closeBtn.addEventListener("click", close);
+    }
+
+    backdrop.addEventListener("click", close);
+    ctx.on("keydown", function (e) {
+      if (e.key === "Escape") close();
     });
-  });
-}
+
+    return { open: open, close: close, isOpen: isOpen };
+  },
+});

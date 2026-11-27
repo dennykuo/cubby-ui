@@ -1,6 +1,7 @@
 // ESLint flat config — 只檢查互動元件 JS（src/scripts/）的正確性問題。
-// 刻意只用 @eslint/js recommended（未定義變數、無法到達的程式碼、重複 key 等），
-// 不啟用任何排版 / 風格規則，也不搭配 Prettier：原始碼維持既有 ES5 風格（var / function）。
+// 以 @eslint/js recommended（未定義變數、無法到達的程式碼、重複 key 等）為主，
+// 不啟用排版規則（排版交給 Prettier）；語法以瀏覽器支援基準（Baseline 2024，見 README）為準，
+// 以 no-var / prefer-const 避免 var 的函式作用域與重複宣告問題。
 // 執行：npm run lint（= eslint src/scripts）。cubby-ui.d.ts / globals.d.ts 不是 .js，不在檢查範圍。
 import js from "@eslint/js";
 import globals from "globals";
@@ -24,8 +25,10 @@ export default [
     },
     rules: {
       ...js.configs.recommended.rules,
-      // ES5 風格不能省略 catch 參數（optional catch binding 是 ES2019），以 `_` 前綴表示刻意忽略
+      // 未使用的 catch 參數以 `_` 前綴表示刻意忽略（也可直接省略 catch binding）
       "no-unused-vars": ["error", { caughtErrorsIgnorePattern: "^_" }],
+      "no-var": "error",
+      "prefer-const": "error",
       // recommended 之外補幾條純正確性 / 安全性規則（皆非排版風格）
       "array-callback-return": "error",
       "no-eval": "error",

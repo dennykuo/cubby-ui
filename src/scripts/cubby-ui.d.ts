@@ -44,15 +44,71 @@ export interface ToastAPI {
   promise<T>(promise: Promise<T>, options: ToastPromiseOptions<T>): Promise<T>;
 }
 
+/** Instance returned by a component's setup(); retrieve it with `CubbyUI.get(el)`. */
+export interface ComponentInstance {
+  /** Called when the instance stops being tracked (destroy(), element removed): stop timers / window listeners. */
+  suspend?(): void;
+  /** Called when a suspended instance is tracked again (init() after destroy()). */
+  resume?(): void;
+  /** Called when init() / refresh() meets an already-initialized element. */
+  update?(): void;
+  [method: string]: unknown;
+}
+
+/** Overlay-like instances (Dropdown, Popover, Combobox, Multi Select, Date Picker, Menubar, Dialog, Drawer, Alert Dialog, Context Menu, Command Palette, Mobile Nav, Speed Dial). */
+export interface OverlayInstance extends ComponentInstance {
+  open(): void;
+  close(): void;
+  toggle?(): void;
+  isOpen(): boolean;
+}
+
+export interface ComponentContext {
+  /** Register a document-level listener that only fires while this instance is tracked (removed by destroy()). */
+  on<K extends keyof DocumentEventMap>(type: K, handler: (event: DocumentEventMap[K]) => void): void;
+  on(type: string, handler: (event: Event) => void): void;
+  /** Dispatch a bubbling, cancelable `cu:<name>:<type>` event on the root element. Returns false if cancelled. */
+  emit(type: string, detail?: unknown): boolean;
+}
+
+export interface ComponentDefinition<El extends Element = HTMLElement> {
+  /** kebab-case name: `data-cu-<name>` and events `cu:<name>:*` */
+  name: string;
+  /** Root element selector; omit for listener-only components */
+  selector?: string;
+  /** Called once per root element */
+  setup?(el: El, ctx: ComponentContext): ComponentInstance | void;
+  /** Document-level listeners not tied to an instance (delegated clicks, shortcuts) */
+  listeners?: Record<string, (event: Event) => void>;
+  /** Called once per full-document init() */
+  onInit?(): void;
+  /** Event types this component dispatches (`cu:<name>:<type>`) */
+  events?: string[];
+  /** Renamed events: new type → legacy full event name dispatched alongside during the deprecation window */
+  legacyEvents?: Record<string, string>;
+}
+
 export interface CubbyUI {
-  /** Initialize all interactive components. Auto-called on DOMContentLoaded. Safe to call repeatedly for dynamically added elements. */
-  init(): void;
-  /** Clear all internal tracking arrays. Use with SPA route transitions before unmounting. */
+  /** Initialize all registered components inside `root` (default: the whole document). Auto-called on DOMContentLoaded. Safe to call repeatedly. */
+  init(root?: ParentNode): void;
+  /** Stop tracking every component and remove document-level listeners (SPA route transitions). init() re-registers the same elements. Also stops observe(). */
   destroy(): void;
-  /** Remove stale references for detached elements and re-run init(). Use after dynamic content updates. */
+  /** Stop tracking detached elements and re-run init(). Use after dynamic content updates. */
   refresh(): void;
+  /** Watch DOM mutations: added elements are initialized and removed ones untracked automatically (Livewire, HTMX, Turbo). Also enabled by `data-cu-observe` on the <script> tag or <html>. */
+  observe(root?: Node): void;
+  /** Stop observe(). */
+  unobserve(): void;
+  /** Get the component instance on an element (first one, or by component name). */
+  get<T extends ComponentInstance = ComponentInstance>(el: Element, name?: string): T | null;
+  /** Register component definitions (custom components or on-demand ESM imports). */
+  register(...defs: ComponentDefinition<any>[]): void;
+  /** Identity helper that types a component definition. */
+  defineComponent<T extends ComponentDefinition<any>>(def: T): T;
   /** Programmatic toast API for showing notifications from JavaScript. */
   toast: ToastAPI;
+  /** All data-* attribute names (same object as the named `DATA_ATTRS` export). */
+  DATA_ATTRS: typeof DATA_ATTRS;
 }
 
 declare const cubbyUI: CubbyUI;
@@ -88,23 +144,63 @@ export type ToastPosition = "bottom-right" | "bottom-left" | "top-right" | "top-
 
 /** Custom events dispatched by CubbyUI components. Listen on the component root element. */
 export interface CubbyUIEvents {
+  // --- Open / close (bubbling, dispatched on the component root) ---
+  "cu:dropdown:open": CustomEvent<void>;
+  "cu:dropdown:close": CustomEvent<void>;
+  "cu:popover:open": CustomEvent<void>;
+  "cu:popover:close": CustomEvent<void>;
+  "cu:menubar:open": CustomEvent<{ menu: HTMLElement }>;
+  "cu:menubar:close": CustomEvent<{ menu: HTMLElement }>;
+  "cu:combobox:open": CustomEvent<void>;
+  "cu:combobox:close": CustomEvent<void>;
+  "cu:multi-select:open": CustomEvent<void>;
+  "cu:multi-select:close": CustomEvent<void>;
+  "cu:date-picker:open": CustomEvent<void>;
+  "cu:date-picker:close": CustomEvent<void>;
+  "cu:context-menu:open": CustomEvent<void>;
+  "cu:context-menu:close": CustomEvent<void>;
+  "cu:command-palette:open": CustomEvent<void>;
+  "cu:command-palette:close": CustomEvent<void>;
+  "cu:dialog:open": CustomEvent<void>;
+  "cu:dialog:close": CustomEvent<void>;
+  "cu:drawer:open": CustomEvent<void>;
+  "cu:drawer:close": CustomEvent<void>;
+  "cu:alert-dialog:open": CustomEvent<void>;
+  "cu:alert-dialog:close": CustomEvent<void>;
+  "cu:mobile-nav:open": CustomEvent<void>;
+  "cu:mobile-nav:close": CustomEvent<void>;
+  "cu:speed-dial:open": CustomEvent<void>;
+  "cu:speed-dial:close": CustomEvent<void>;
+  // --- Value changes ---
   /** Fired on [data-cu-combobox] when selection changes */
   "cu:combobox:change": CustomEvent<{ value: string; item: HTMLElement }>;
   /** Fired on [data-cu-combobox] when the applied search query changes (after data-cu-combobox-debounce, if set) */
   "cu:combobox:search": CustomEvent<{ query: string }>;
   /** Fired on [data-cu-multi-select] when selection changes */
-  "cu:multiselect:change": CustomEvent<{ selected: string[] }>;
+  "cu:multi-select:change": CustomEvent<{ selected: string[] }>;
   /** Fired on [data-cu-multi-select] when the applied search query changes (after data-cu-multi-select-debounce, if set) */
+  "cu:multi-select:search": CustomEvent<{ query: string }>;
+  /** @deprecated Use "cu:multi-select:change" (still dispatched alongside until 1.0) */
+  "cu:multiselect:change": CustomEvent<{ selected: string[] }>;
+  /** @deprecated Use "cu:multi-select:search" (still dispatched alongside until 1.0) */
   "cu:multiselect:search": CustomEvent<{ query: string }>;
+  /** Fired on [data-cu-date-picker] when a date is picked (value: ISO YYYY-MM-DD) */
+  "cu:date-picker:change": CustomEvent<{ value: string; date: Date }>;
+  /** Fired on [data-cu-tabs] when another tab is selected */
+  "cu:tabs:change": CustomEvent<{ value: string }>;
+  /** Fired on [data-cu-tabs] when a closable tab is removed */
+  "cu:tabs:close": CustomEvent<{ value: string }>;
   /** Fired on [data-cu-toggle-group] when selection changes */
   "cu:toggle-group:change": CustomEvent<{ value: string | string[] }>;
-  /** Fired on [data-cu-color-picker] whenever the user changes the color (dragging — continuously —, keyboard, hex input, swatches); not on init (bubbles) */
+  /** Fired on [data-cu-color-picker] whenever the user changes the color (dragging — continuously —, keyboard, hex input, swatches); not on init */
   "cu:color-picker:change": CustomEvent<{ value: string }>;
   /** Fired on [data-cu-rating] when value changes */
   "cu:rating:change": CustomEvent<{ value: number }>;
   /** Fired on [data-cu-tag-input] when tags change */
   "cu:tag-input:change": CustomEvent<{ tags: string[] }>;
   /** Fired on [data-cu-sortable-list] when order changes */
+  "cu:sortable-list:change": CustomEvent<{ order: Array<{ index: number; text: string }> }>;
+  /** @deprecated Use "cu:sortable-list:change" (still dispatched alongside until 1.0) */
   "cu:sortable:change": CustomEvent<{ order: Array<{ index: number; text: string }> }>;
   /** Fired on [data-cu-countdown] when countdown reaches zero */
   "cu:countdown:complete": CustomEvent<void>;
@@ -112,15 +208,13 @@ export interface CubbyUIEvents {
   "cu:kanban:change": CustomEvent<{ card: HTMLElement; column: HTMLElement }>;
   /** Fired on [data-cu-tour] when the tour completes */
   "cu:tour:complete": CustomEvent<void>;
-  /** Fired on [data-cu-tabs] when a closable tab is removed */
-  "cu:tabs:close": CustomEvent<{ value: string }>;
-  /** Fired on a [data-cu-copy] / [data-cu-copy-target] button after text is written to the clipboard (bubbles) */
+  /** Fired on a [data-cu-copy] / [data-cu-copy-target] button after text is written to the clipboard */
   "cu:copy-button:copy": CustomEvent<{ text: string }>;
-  /** Fired on a [data-cu-copy] / [data-cu-copy-target] button when copying fails (bubbles) */
+  /** Fired on a [data-cu-copy] / [data-cu-copy-target] button when copying fails */
   "cu:copy-button:error": CustomEvent<{ error: unknown }>;
-  /** Fired on a Code Block's [data-cu-code-block-copy] button after the code is written to the clipboard (bubbles) */
+  /** Fired on a Code Block's [data-cu-code-block-copy] button after the code is written to the clipboard */
   "cu:code-block:copy": CustomEvent<{ text: string }>;
-  /** Fired on a Code Block's [data-cu-code-block-copy] button when copying fails (bubbles) */
+  /** Fired on a Code Block's [data-cu-code-block-copy] button when copying fails */
   "cu:code-block:error": CustomEvent<{ error: unknown }>;
 }
 
@@ -137,6 +231,7 @@ export interface CubbyUIEvents {
  * el.setAttribute(DATA_ATTRS.DIALOG_TRIGGER, 'my-dialog');
  */
 export declare const DATA_ATTRS: {
+  // Generated from src/scripts/data-attrs.json — do not edit (npm run meta:build)
   // Tabs
   readonly TABS: "data-cu-tabs";
   readonly TABS_TRIGGER: "data-cu-tabs-trigger";
@@ -146,10 +241,17 @@ export declare const DATA_ATTRS: {
   readonly TABS_SCROLL_START: "data-cu-tabs-scroll-start";
   readonly TABS_SCROLL_END: "data-cu-tabs-scroll-end";
 
+  // Runtime options
+  readonly OBSERVE: "data-cu-observe"; // on the cubby-ui.js <script> or <html>: enable CubbyUI.observe() on load
+
   // Dropdown
   readonly DROPDOWN: "data-cu-dropdown";
   readonly DROPDOWN_TRIGGER: "data-cu-dropdown-trigger";
   readonly DROPDOWN_CONTENT: "data-cu-dropdown-content";
+  readonly MENU_KEEP_OPEN: "data-cu-menu-keep-open"; // on a Dropdown / Menubar item: activating it keeps the menu open
+
+  // Floating panels (Dropdown, Menubar, Popover, Combobox, Multi Select, Date Picker, Hover Card)
+  readonly PLACEMENT: "data-cu-placement"; // on the panel: "top" | "bottom" | "top-end" | "bottom-end" | "top-start" | "bottom-start"
 
   // Combobox
   readonly COMBOBOX: "data-cu-combobox";
@@ -218,6 +320,11 @@ export declare const DATA_ATTRS: {
   readonly POPOVER: "data-cu-popover";
   readonly POPOVER_TRIGGER: "data-cu-popover-trigger";
   readonly POPOVER_CONTENT: "data-cu-popover-content";
+
+  // Hover Card (JS mode; without it the card is CSS-only)
+  readonly HOVER_CARD: "data-cu-hover-card";
+  readonly HOVER_CARD_TRIGGER: "data-cu-hover-card-trigger"; // optional, default: first child that is not the card
+  readonly HOVER_CARD_DELAY: "data-cu-hover-card-delay"; // optional, open delay in ms (default 200)
 
   // Menubar
   readonly MENUBAR: "data-cu-menubar";
@@ -403,7 +510,8 @@ export declare const DATA_ATTRS: {
   readonly COLOR_PICKER_VALUE: "data-cu-color-picker-value"; // on the root: initial hex color (hidden input value wins)
 
   // State attributes (set / removed by the runtime; useful as CSS hooks)
-  readonly STATE_OPEN: "data-cu-open"; // Speed Dial actions panel
+  readonly STATE_OPEN: "data-cu-open"; // Speed Dial actions panel, Hover Card content (JS mode)
+  readonly STATE_SIDE: "data-cu-side"; // Floating panels: side actually used after flipping ("top" | "bottom")
   readonly STATE_EXPANDED: "data-cu-expanded"; // Alert Expandable content
   readonly STATE_VISIBLE: "data-cu-visible"; // Back to Top button
   readonly STATE_COPIED: "data-cu-copied"; // Code Block / Copy Button after a successful copy

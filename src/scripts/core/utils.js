@@ -1,6 +1,6 @@
 // Shared keyboard navigation helper for floating panels
 export function navigateItems(items, key, highlightClass) {
-  var visible = [];
+  const visible = [];
   items.forEach(function (item) {
     if (
       !item.hasAttribute("hidden") &&
@@ -11,15 +11,15 @@ export function navigateItems(items, key, highlightClass) {
   });
   if (visible.length === 0) return;
 
-  var current = -1;
-  for (var i = 0; i < visible.length; i++) {
+  let current = -1;
+  for (let i = 0; i < visible.length; i++) {
     if (visible[i].classList.contains(highlightClass)) {
       current = i;
       break;
     }
   }
 
-  var next;
+  let next;
   if (key === "Home") {
     next = 0;
   } else if (key === "End") {
@@ -48,7 +48,7 @@ export function genId(prefix) {
 // Cleared while the popup (container) is hidden or no visible item is highlighted.
 export function trackActiveDescendant(owner, container, highlightClass, idPrefix) {
   function sync() {
-    var active = container.hasAttribute("hidden")
+    const active = container.hasAttribute("hidden")
       ? null
       : container.querySelector("." + highlightClass + ":not([hidden])");
     if (active) {
@@ -71,7 +71,7 @@ export function trackActiveDescendant(owner, container, highlightClass, idPrefix
 function hasAccessibleName(el) {
   if ((el.getAttribute("aria-label") || "").trim() || el.hasAttribute("aria-labelledby") || el.hasAttribute("title"))
     return true;
-  var labels = /** @type {HTMLButtonElement} */ (el).labels;
+  const labels = /** @type {HTMLButtonElement} */ (el).labels;
   return !!(labels && labels.length);
 }
 
@@ -93,17 +93,17 @@ export function setupComboboxAria(trigger, input, content, list, highlightClass,
     input.setAttribute("aria-controls", list.id);
   } else if (trigger) {
     trigger.setAttribute("role", "combobox");
-    var fallbackName = placeholderEl ? (placeholderEl.textContent || "").replace(/\s+/g, " ").trim() : "";
+    const fallbackName = placeholderEl ? (placeholderEl.textContent || "").replace(/\s+/g, " ").trim() : "";
     if (fallbackName && !hasAccessibleName(trigger)) trigger.setAttribute("aria-label", fallbackName);
   }
-  var owner = input || trigger;
+  const owner = input || trigger;
   if (owner) trackActiveDescendant(owner, content, highlightClass, idPrefix + "-option");
 }
 
 // Round to step precision to avoid floating-point drift (e.g. 0.1 + 0.2)
 export function roundToStep(value, step) {
   if (step >= 1) return Math.round(value / step) * step;
-  var decimals = (String(step).split(".")[1] || "").length;
+  const decimals = (String(step).split(".")[1] || "").length;
   return Number(value.toFixed(decimals));
 }
 
@@ -115,14 +115,14 @@ export function clampValue(value, min, max) {
 
 // Read a millisecond delay from a data attribute; missing / invalid / <= 0 → 0 (run immediately)
 export function readDelay(el, attr) {
-  var ms = parseInt(el.getAttribute(attr), 10);
+  const ms = parseInt(el.getAttribute(attr), 10);
   return ms > 0 ? ms : 0;
 }
 
 // Debounced runner: run(delay) with delay <= 0 calls fn synchronously.
 // flush() runs a pending call now; cancel() drops it.
 export function createDebouncer(fn) {
-  var timer = null;
+  let timer = null;
   function cancel() {
     if (timer !== null) {
       clearTimeout(timer);
@@ -148,4 +148,15 @@ export function createDebouncer(fn) {
     },
     cancel: cancel,
   };
+}
+
+/**
+ * 關閉浮層時是否要把焦點還給 trigger：焦點在面板內，或焦點已遺失（落在 body）。
+ * Safari 點擊按鈕不會讓按鈕取得焦點（例如 Calendar 的上 / 下個月），面板內原本聚焦的元素失焦後焦點落在 body，
+ * 這時按 Esc 關閉也應回到 trigger，否則鍵盤使用者會從頁首重新開始。
+ * @param {Element} panel
+ */
+export function focusWithinOrLost(panel) {
+  const active = document.activeElement;
+  return !active || active === document.body || panel.contains(active);
 }

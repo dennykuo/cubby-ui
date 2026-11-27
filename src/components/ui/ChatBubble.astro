@@ -1,21 +1,17 @@
 ---
-import { TOP_CLASS } from "../../config";
+// Generated from src/components/spec — do not edit (npm run spec:build)
 
 interface Props {
-    role?: "user" | "assistant";
-    /** 舊名,建議改用 role;保留以向後相容 */
-    variant?: "user" | "assistant";
-    class?: string;
-    [key: string]: any;
+  role?: "user" | "assistant";
+  /** 舊名,建議改用 role;保留以向後相容 */
+  variant?: "user" | "assistant";
+  class?: string;
+  [key: string]: any;
 }
 
 const { role, variant, class: className, ...rest } = Astro.props;
-const bubbleRole = role ?? variant ?? "assistant";
-
-const baseClass = `${TOP_CLASS}-chat-bubble`;
-const variantClass = `${TOP_CLASS}-chat-bubble-${bubbleRole}`;
 ---
 
-<div class:list={[baseClass, variantClass, className]} {...rest}>
-    <slot />
+<div class:list={["cu-chat-bubble", `cu-chat-bubble-${(role ?? (variant ?? "assistant"))}`, className]} {...rest}>
+  <slot />
 </div>

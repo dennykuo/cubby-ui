@@ -154,19 +154,25 @@ Cubby UI 使用 CSS 變數定義主題色彩，覆寫即可自訂：
 
 ## 動態內容
 
-如果透過 Livewire、AJAX 或其他方式動態載入含有互動元件的 HTML，需要重新初始化：
+互動元件由 Livewire（含 `wire:navigate` 與 DOM morph）、HTMX 或 AJAX 動態加入或替換時，在入口呼叫一次 `observe()`，之後新增的元件自動初始化、移除的元件自動清理：
 
 ```js
-// 動態內容載入後
-CubbyUI.refresh();
+// resources/js/app.js
+import 'cubby-ui/css';
+import CubbyUI from 'cubby-ui';
+CubbyUI.observe();
 ```
+
+不使用打包工具時，在 `<script>` 加上 `data-cu-observe` 即可。也可以在每次更新後手動呼叫 `CubbyUI.refresh()`。
 
 ## JavaScript API
 
 ```js
 CubbyUI.init()      // 初始化所有互動元件 (頁面載入時自動執行，可重複呼叫)
-CubbyUI.destroy()   // 清除內部追蹤 (SPA 路由切換前使用)
+CubbyUI.destroy()   // 停止所有追蹤與 document 級監聽 (SPA 路由切換前使用)
 CubbyUI.refresh()   // 清理已移除元素 + 重新初始化
+CubbyUI.observe()   // 監看 DOM 變動，自動初始化 / 清理元件 (Livewire、HTMX)
+CubbyUI.get(el)     // 元件實例：浮層類提供 open() / close() / toggle() / isOpen()
 
 // Toast 通知 API
 CubbyUI.toast.show({ title: 'Saved!', variant: 'success' })

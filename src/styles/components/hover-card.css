@@ -12,9 +12,22 @@
   transition-delay: 0ms;
 }
 
-.cu-hover-card:hover .cu-hover-card-content {
+/* 純 CSS 模式：滑鼠移入或鍵盤焦點進入時顯示 */
+.cu-hover-card:not([data-cu-hover-card]):hover .cu-hover-card-content,
+.cu-hover-card:not([data-cu-hover-card]):focus-within .cu-hover-card-content {
   @apply pointer-events-auto visible opacity-100;
   transition-delay: 200ms;
+}
+
+/* JS 模式（data-cu-hover-card）：面板在 top layer 定位，延遲由 JS 控制 */
+.cu-hover-card-content[data-cu-open] {
+  @apply pointer-events-auto visible opacity-100;
+}
+
+@starting-style {
+  .cu-hover-card-content[data-cu-open] {
+    opacity: 0;
+  }
 }
 
 /* -- positions -- */

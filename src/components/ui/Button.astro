@@ -1,48 +1,24 @@
 ---
-import { TOP_CLASS } from "../../config";
+// Generated from src/components/spec — do not edit (npm run spec:build)
 
 interface Props {
-    variant?:
-        | "default"
-        | "destructive"
-        | "outline"
-        | "secondary"
-        | "ghost"
-        | "link"
-        | "success"
-        | "warning"
-        | "info";
-    size?: "default" | "sm" | "lg" | "icon" | "xs" | "xl";
-    href?: string;
-    class?: string;
-    [key: string]: any;
+  variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link" | "success" | "warning" | "info";
+  size?: "default" | "sm" | "lg" | "icon" | "xs" | "xl";
+  /** 有值時輸出 <a>，否則為 <button> */
+  href?: string;
+  class?: string;
+  [key: string]: any;
 }
 
-const {
-    variant = "default",
-    size = "default",
-    href,
-    class: className,
-    ...rest
-} = Astro.props;
-
-// Helper to construct the full class name using the prefix
-const getVariantClass = (v: string) => `${TOP_CLASS}-button-${v}`;
-const getSizeClass = (s: string) =>
-    s === "default" ? `${TOP_CLASS}-button-md` : `${TOP_CLASS}-button-${s}`;
-
-const baseClass = `${TOP_CLASS}-button`;
-const variantClass = getVariantClass(variant);
-const sizeClass = getSizeClass(size);
-
+const { variant = "default", size = "default", href, class: className, ...rest } = Astro.props;
 ---
 
 {href ? (
-<a href={href} class:list={[baseClass, variantClass, sizeClass, className]} {...rest}>
+  <a href={href} class:list={["cu-button", `cu-button-${variant}`, ((size === "default") ? "cu-button-md" : `cu-button-${size}`), className]} {...rest}>
     <slot />
-</a>
+  </a>
 ) : (
-<button class:list={[baseClass, variantClass, sizeClass, className]} {...rest}>
+  <button class:list={["cu-button", `cu-button-${variant}`, ((size === "default") ? "cu-button-md" : `cu-button-${size}`), className]} {...rest}>
     <slot />
-</button>
+  </button>
 )}

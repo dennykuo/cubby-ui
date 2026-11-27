@@ -1,19 +1,16 @@
 ---
-import { TOP_CLASS } from "../../config";
+// Generated from src/components/spec — do not edit (npm run spec:build)
 
 interface Props {
-    /** 繪圖區與圖例並排（pie / donut + 垂直圖例），窄螢幕時上下堆疊 */
-    split?: boolean;
-    class?: string;
-    [key: string]: any;
+  /** 繪圖區與圖例並排（pie / donut + 垂直圖例），窄螢幕時上下堆疊 */
+  split?: boolean;
+  class?: string;
+  [key: string]: any;
 }
 
 const { split, class: className, ...rest } = Astro.props;
-
-const baseClass = `${TOP_CLASS}-chart-body`;
-const splitClass = split ? `${TOP_CLASS}-chart-body-split` : undefined;
 ---
 
-<div class:list={[baseClass, splitClass, className]} {...rest}>
-    <slot />
+<div class:list={["cu-chart-body", (split ? "cu-chart-body-split" : undefined), className]} {...rest}>
+  <slot />
 </div>

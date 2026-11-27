@@ -86,6 +86,15 @@ const t = uiTranslations[locale];
         <path d="M12 18h.01" />
       </svg>
     </button>
+    <button
+      class="cu-preview-device-btn ms-auto text-[11px] font-medium"
+      data-cu-preview-dir
+      aria-pressed="false"
+      aria-label={t.previewRtl}
+      title={t.previewRtl}
+    >
+      RTL
+    </button>
   </div>
 
   <div class:list={["min-h-[200px] w-full preview-container bg-background/50 relative"]}>
@@ -187,6 +196,9 @@ const t = uiTranslations[locale];
       const jsUrl = el.dataset.cuJsUrl || "";
       const align = el.dataset.cuPreviewAlign || "center";
 
+      const dirBtn = preview.querySelector("[data-cu-preview-dir]") as HTMLButtonElement | null;
+      const isRtl = () => dirBtn?.getAttribute("aria-pressed") === "true";
+
       if (template && iframe && !iframe.srcdoc) {
         const cacheBust = import.meta.env.DEV ? "?t=" + Date.now() : "";
         let templateContent = template.innerHTML;
@@ -203,7 +215,7 @@ const t = uiTranslations[locale];
               : "justify-content: flex-end;";
 
         const srcdoc = `<!DOCTYPE html>
-<html lang="en" class="${isDark ? "dark" : ""}">
+<html lang="en" dir="${isRtl() ? "rtl" : "ltr"}" class="${isDark ? "dark" : ""}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width">
@@ -232,6 +244,9 @@ _cuResizeObserver.observe(document.body);
 window.addEventListener('message', function(e) {
   if (e.data && e.data.type === 'cu-dark-mode') {
     document.documentElement.classList.toggle('dark', e.data.dark);
+  }
+  if (e.data && e.data.type === 'cu-dir') {
+    document.documentElement.dir = e.data.dir;
   }
 });
 <\/script>
@@ -276,6 +291,14 @@ window.addEventListener('message', function(e) {
           btn.classList.add("cu-preview-device-btn-active");
           if (previewFrame) previewFrame.style.maxWidth = btn.dataset.cuPreviewDevice || "100%";
         });
+      });
+
+      // --- Direction toggle（預覽 dir="rtl"，元件 CSS 以邏輯屬性鏡像）---
+      dirBtn?.addEventListener("click", () => {
+        const rtl = !isRtl();
+        dirBtn.setAttribute("aria-pressed", String(rtl));
+        dirBtn.classList.toggle("cu-preview-device-btn-active", rtl);
+        iframe?.contentWindow?.postMessage({ type: "cu-dir", dir: rtl ? "rtl" : "ltr" }, "*");
       });
 
       // --- Code collapse/expand ---

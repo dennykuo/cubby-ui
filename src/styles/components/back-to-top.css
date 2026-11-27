@@ -1,6 +1,6 @@
 /* Back to Top */
 .cu-back-to-top {
-  @apply fixed right-6 bottom-6 z-40 flex size-10 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-md;
+  @apply fixed end-6 bottom-6 z-40 flex size-10 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-md;
   transition:
     opacity 200ms,
     transform 200ms,
@@ -27,6 +27,11 @@
 }
 
 /* Sizes */
+/* 起始側角落（LTR 為左下、RTL 為右下）；預設在結束側 */
+.cu-back-to-top-left {
+  @apply start-6 end-auto;
+}
+
 .cu-back-to-top-sm {
   @apply size-8;
 }

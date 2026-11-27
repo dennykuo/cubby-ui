@@ -1,17 +1,15 @@
 ---
-import { TOP_CLASS } from "../../config";
+// Generated from src/components/spec — do not edit (npm run spec:build)
 
 interface Props {
-	status?: "completed" | "active" | "upcoming";
-	class?: string;
-	[key: string]: any;
+  status?: "completed" | "active" | "upcoming";
+  class?: string;
+  [key: string]: any;
 }
 
 const { status = "upcoming", class: className, ...rest } = Astro.props;
-const baseClass = `${TOP_CLASS}-steps-item`;
-const statusClass = `${TOP_CLASS}-steps-item-${status}`;
 ---
 
-<div class:list={[baseClass, statusClass, className]} {...rest}>
-	<slot />
+<div class:list={["cu-steps-item", `cu-steps-item-${status}`, className]} {...rest}>
+  <slot />
 </div>

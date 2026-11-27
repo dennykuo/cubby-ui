@@ -1,3 +1,5 @@
+import { defineComponent } from "../core/component.js";
+
 export function dismissToast(toast) {
   if (toast._cuDismissing) return;
   toast._cuDismissing = true;
@@ -13,7 +15,7 @@ export function dismissToast(toast) {
 }
 
 export function ensureToastContainer() {
-  var container = document.querySelector("[data-cu-toast-container]");
+  let container = document.querySelector("[data-cu-toast-container]");
   if (!container) {
     container = document.createElement("div");
     container.className = "cu-toast-container cu-toast-container-bottom-right";
@@ -27,11 +29,11 @@ export function ensureToastContainer() {
 }
 
 export function createToastEl(opts, closeText) {
-  var title = opts.title || "";
-  var desc = opts.description || "";
-  var variant = opts.variant || "default";
+  const title = opts.title || "";
+  const desc = opts.description || "";
+  const variant = opts.variant || "default";
 
-  var toast = document.createElement("div");
+  const toast = document.createElement("div");
   toast.className = "cu-toast cu-toast-" + variant + " cu-toast-enter";
   if (variant === "destructive") {
     toast.setAttribute("role", "alert");
@@ -41,21 +43,21 @@ export function createToastEl(opts, closeText) {
     toast.setAttribute("aria-live", "polite");
   }
 
-  var body = document.createElement("div");
+  const body = document.createElement("div");
   body.className = "cu-toast-body";
-  var titleEl = document.createElement("div");
+  const titleEl = document.createElement("div");
   titleEl.className = "cu-toast-title";
   titleEl.textContent = title;
   body.appendChild(titleEl);
   if (desc) {
-    var descEl = document.createElement("div");
+    const descEl = document.createElement("div");
     descEl.className = "cu-toast-description";
     descEl.textContent = desc;
     body.appendChild(descEl);
   }
-  var actionBtn = null;
+  let actionBtn = null;
   if (opts.action && opts.action.label) {
-    var actionWrap = document.createElement("div");
+    const actionWrap = document.createElement("div");
     actionWrap.className = "cu-toast-action";
     actionBtn = document.createElement("button");
     actionBtn.type = "button";
@@ -66,13 +68,13 @@ export function createToastEl(opts, closeText) {
   }
   toast.appendChild(body);
 
-  var svgNS = "http://www.w3.org/2000/svg";
-  var closeBtn = document.createElement("button");
+  const svgNS = "http://www.w3.org/2000/svg";
+  const closeBtn = document.createElement("button");
   closeBtn.type = "button";
   closeBtn.className = "cu-toast-close";
   closeBtn.setAttribute("data-cu-toast-close", "");
   closeBtn.setAttribute("aria-label", closeText || "Close");
-  var svg = document.createElementNS(svgNS, "svg");
+  const svg = document.createElementNS(svgNS, "svg");
   svg.setAttribute("aria-hidden", "true");
   svg.setAttribute("width", "14");
   svg.setAttribute("height", "14");
@@ -82,9 +84,9 @@ export function createToastEl(opts, closeText) {
   svg.setAttribute("stroke-width", "2");
   svg.setAttribute("stroke-linecap", "round");
   svg.setAttribute("stroke-linejoin", "round");
-  var p1 = document.createElementNS(svgNS, "path");
+  const p1 = document.createElementNS(svgNS, "path");
   p1.setAttribute("d", "M18 6 6 18");
-  var p2 = document.createElementNS(svgNS, "path");
+  const p2 = document.createElementNS(svgNS, "path");
   p2.setAttribute("d", "m6 6 12 12");
   svg.appendChild(p1);
   svg.appendChild(p2);
@@ -102,22 +104,22 @@ export function createToastEl(opts, closeText) {
  * clicking it calls onClick then dismisses the toast unless onClick calls
  * event.preventDefault().
  */
-export var toastAPI = {
+export const toastAPI = {
   show: function (opts) {
-    var c = ensureToastContainer();
-    var result = createToastEl(opts, c.getAttribute("data-cu-toast-close-text"));
+    const c = ensureToastContainer();
+    const result = createToastEl(opts, c.getAttribute("data-cu-toast-close-text"));
     c.appendChild(result.toast);
 
-    var maxToasts = parseInt(c.getAttribute("data-cu-toast-max"), 10) || 5;
-    var existing = c.querySelectorAll(".cu-toast:not(.cu-toast-exit)");
+    const maxToasts = parseInt(c.getAttribute("data-cu-toast-max"), 10) || 5;
+    const existing = c.querySelectorAll(".cu-toast:not(.cu-toast-exit)");
     if (existing.length > maxToasts) {
-      for (var ti = 0; ti < existing.length - maxToasts; ti++) {
+      for (let ti = 0; ti < existing.length - maxToasts; ti++) {
         dismissToast(existing[ti]);
       }
     }
 
-    var duration = opts.duration !== undefined ? opts.duration : 5000;
-    var timer;
+    const duration = opts.duration !== undefined ? opts.duration : 5000;
+    let timer;
     if (duration > 0) {
       timer = setTimeout(function () {
         dismissToast(result.toast);
@@ -140,21 +142,21 @@ export var toastAPI = {
     return result.toast;
   },
   promise: function (promise, opts) {
-    var loadingOpts = typeof opts.loading === "string" ? { title: opts.loading } : opts.loading;
+    const loadingOpts = typeof opts.loading === "string" ? { title: opts.loading } : opts.loading;
     loadingOpts.duration = 0;
     loadingOpts.variant = loadingOpts.variant || "default";
-    var el = toastAPI.show(loadingOpts);
+    const el = toastAPI.show(loadingOpts);
 
     return promise
       .then(function (result) {
-        var successOpts = typeof opts.success === "function" ? opts.success(result) : opts.success;
+        let successOpts = typeof opts.success === "function" ? opts.success(result) : opts.success;
         successOpts = typeof successOpts === "string" ? { title: successOpts } : successOpts;
-        var variant = successOpts.variant || "success";
+        const variant = successOpts.variant || "success";
         // Update existing toast
         el.className = "cu-toast cu-toast-" + variant + " cu-toast-enter";
-        var titleEl = el.querySelector(".cu-toast-title");
+        const titleEl = el.querySelector(".cu-toast-title");
         if (titleEl) titleEl.textContent = successOpts.title || "";
-        var descEl = el.querySelector(".cu-toast-description");
+        let descEl = el.querySelector(".cu-toast-description");
         if (successOpts.description) {
           if (!descEl) {
             descEl = document.createElement("div");
@@ -166,7 +168,7 @@ export var toastAPI = {
           descEl.remove();
         }
         // 0 代表不自動消失，只有未指定時才用預設 5000ms
-        var successDuration = successOpts.duration !== undefined ? successOpts.duration : 5000;
+        const successDuration = successOpts.duration !== undefined ? successOpts.duration : 5000;
         if (successDuration > 0) {
           setTimeout(function () {
             dismissToast(el);
@@ -175,13 +177,13 @@ export var toastAPI = {
         return result;
       })
       .catch(function (err) {
-        var errorOpts = typeof opts.error === "function" ? opts.error(err) : opts.error;
+        let errorOpts = typeof opts.error === "function" ? opts.error(err) : opts.error;
         errorOpts = typeof errorOpts === "string" ? { title: errorOpts } : errorOpts;
-        var variant = errorOpts.variant || "destructive";
+        const variant = errorOpts.variant || "destructive";
         el.className = "cu-toast cu-toast-" + variant + " cu-toast-enter";
-        var titleEl = el.querySelector(".cu-toast-title");
+        const titleEl = el.querySelector(".cu-toast-title");
         if (titleEl) titleEl.textContent = errorOpts.title || "";
-        var descEl = el.querySelector(".cu-toast-description");
+        let descEl = el.querySelector(".cu-toast-description");
         if (errorOpts.description) {
           if (!descEl) {
             descEl = document.createElement("div");
@@ -193,7 +195,7 @@ export var toastAPI = {
           descEl.remove();
         }
         // 0 代表不自動消失，只有未指定時才用預設 5000ms
-        var errorDuration = errorOpts.duration !== undefined ? errorOpts.duration : 5000;
+        const errorDuration = errorOpts.duration !== undefined ? errorOpts.duration : 5000;
         if (errorDuration > 0) {
           setTimeout(function () {
             dismissToast(el);
@@ -235,21 +237,22 @@ export var toastAPI = {
  *
  * Toast content is built with DOM API (no innerHTML) to prevent XSS.
  */
-export function setupToasts() {
-  ensureToastContainer();
-
-  document.querySelectorAll("[data-cu-toast-trigger]").forEach(function (trigger) {
-    if (trigger._cuInit) return;
-    trigger._cuInit = true;
-
-    trigger.addEventListener("click", function () {
-      var title = trigger.getAttribute("data-cu-toast-title") || "";
-      var desc = trigger.getAttribute("data-cu-toast-description") || "";
-      var variant = trigger.getAttribute("data-cu-toast-variant") || "default";
+export default defineComponent({
+  name: "toast",
+  // 頁面載入即建立（或補上語意給作者提供的）容器，屬性可在第一則通知前設定
+  onInit: ensureToastContainer,
+  listeners: {
+    // trigger 以 delegated click 處理：之後動態加入的 trigger 不需重新 init()
+    click(e) {
+      const trigger = e.target && e.target.closest ? e.target.closest("[data-cu-toast-trigger]") : null;
+      if (!trigger) return;
+      const title = trigger.getAttribute("data-cu-toast-title") || "";
+      const desc = trigger.getAttribute("data-cu-toast-description") || "";
+      const variant = trigger.getAttribute("data-cu-toast-variant") || "default";
       // 0 代表不自動消失，只有缺少或無法解析時才回退預設值（不可用 ||，會吃掉 0）
-      var duration = parseInt(trigger.getAttribute("data-cu-toast-duration"), 10);
+      let duration = parseInt(trigger.getAttribute("data-cu-toast-duration"), 10);
       if (isNaN(duration)) duration = 5000;
       toastAPI.show({ title: title, description: desc, variant: variant, duration: duration });
-    });
-  });
-}
+    },
+  },
+});

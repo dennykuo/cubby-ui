@@ -37,16 +37,16 @@
 }
 
 .cu-input-group .cu-input:first-child {
-  @apply rounded-l-lg;
+  @apply rounded-s-lg;
 }
 
 .cu-input-group .cu-input:last-child {
-  @apply rounded-r-lg;
+  @apply rounded-e-lg;
 }
 
 /* Remove double borders between adjacent elements */
 .cu-input-group > :not(:first-child) {
-  @apply -ml-px;
+  @apply -ms-px;
 }
 
 .cu-input-addon {
@@ -54,11 +54,11 @@
 }
 
 .cu-input-addon:first-child {
-  @apply rounded-l-lg border-r-0;
+  @apply rounded-s-lg border-e-0;
 }
 
 .cu-input-addon:last-child {
-  @apply rounded-r-lg border-l-0;
+  @apply rounded-e-lg border-s-0;
 }
 
 /* -- input with icon -- */
@@ -67,20 +67,20 @@
 }
 
 .cu-input-icon {
-  @apply pointer-events-none absolute left-3 size-4 text-muted-foreground;
+  @apply pointer-events-none absolute start-3 size-4 text-muted-foreground;
 }
 
 .cu-input-has-icon {
-  @apply pl-9;
+  @apply ps-9;
 }
 
 /* -- clearable input -- */
 .cu-input-clearable {
-  @apply pr-8;
+  @apply pe-8;
 }
 
 .cu-input-clear {
-  @apply absolute top-1/2 right-2 flex size-4 -translate-y-1/2 cursor-pointer items-center justify-center rounded-sm text-muted-foreground opacity-0 transition-opacity duration-150 hover:text-foreground;
+  @apply absolute end-2 top-1/2 flex size-4 -translate-y-1/2 cursor-pointer items-center justify-center rounded-sm text-muted-foreground opacity-0 transition-opacity duration-150 hover:text-foreground;
 }
 
 .cu-input-clearable:not(:placeholder-shown) ~ .cu-input-clear {

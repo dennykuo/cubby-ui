@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { openFixture } from "./helpers";
+import { openFixture, pressTab } from "./helpers";
 
 declare const CubbyUI: any;
 
@@ -152,10 +152,10 @@ test.describe("Color Picker", () => {
   test("鍵盤焦點可見：面板與色相條 focus-visible 時有焦點環", async ({ page }) => {
     const cp = picker(page, "cp");
     const ring = (el: typeof cp.sat) => el.evaluate((n) => getComputedStyle(n).boxShadow);
-    await page.keyboard.press("Tab");
+    await pressTab(page);
     await expect(cp.sat).toBeFocused();
     expect(await ring(cp.sat)).not.toBe("none");
-    await page.keyboard.press("Tab");
+    await pressTab(page);
     await expect(cp.hue).toBeFocused();
     expect(await ring(cp.hue)).not.toBe("none");
   });

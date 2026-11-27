@@ -1,4 +1,4 @@
-import { setupOverlay } from "../core/overlay.js";
+import { defineOverlay } from "../core/overlay.js";
 
 /**
  * Drawer — side panel using native <dialog>.
@@ -22,13 +22,12 @@ import { setupOverlay } from "../core/overlay.js";
  * `data-cu-drawer` on the <dialog> is required: without it the trigger still opens it, but close buttons,
  * backdrop click, the aria-labelledby / aria-describedby links and focus return are not wired up.
  */
-export function setupDrawers() {
-  setupOverlay({
-    triggerAttr: "data-cu-drawer-trigger",
-    dialogAttr: "data-cu-drawer",
-    closeAttrs: ["data-cu-drawer-close"],
-    closeOnBackdrop: true,
-    titleClass: "cu-drawer-title",
-    descClass: "cu-drawer-description",
-  });
-}
+export default defineOverlay({
+  name: "drawer",
+  triggerAttr: "data-cu-drawer-trigger",
+  dialogAttr: "data-cu-drawer",
+  closeAttrs: ["data-cu-drawer-close"],
+  closeOnBackdrop: true,
+  titleClass: "cu-drawer-title",
+  descClass: "cu-drawer-description",
+});

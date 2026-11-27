@@ -1,27 +1,18 @@
 ---
-import { TOP_CLASS } from "../../config";
+// Generated from src/components/spec — do not edit (npm run spec:build)
 
 interface Props {
-    size?: "sm" | "default" | "lg";
-    variant?: "default" | "outline";
-    multiple?: boolean;
-    block?: boolean;
-    class?: string;
-    [key: string]: any;
+  size?: "sm" | "default" | "lg";
+  variant?: "default" | "outline";
+  multiple?: boolean;
+  block?: boolean;
+  class?: string;
+  [key: string]: any;
 }
 
 const { size, variant, multiple, block, class: className, ...rest } = Astro.props;
-const baseClass = `${TOP_CLASS}-toggle-group`;
-const sizeClass = size && size !== "default" ? `${baseClass}-${size}` : undefined;
-const variantClass = variant === "outline" ? `${baseClass}-outline` : undefined;
-const multipleClass = multiple ? `${baseClass}-multiple` : undefined;
-const blockClass = block ? `${baseClass}-block` : undefined;
 ---
 
-<div
-    class:list={[baseClass, sizeClass, variantClass, multipleClass, blockClass, className]}
-    role="group"
-    {...rest}
->
-    <slot />
+<div class:list={["cu-toggle-group", ((size && (size !== "default")) ? `cu-toggle-group-${size}` : undefined), ((variant === "outline") ? "cu-toggle-group-outline" : undefined), (multiple ? "cu-toggle-group-multiple" : undefined), (block ? "cu-toggle-group-block" : undefined), className]} role="group" {...rest}>
+  <slot />
 </div>

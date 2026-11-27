@@ -1,24 +1,31 @@
-import { track, restore, registry } from "../core/registry.js";
+import { defineComponent } from "../core/component.js";
 import { navigateItems, trackActiveDescendant } from "../core/utils.js";
 
-var ITEM_SELECTOR = ".cu-dropdown-item";
-var HIGHLIGHT = "cu-dropdown-item-highlight";
+const ITEM_SELECTOR = ".cu-dropdown-item";
+const HIGHLIGHT = "cu-dropdown-item-highlight";
+
+/**
+ * @typedef {{ el: HTMLElement, content: HTMLElement, returnFocus: HTMLElement | null, onClose?: () => void }} ContextMenuEntry
+ */
+/** 已初始化的右鍵選單：開啟一個時關閉其他的 @type {Set<ContextMenuEntry>} */
+const entries = new Set();
 
 /**
  * 關閉右鍵選單（外部點擊、項目點擊、Escape、Tab、捲動）。焦點在選單內時還給開啟前的元素，
  * 該元素已移除或不可聚焦（例如滑鼠右鍵時焦點在 body）時改回容器。
- * @param {{ el: HTMLElement, content: HTMLElement, returnFocus?: HTMLElement | null }} cm registry.contextMenus 的登記資料
+ * @param {ContextMenuEntry} cm
  */
-export function closeContextMenu(cm) {
-  var content = cm.content;
+function closeContextMenu(cm) {
+  const content = cm.content;
   if (!content || content.hasAttribute("hidden")) return;
-  var hadFocus = content.contains(document.activeElement);
+  const hadFocus = content.contains(document.activeElement);
   content.setAttribute("hidden", "");
   content.querySelectorAll("." + HIGHLIGHT).forEach(function (item) {
     item.classList.remove(HIGHLIGHT);
   });
+  if (cm.onClose) cm.onClose();
   if (!hadFocus) return;
-  var target = cm.returnFocus;
+  let target = cm.returnFocus;
   if (!target || !target.isConnected || target === document.body || content.contains(target)) target = cm.el;
   target.focus({ preventScroll: true });
 }
@@ -46,19 +53,17 @@ export function closeContextMenu(cm) {
  *   (`cu-dropdown-item-highlight`), Enter / Space click it, Escape / Tab close. Focus returns to where it was.
  * - Closes on outside click, item click, Escape, scroll or right-click outside.
  */
-export function setupContextMenus() {
-  document.querySelectorAll("[data-cu-context-menu]").forEach(function (/** @type {HTMLElement} */ container) {
-    if (container._cuInit) {
-      restore("contextMenus", container);
-      return;
-    }
-    container._cuInit = true;
-
-    var content = /** @type {HTMLElement} */ (container.querySelector("[data-cu-context-menu-content]"));
+export default defineComponent({
+  name: "context-menu",
+  selector: "[data-cu-context-menu]",
+  events: ["open", "close"],
+  setup(/** @type {HTMLElement} */ container, ctx) {
+    const content = /** @type {HTMLElement} */ (container.querySelector("[data-cu-context-menu-content]"));
     if (!content) return;
 
-    /** @type {{ el: HTMLElement, content: HTMLElement, returnFocus: HTMLElement | null }} */
-    var entry = { el: container, content: content, returnFocus: null };
+    /** @type {ContextMenuEntry} */
+    const entry = { el: container, content: content, returnFocus: null, onClose: () => ctx.emit("close") };
+    entries.add(entry);
 
     // 只有可聚焦的容器能接收 Shift+F10 / ContextMenu 鍵；原生可聚焦元素的 tabIndex 為 0
     if (!container.hasAttribute("tabindex") && container.tabIndex < 0) container.tabIndex = 0;
@@ -70,7 +75,7 @@ export function setupContextMenus() {
       content.querySelectorAll(".cu-dropdown-separator").forEach(function (sep) {
         sep.setAttribute("role", "separator");
       });
-      var items = content.querySelectorAll(ITEM_SELECTOR);
+      const items = content.querySelectorAll(ITEM_SELECTOR);
       items.forEach(function (item) {
         if (!item.hasAttribute("role")) item.setAttribute("role", "menuitem");
       });
@@ -86,16 +91,17 @@ export function setupContextMenus() {
     }
 
     function open(x, y, viaKeyboard) {
-      registry.contextMenus.forEach(function (cm) {
-        if (cm.el !== container) closeContextMenu(cm);
+      entries.forEach(function (cm) {
+        if (cm !== entry) closeContextMenu(cm);
       });
+      const wasOpen = !content.hasAttribute("hidden");
       // 已開啟時再次右鍵只重新定位，保留最初的返回焦點
       if (!content.contains(document.activeElement))
         entry.returnFocus = /** @type {HTMLElement} */ (document.activeElement);
       content.removeAttribute("hidden");
-      var rect = content.getBoundingClientRect();
-      var vw = window.innerWidth;
-      var vh = window.innerHeight;
+      const rect = content.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
       if (x + rect.width > vw) x = vw - rect.width - 4;
       if (y + rect.height > vh) y = vh - rect.height - 4;
       if (x < 0) x = 4;
@@ -104,13 +110,14 @@ export function setupContextMenus() {
       content.style.top = y + "px";
       // 焦點移到選單，方向鍵 / Enter 才能操作（滑鼠開啟時不預先高亮，與原生選單相同）
       content.focus({ preventScroll: true });
-      var items = getItems();
+      const items = getItems();
       setHighlight(null);
       if (viaKeyboard) navigateItems(items, "Home", HIGHLIGHT);
+      if (!wasOpen) ctx.emit("open");
     }
 
     // 鍵盤開啟後瀏覽器可能再派發原生 contextmenu 事件（例如 ContextMenu 鍵的 keyup），忽略這一次
-    var suppressNative = false;
+    let suppressNative = false;
 
     container.addEventListener("contextmenu", function (e) {
       e.preventDefault();
@@ -124,7 +131,7 @@ export function setupContextMenus() {
       e.preventDefault();
       suppressNative = true;
       // 開在聚焦元素的中心（與瀏覽器以鍵盤開啟原生右鍵選單的位置相同）
-      var anchor = /** @type {Element} */ (e.target).getBoundingClientRect();
+      const anchor = /** @type {Element} */ (e.target).getBoundingClientRect();
       open(anchor.left + anchor.width / 2, anchor.top + anchor.height / 2, true);
     });
     container.addEventListener("keyup", function (e) {
@@ -140,7 +147,7 @@ export function setupContextMenus() {
         navigateItems(getItems(), e.key, HIGHLIGHT);
       } else if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
-        var active = /** @type {HTMLElement} */ (content.querySelector("." + HIGHLIGHT));
+        const active = /** @type {HTMLElement} */ (content.querySelector("." + HIGHLIGHT));
         if (active) active.click(); // click 冒泡到 document 時由 delegated handler 關閉選單並歸還焦點
       } else if (e.key === "Tab") {
         e.preventDefault();
@@ -150,12 +157,33 @@ export function setupContextMenus() {
 
     // 滑鼠移入時高亮跟隨，避免鍵盤高亮與 hover 同時出現在不同項目
     content.addEventListener("mouseover", function (e) {
-      var item = /** @type {Element} */ (e.target).closest(ITEM_SELECTOR);
+      const item = /** @type {Element} */ (e.target).closest(ITEM_SELECTOR);
       if (item && content.contains(item) && !item.classList.contains(HIGHLIGHT)) setHighlight(item);
     });
 
-    // 全域關閉(click/contextmenu/keydown/scroll)由 setupDocumentListeners 的
-    // delegated handler 統一處理(遍歷 registry.contextMenus),避免每實例累積 document listener
-    track("contextMenus", entry);
-  });
-}
+    // 全域關閉：任何點擊、外部右鍵、Escape、頁面捲動
+    const close = () => closeContextMenu(entry);
+    ctx.on("click", close);
+    ctx.on("contextmenu", function (e) {
+      if (!container.contains(e.target)) close();
+    });
+    ctx.on("scroll", close);
+    ctx.on("keydown", function (e) {
+      if (e.key === "Escape") close();
+    });
+
+    return {
+      open: function () {
+        const rect = container.getBoundingClientRect();
+        open(rect.left, rect.bottom, true);
+      },
+      close: close,
+      isOpen: () => !content.hasAttribute("hidden"),
+      suspend: function () {
+        // 元素被移除（或 destroy()）時不再參與「開啟一個關閉其他」
+        if (!container.isConnected) entries.delete(entry);
+      },
+      resume: () => entries.add(entry),
+    };
+  },
+});

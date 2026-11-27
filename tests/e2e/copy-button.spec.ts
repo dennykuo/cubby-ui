@@ -21,6 +21,9 @@ async function readClipboard(page: Page): Promise<string> {
 }
 
 test.describe("Copy Button", () => {
+  // 這組測試以 navigator.clipboard.readText() 驗證實際寫入剪貼簿的內容；Playwright 只有 Chromium 支援授予
+  // clipboard-read / clipboard-write 權限，Firefox / WebKit 無法讀回剪貼簿，因此只在 Chromium 執行
+  test.skip(({ browserName }) => browserName !== "chromium", "剪貼簿讀寫權限僅 Chromium 支援");
   test.beforeEach(async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await openFixture(page, "copy-button");

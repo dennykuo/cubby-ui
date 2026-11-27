@@ -1,4 +1,4 @@
-import { setupOverlay } from "../core/overlay.js";
+import { defineOverlay } from "../core/overlay.js";
 
 /**
  * Alert Dialog — blocking confirmation dialog using native <dialog>.
@@ -23,14 +23,13 @@ import { setupOverlay } from "../core/overlay.js";
  * `data-cu-alert-dialog` on the <dialog> is required: without it the trigger still opens it, but the cancel / action
  * buttons, role="alertdialog", the aria-labelledby / aria-describedby links and focus return are not wired up.
  */
-export function setupAlertDialogs() {
-  setupOverlay({
-    triggerAttr: "data-cu-alert-dialog-trigger",
-    dialogAttr: "data-cu-alert-dialog",
-    closeAttrs: ["data-cu-alert-dialog-cancel", "data-cu-alert-dialog-action"],
-    closeOnBackdrop: false,
-    titleClass: "cu-alert-dialog-title",
-    descClass: "cu-alert-dialog-description",
-    role: "alertdialog",
-  });
-}
+export default defineOverlay({
+  name: "alert-dialog",
+  triggerAttr: "data-cu-alert-dialog-trigger",
+  dialogAttr: "data-cu-alert-dialog",
+  closeAttrs: ["data-cu-alert-dialog-cancel", "data-cu-alert-dialog-action"],
+  closeOnBackdrop: false,
+  titleClass: "cu-alert-dialog-title",
+  descClass: "cu-alert-dialog-description",
+  role: "alertdialog",
+});

@@ -12,7 +12,6 @@ llms.txt
 # 參考資料與歸檔計畫
 references/
 
-# Blade 轉換器以 regex 解析 src/components/ui/*.astro 的 frontmatter 與 template，
-# 對排版敏感（例如 Prettier 為箭頭函式本體加上括號後，Button 的 size class 會在 Blade 輸出中遺失）。
-# 轉換器改為 AST 解析之前不要格式化這個目錄。
+# 由元件規格產生的 Astro 元件（npm run spec:build；spec:check 逐字比對），格式由 src/spec/emit-astro.ts 決定。
+# 要修改請改 src/components/spec/ 的規格（規格檔本身照常由 Prettier 格式化）。
 src/components/ui/

@@ -1,17 +1,15 @@
 ---
-import { TOP_CLASS } from "../../config";
+// Generated from src/components/spec — do not edit (npm run spec:build)
 
 interface Props {
-    sideBySide?: boolean;
-    class?: string;
-    [key: string]: any;
+  sideBySide?: boolean;
+  class?: string;
+  [key: string]: any;
 }
 
 const { sideBySide, class: className, ...rest } = Astro.props;
-const baseClass = `${TOP_CLASS}-diff-viewer`;
-const sideClass = sideBySide ? `${baseClass}-side-by-side` : undefined;
 ---
 
-<div class:list={[baseClass, sideClass, className]} {...rest}>
-    <slot />
+<div class:list={["cu-diff-viewer", (sideBySide ? "cu-diff-viewer-side-by-side" : undefined), className]} {...rest}>
+  <slot />
 </div>

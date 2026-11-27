@@ -1,4 +1,4 @@
-import { track, restore } from "../core/registry.js";
+import { defineComponent } from "../core/component.js";
 
 // Input Clearable
 /**
@@ -12,16 +12,12 @@ import { track, restore } from "../core/registry.js";
  *     </button>
  *   </div>
  */
-export function setupInputClearables() {
-  document.querySelectorAll("[data-cu-input-clearable]").forEach(function (el) {
-    if (el._cuInit) {
-      restore("inputClearables", el);
-      return;
-    }
-    el._cuInit = true;
-
-    var input = /** @type {HTMLInputElement} */ (el.querySelector(".cu-input-clearable, input"));
-    var btn = /** @type {HTMLElement} */ (el.querySelector("[data-cu-input-clear]"));
+export default defineComponent({
+  name: "input-clearable",
+  selector: "[data-cu-input-clearable]",
+  setup(el) {
+    const input = /** @type {HTMLInputElement} */ (el.querySelector(".cu-input-clearable, input"));
+    const btn = /** @type {HTMLElement} */ (el.querySelector("[data-cu-input-clear]"));
     if (!input || !btn) return;
 
     function toggle() {
@@ -42,6 +38,5 @@ export function setupInputClearables() {
     });
 
     toggle();
-    track("inputClearables", { el: el });
-  });
-}
+  },
+});

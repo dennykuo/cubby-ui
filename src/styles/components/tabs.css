@@ -61,7 +61,7 @@
 
 /* -- badge on trigger -- */
 .cu-tabs-trigger-badge {
-  @apply ml-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-muted-foreground/15 px-1.5 text-[10px] leading-none font-semibold text-muted-foreground;
+  @apply ms-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-muted-foreground/15 px-1.5 text-[10px] leading-none font-semibold text-muted-foreground;
 }
 
 .cu-tabs-trigger-active .cu-tabs-trigger-badge {
@@ -70,7 +70,7 @@
 
 /* -- closable trigger -- */
 .cu-tabs-trigger-close {
-  @apply ml-1.5 inline-flex size-4 cursor-pointer items-center justify-center rounded-sm opacity-50 transition-opacity duration-150 hover:opacity-100;
+  @apply ms-1.5 inline-flex size-4 cursor-pointer items-center justify-center rounded-sm opacity-50 transition-opacity duration-150 hover:opacity-100;
 }
 
 /* -- scrollable tab list -- */
@@ -78,8 +78,9 @@
   @apply relative;
 }
 
+/* inline-flex 的寬度會撐到內容寬（不會捲動），以 max-w-full 限制在容器內 */
 .cu-tabs-list-scrollable .cu-tabs-list {
-  @apply flex-nowrap overflow-x-auto;
+  @apply max-w-full flex-nowrap overflow-x-auto;
   scrollbar-width: none;
 }
 
@@ -87,14 +88,27 @@
   display: none;
 }
 
+/* 起始 / 結束按鈕依書寫方向放在兩側；漸層與箭頭圖示在 RTL 翻轉（JS 依方向捲動） */
 .cu-tabs-scroll-btn {
-  @apply absolute top-0 z-10 flex h-full w-8 cursor-pointer items-center justify-center text-muted-foreground transition-opacity duration-150 hover:text-foreground;
+  @apply absolute start-0 top-0 z-10 flex h-full w-8 cursor-pointer items-center justify-center text-muted-foreground transition-opacity duration-150 hover:text-foreground;
   background: linear-gradient(to right, var(--color-background), transparent);
 }
 
 .cu-tabs-scroll-btn-end {
-  @apply right-0;
+  @apply start-auto end-0;
   background: linear-gradient(to left, var(--color-background), transparent);
+}
+
+.cu-tabs-scroll-btn:dir(rtl) {
+  background: linear-gradient(to left, var(--color-background), transparent);
+}
+
+.cu-tabs-scroll-btn-end:dir(rtl) {
+  background: linear-gradient(to right, var(--color-background), transparent);
+}
+
+.cu-tabs-scroll-btn:dir(rtl) > svg {
+  transform: scaleX(-1);
 }
 
 .cu-tabs-scroll-btn[hidden] {

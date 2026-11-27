@@ -1,4 +1,4 @@
-import { registry } from "../core/registry.js";
+import { defineComponent } from "../core/component.js";
 import {
   DEFAULT_COPY_ERROR,
   DEFAULT_COPY_SUCCESS,
@@ -9,7 +9,7 @@ import {
 } from "../core/clipboard.js";
 
 // ── Copy Button ───────────────────────────────────────────────
-var COPY_SELECTOR = "[data-cu-copy], [data-cu-copy-target]";
+const COPY_SELECTOR = "[data-cu-copy], [data-cu-copy-target]";
 
 /**
  * 一鍵複製：以 document 級 delegated click 處理所有複製按鈕（動態新增的按鈕不需重新 init）。
@@ -44,24 +44,28 @@ var COPY_SELECTOR = "[data-cu-copy], [data-cu-copy-target]";
  *   <span data-cu-copy-label>Copy</span>
  * </button>
  */
-export function setupCopyButtons() {
-  if (!registry.copyClickHandler) {
-    registry.copyClickHandler = function (e) {
-      var btn = e.target && e.target.closest ? e.target.closest(COPY_SELECTOR) : null;
+export default defineComponent({
+  name: "copy-button",
+  selector: COPY_SELECTOR,
+  events: ["copy", "error"],
+  // document 級 delegated click：初始化後動態新增的按鈕不需重新 init()
+  listeners: {
+    click(e) {
+      const btn = e.target && e.target.closest ? e.target.closest(COPY_SELECTOR) : null;
       if (!btn || btn.disabled || btn.getAttribute("aria-disabled") === "true") return;
       copyFromButton(btn);
-    };
-    document.addEventListener("click", registry.copyClickHandler);
-  }
-
-  // 頁面上已有複製按鈕時預先建立 live region，確保第一次播報能被螢幕閱讀器讀出
-  if (document.querySelector(COPY_SELECTOR)) getLiveRegion();
-}
+    },
+  },
+  setup() {
+    // 頁面上已有複製按鈕時預先建立 live region，確保第一次播報能被螢幕閱讀器讀出
+    getLiveRegion();
+  },
+});
 
 function resolveText(btn) {
-  var selector = btn.getAttribute("data-cu-copy-target");
+  const selector = btn.getAttribute("data-cu-copy-target");
   if (selector) {
-    var target;
+    let target;
     try {
       target = document.querySelector(selector);
     } catch (_err) {
@@ -75,7 +79,7 @@ function resolveText(btn) {
 }
 
 function copyFromButton(btn) {
-  var text = resolveText(btn);
+  const text = resolveText(btn);
   if (text == null || text === "") {
     setState(btn, false, new Error("Nothing to copy"));
     return;

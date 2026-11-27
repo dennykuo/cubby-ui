@@ -26,7 +26,7 @@ export const menubarPage: Record<
       usage: {
         title: "Usage",
         description:
-          'Use <code class="cu-code">cu-menubar</code> as the wrapper with <code class="cu-code">data-cu-menubar</code>. Each menu uses <code class="cu-code">cu-menubar-menu</code>, <code class="cu-code">cu-menubar-trigger</code>, and <code class="cu-code">cu-menubar-content</code>. Click a trigger to open; hover to switch between menus while one is open.',
+          'Use <code class="cu-code">cu-menubar</code> as the wrapper with <code class="cu-code">data-cu-menubar</code>. Each menu uses <code class="cu-code">cu-menubar-menu</code>, <code class="cu-code">cu-menubar-trigger</code>, and <code class="cu-code">cu-menubar-content</code>. Click a trigger to open; hover to switch between menus while one is open. Keyboard (WAI-ARIA menubar): only one trigger is in the Tab order; <kbd>←</kbd> / <kbd>→</kbd> move between menus (switching the open one), <kbd>↓</kbd> / Enter / Space open a menu with focus on its first item, and inside a menu <kbd>←</kbd> / <kbd>→</kbd> open the adjacent menu. Escape closes and returns focus to the trigger. Roles (<code class="cu-code">menubar</code>, <code class="cu-code">menuitem</code>, <code class="cu-code">menu</code>) are added by JS — give the bar an <code class="cu-code">aria-label</code>.',
       },
       classes: {
         title: "CSS Classes",
@@ -72,7 +72,7 @@ export const menubarPage: Record<
       usage: {
         title: "使用方式",
         description:
-          '使用 <code class="cu-code">cu-menubar</code> 作為外層容器，搭配 <code class="cu-code">data-cu-menubar</code>。每個選單使用 <code class="cu-code">cu-menubar-menu</code>、<code class="cu-code">cu-menubar-trigger</code> 和 <code class="cu-code">cu-menubar-content</code>。點擊觸發器開啟選單；當選單已開啟時，滑過可切換不同選單。',
+          '使用 <code class="cu-code">cu-menubar</code> 作為外層容器，搭配 <code class="cu-code">data-cu-menubar</code>。每個選單使用 <code class="cu-code">cu-menubar-menu</code>、<code class="cu-code">cu-menubar-trigger</code> 和 <code class="cu-code">cu-menubar-content</code>。點擊觸發器開啟選單；當選單已開啟時，滑過可切換不同選單。鍵盤（WAI-ARIA Menubar）：只有一個 trigger 在 Tab 順序中；<kbd>←</kbd> / <kbd>→</kbd> 在選單間移動（開啟中時一併切換），<kbd>↓</kbd> / Enter / Space 開啟選單並聚焦第一個項目，選單內 <kbd>←</kbd> / <kbd>→</kbd> 開啟相鄰選單，Escape 關閉並把焦點還給 trigger。<code class="cu-code">menubar</code>、<code class="cu-code">menuitem</code>、<code class="cu-code">menu</code> 等 role 由 JS 加上，請為選單列加上 <code class="cu-code">aria-label</code>。',
       },
       classes: {
         title: "CSS 類別",

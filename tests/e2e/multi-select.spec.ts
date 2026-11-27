@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { openFixture } from "./helpers";
+import { openFixture, pressTab } from "./helpers";
 
 declare const CubbyUI: any;
 
@@ -163,10 +163,10 @@ test.describe("Multi Select", () => {
 
     // Tab 順序與視覺順序一致：標籤（移除按鈕）在前、trigger 在後
     await ms.trigger.focus();
-    await page.keyboard.press("Shift+Tab");
+    await pressTab(page, { shift: true });
     await expect(ms.removeBtn("angular")).toBeFocused();
-    await page.keyboard.press("Shift+Tab");
-    await page.keyboard.press("Shift+Tab");
+    await pressTab(page, { shift: true });
+    await pressTab(page, { shift: true });
     await expect(ms.removeBtn("react")).toBeFocused();
 
     await page.keyboard.press("Enter");
@@ -179,7 +179,7 @@ test.describe("Multi Select", () => {
     await expect.poll(ms.tagLabels).toEqual(["Vue"]);
     await expect(ms.trigger).toBeFocused();
 
-    await page.keyboard.press("Shift+Tab");
+    await pressTab(page, { shift: true });
     await expect(ms.removeBtn("vue")).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(ms.tags).toHaveCount(0);
@@ -278,11 +278,11 @@ test.describe("Multi Select", () => {
     const ring = (l: typeof ms.control) => l.evaluate((el) => getComputedStyle(el).boxShadow);
     const before = await ring(ms.control);
     await ms.removeBtn("feature").focus();
-    await page.keyboard.press("Tab");
+    await pressTab(page);
     await expect(ms.trigger).toBeFocused();
     await expect.poll(() => ring(ms.control)).not.toBe(before);
 
-    await page.keyboard.press("Shift+Tab");
+    await pressTab(page, { shift: true });
     await expect(ms.removeBtn("feature")).toBeFocused();
     expect(await ring(ms.removeBtn("feature"))).not.toBe("none");
     await expect.poll(() => ring(ms.control)).toBe(before);

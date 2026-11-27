@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { openFixture } from "./helpers";
+import { openFixture, pressTab } from "./helpers";
 
 /**
  * Forced colors（Windows 高對比）下的狀態辨識：
@@ -60,8 +60,8 @@ function pseudo(page: Page, selector: string, which: "::before" | "::after") {
 /** 透過鍵盤（Shift+Tab → Tab）聚焦，讓 :focus-visible 成立 */
 async function focusByKeyboard(page: Page, selector: string) {
   await page.locator(selector).focus();
-  await page.keyboard.press("Shift+Tab");
-  await page.keyboard.press("Tab");
+  await pressTab(page, { shift: true });
+  await pressTab(page);
   await expect(page.locator(selector)).toBeFocused();
 }
 

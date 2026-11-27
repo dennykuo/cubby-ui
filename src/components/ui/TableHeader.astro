@@ -1,15 +1,14 @@
 ---
-import { TOP_CLASS } from "../../config";
+// Generated from src/components/spec — do not edit (npm run spec:build)
 
 interface Props {
-    class?: string;
-    [key: string]: any;
+  class?: string;
+  [key: string]: any;
 }
 
 const { class: className, ...rest } = Astro.props;
-const baseClass = `${TOP_CLASS}-table-header`;
 ---
 
-<thead class:list={[baseClass, className]} {...rest}>
-    <slot />
+<thead class:list={["cu-table-header", className]} {...rest}>
+  <slot />
 </thead>

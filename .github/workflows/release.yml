@@ -1,0 +1,63 @@
+name: Release
+
+# main 的 CI 通過後執行（也可在 Actions 頁手動觸發）：
+#   - 有待發布的 changeset：開 / 更新「Version Packages」PR（changeset version 決定版本號並寫入 CHANGELOG）
+#   - 合併該 PR 後：發布到 npm（需在 repo Settings → Secrets 設定 NPM_TOKEN，並允許 Actions 建立 PR），
+#     建立 GitHub Release，並附上 npm pack 的 tarball——以該網址安裝不會在安裝時建置
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          registry-url: https://registry.npmjs.org
+
+      # prepare 會執行 build:all（CSS、JS、ESM、Blade），發布的 tarball 內含完整 dist/
+      - name: 安裝依賴並建置
+        run: npm ci
+
+      - name: 版本 PR 或發布到 npm
+        id: changesets
+        uses: changesets/action@v1
+        with:
+          version: npm run version-packages
+          publish: npm run release
+          commit: "chore: 發布新版本"
+          title: "chore: 發布新版本"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: GitHub Release 附上套件 tarball
+        if: steps.changesets.outputs.published == 'true'
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          npm pack
+          gh release upload "v$VERSION" "cubby-ui-$VERSION.tgz" --clobber
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

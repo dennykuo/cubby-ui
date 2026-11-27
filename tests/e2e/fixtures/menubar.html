@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Menubar fixture</title>
+    <link rel="stylesheet" href="../../../dist/core/cubby-ui.css" />
+  </head>
+  <body>
+    <input id="before" class="cu-input" aria-label="Before" />
+    <div id="bar" class="cu-menubar" data-cu-menubar aria-label="Application">
+      <div class="cu-menubar-menu" data-cu-menubar-menu>
+        <button class="cu-menubar-trigger" data-cu-menubar-trigger>File</button>
+        <div class="cu-menubar-content" data-cu-menubar-content hidden>
+          <button class="cu-menubar-item" onclick="window.__clicked = 'New'">New</button>
+          <button class="cu-menubar-item" onclick="window.__clicked = 'Open'">Open</button>
+          <div class="cu-menubar-separator"></div>
+          <button class="cu-menubar-item" onclick="window.__clicked = 'Save'">Save</button>
+        </div>
+      </div>
+      <div class="cu-menubar-menu" data-cu-menubar-menu>
+        <button class="cu-menubar-trigger" data-cu-menubar-trigger>Edit</button>
+        <div class="cu-menubar-content" data-cu-menubar-content hidden>
+          <button class="cu-menubar-item">Undo</button>
+          <button class="cu-menubar-item" disabled>Redo</button>
+          <button class="cu-menubar-item">Cut</button>
+        </div>
+      </div>
+      <div class="cu-menubar-menu" data-cu-menubar-menu>
+        <button class="cu-menubar-trigger" data-cu-menubar-trigger>View</button>
+        <div class="cu-menubar-content" data-cu-menubar-content hidden>
+          <button class="cu-menubar-item">Zoom In</button>
+          <button class="cu-menubar-item">Zoom Out</button>
+        </div>
+      </div>
+    </div>
+    <input id="outside" class="cu-input" aria-label="Outside" />
+
+    <script src="../../../dist/core/cubby-ui.js"></script>
+  </body>
+</html>

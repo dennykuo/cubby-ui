@@ -1,17 +1,16 @@
 ---
-import { TOP_CLASS } from "../../config";
+// Generated from src/components/spec — do not edit (npm run spec:build)
 
 interface Props {
-    class?: string;
-    [key: string]: any;
+  class?: string;
+  [key: string]: any;
 }
 
 const { class: className, ...rest } = Astro.props;
-const baseClass = `${TOP_CLASS}-chat-typing`;
 ---
 
-<div class:list={[baseClass, className]} {...rest}>
-    <span class={`${TOP_CLASS}-chat-typing-dot`}></span>
-    <span class={`${TOP_CLASS}-chat-typing-dot`}></span>
-    <span class={`${TOP_CLASS}-chat-typing-dot`}></span>
+<div class:list={["cu-chat-typing", className]} {...rest}>
+  <span class="cu-chat-typing-dot"></span>
+  <span class="cu-chat-typing-dot"></span>
+  <span class="cu-chat-typing-dot"></span>
 </div>

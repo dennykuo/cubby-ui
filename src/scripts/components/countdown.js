@@ -1,4 +1,4 @@
-import { track, restore } from "../core/registry.js";
+import { defineComponent } from "../core/component.js";
 
 // Countdown
 /**
@@ -12,34 +12,31 @@ import { track, restore } from "../core/registry.js";
  *     ...
  *   </div>
  */
-export function setupCountdowns() {
-  document.querySelectorAll("[data-cu-countdown]").forEach(function (el) {
-    if (el._cuInit) {
-      restore("countdowns", el);
-      return;
-    }
-    el._cuInit = true;
-
-    var target = el.getAttribute("data-cu-countdown-target");
+export default defineComponent({
+  name: "countdown",
+  selector: "[data-cu-countdown]",
+  events: ["complete"],
+  setup(el, ctx) {
+    const target = el.getAttribute("data-cu-countdown-target");
     if (!target) return;
-    var targetDate = new Date(target).getTime();
+    const targetDate = new Date(target).getTime();
 
-    var daysEl = el.querySelector("[data-cu-countdown-days]");
-    var hoursEl = el.querySelector("[data-cu-countdown-hours]");
-    var minutesEl = el.querySelector("[data-cu-countdown-minutes]");
-    var secondsEl = el.querySelector("[data-cu-countdown-seconds]");
+    const daysEl = el.querySelector("[data-cu-countdown-days]");
+    const hoursEl = el.querySelector("[data-cu-countdown-hours]");
+    const minutesEl = el.querySelector("[data-cu-countdown-minutes]");
+    const secondsEl = el.querySelector("[data-cu-countdown-seconds]");
 
     function pad(n) {
       return n < 10 ? "0" + n : "" + n;
     }
 
     function update() {
-      var now = Date.now();
-      var diff = Math.max(0, targetDate - now);
-      var d = Math.floor(diff / 86400000);
-      var h = Math.floor((diff % 86400000) / 3600000);
-      var m = Math.floor((diff % 3600000) / 60000);
-      var s = Math.floor((diff % 60000) / 1000);
+      const now = Date.now();
+      const diff = Math.max(0, targetDate - now);
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
 
       if (daysEl) daysEl.textContent = pad(d);
       if (hoursEl) hoursEl.textContent = pad(h);
@@ -49,22 +46,20 @@ export function setupCountdowns() {
       if (diff === 0) {
         entry.done = true;
         el.classList.add("cu-countdown-complete");
-        el.dispatchEvent(new CustomEvent("cu:countdown:complete", { bubbles: true }));
+        ctx.emit("complete");
         return;
       }
       entry.timer = setTimeout(update, 1000);
     }
 
-    // destroy() 會 clearTimeout；之後再 init() 時由 resume() 重新開始（已完成的不再觸發 complete 事件）
-    var entry = {
-      el: el,
-      timer: 0,
-      done: false,
+    // destroy() / 元素移除時 suspend() 停掉計時器；之後再 init() 時由 resume() 重新開始（已完成的不再觸發 complete 事件）
+    const entry = { timer: 0, done: false };
+    entry.timer = setTimeout(update, 0);
+    return {
+      suspend: () => clearTimeout(entry.timer),
       resume: function () {
         if (!entry.done) entry.timer = setTimeout(update, 0);
       },
     };
-    entry.timer = setTimeout(update, 0);
-    track("countdowns", entry);
-  });
-}
+  },
+});

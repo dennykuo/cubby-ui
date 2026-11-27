@@ -1,0 +1,173 @@
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { test, expect, type Page } from "@playwright/test";
+import { unwrapColorMixFallbacks } from "../../scripts/build-css.mjs";
+import { fixtureUrl } from "./helpers";
+
+/**
+ * NPM 套件的 CSS 產物（scripts/build-css.mjs）：
+ * - base.css + 各分類 CSS 的樣式與完整的 cubby-ui.css 相同
+ * - Tailwind 半透明修飾的 color-mix fallback 展開正確
+ * - Tailwind 原始碼入口（dist/tailwind/index.css）可由使用者的 Tailwind 編譯，並以 @theme 覆寫 token
+ */
+const ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "../..");
+const dist = (p: string) => pathToFileURL(resolve(ROOT, "dist/core", p)).href;
+const CATEGORIES = [
+  "typography",
+  "basic",
+  "forms",
+  "data-display",
+  "feedback",
+  "overlay",
+  "navigation",
+  "content",
+  "layout",
+  "ai",
+];
+const PROPS = [
+  "display",
+  "position",
+  "color",
+  "background-color",
+  "background-image",
+  "border-top-color",
+  "border-top-width",
+  "border-top-left-radius",
+  "box-shadow",
+  "padding-top",
+  "padding-left",
+  "margin-top",
+  "margin-left",
+  "font-size",
+  "font-weight",
+  "line-height",
+  "opacity",
+  "transform",
+  "outline-style",
+  "gap",
+  "flex-direction",
+  "width",
+  "height",
+  "inset-inline-start",
+  "top",
+  "z-index",
+  "visibility",
+  "cursor",
+  "fill",
+  "stroke",
+];
+
+async function computed(page: Page, hrefs: string[], dark: boolean) {
+  return page.evaluate(
+    async ({ hrefs, PROPS, dark }) => {
+      document.querySelectorAll('link[rel="stylesheet"]').forEach((l) => l.remove());
+      await Promise.all(
+        hrefs.map(
+          (href) =>
+            new Promise((done) => {
+              const link = Object.assign(document.createElement("link"), {
+                rel: "stylesheet",
+                href,
+                onload: done,
+                onerror: done,
+              });
+              document.head.appendChild(link);
+            }),
+        ),
+      );
+      document.documentElement.classList.toggle("dark", dark);
+      // 換樣式表觸發的轉場直接跳到結束值；無限循環的動畫（Skeleton、Spinner）固定在起點
+      document.getAnimations().forEach((a) => {
+        if (a instanceof CSSTransition) a.finish();
+        else {
+          a.pause();
+          a.currentTime = 0;
+        }
+      });
+      return Array.from(document.querySelectorAll("body *"), (el) => {
+        const cs = getComputedStyle(el);
+        return PROPS.map((p) => cs.getPropertyValue(p)).join("|");
+      });
+    },
+    { hrefs, PROPS, dark },
+  );
+}
+
+test.describe("CSS 產物", () => {
+  test.skip(({ browserName }) => browserName !== "chromium", "產物比對與瀏覽器無關，只在 Chromium 執行");
+
+  for (const fixture of ["forced-colors", "overlays", "code-block", "date-picker", "multi-select", "header"]) {
+    for (const dark of [false, true]) {
+      test(`base.css + 分類 CSS 與完整 cubby-ui.css 樣式相同（${fixture}${dark ? "，暗色" : ""}）`, async ({
+        page,
+      }) => {
+        await page.goto(fixtureUrl(fixture));
+        const full = await computed(page, [dist("cubby-ui.css")], dark);
+        const split = await computed(
+          page,
+          [dist("css/base.css"), ...CATEGORIES.map((c) => dist(`css/${c}.css`))],
+          dark,
+        );
+        expect(split).toEqual(full);
+      });
+    }
+  }
+
+  test("color-mix fallback 展開：以 @supports 內引用 token 的宣告取代 fallback，含規則的 @supports 保留", () => {
+    const input = [
+      ".a {",
+      "  color: red;",
+      "  background-color: color-mix(in srgb, hsl(221 83% 53%) 8%, transparent);",
+      "  @supports (color: color-mix(in lab, red, red)) {",
+      "    background-color: color-mix(in oklab, var(--color-primary) 8%, transparent);",
+      "  }",
+      "  font-weight: 500;",
+      "}",
+      "@supports (color: color-mix(in lab, red, red)) {",
+      "  .b { color: blue; }",
+      "}",
+    ].join("\n");
+    expect(unwrapColorMixFallbacks(input)).toBe(
+      [
+        ".a {",
+        "  color: red;",
+        "  background-color: color-mix(in oklab, var(--color-primary) 8%, transparent);",
+        "  font-weight: 500;",
+        "}",
+        "@supports (color: color-mix(in lab, red, red)) {",
+        "  .b { color: blue; }",
+        "}",
+      ].join("\n"),
+    );
+    // 實際產物不再含宣告型的 fallback @supports
+    expect(readFileSync(resolve(ROOT, "dist/core/cubby-ui.css"), "utf8")).not.toMatch(
+      /@supports \(color: color-mix\(in lab, red, red\)\) \{\s*[\w-]+:/,
+    );
+  });
+
+  test("Tailwind 原始碼入口：可編譯、@theme 覆寫 token、元件 class 存在", () => {
+    // 放在專案內，讓 @import "tailwindcss" 解析得到 node_modules
+    const dir = mkdtempSync(join(ROOT, "node_modules/.cache/cubby-tw-"));
+    try {
+      const entry = join(dir, "app.css");
+      writeFileSync(
+        entry,
+        `@import "tailwindcss";\n@import "${resolve(ROOT, "dist/tailwind/index.css")}";\n@theme {\n  --color-primary: rgb(1 2 3);\n}\n`,
+      );
+      const out = join(dir, "out.css");
+      execFileSync(resolve(ROOT, "node_modules/.bin/tailwindcss"), ["-i", entry, "-o", out], {
+        cwd: dir,
+        stdio: "pipe",
+      });
+      const css = readFileSync(out, "utf8");
+      expect(css).toContain(".cu-button {");
+      expect(css).toContain(".cu-dropdown-content {");
+      expect(css).toMatch(/--color-primary: rgb\(1 2 3\)/);
+      expect(css).toContain("prefers-reduced-motion");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
