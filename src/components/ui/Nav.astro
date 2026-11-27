@@ -1,17 +1,15 @@
 ---
-import { TOP_CLASS } from "../../config";
+// Generated from src/components/spec — do not edit (npm run spec:build)
 
 interface Props {
-	vertical?: boolean;
-	class?: string;
-	[key: string]: any;
+  vertical?: boolean;
+  class?: string;
+  [key: string]: any;
 }
 
 const { vertical = false, class: className, ...rest } = Astro.props;
-const baseClass = `${TOP_CLASS}-nav`;
-const verticalClass = vertical ? `${TOP_CLASS}-nav-vertical` : "";
 ---
 
-<nav class:list={[baseClass, verticalClass, className]} {...rest}>
-	<slot />
+<nav class:list={["cu-nav", (vertical ? "cu-nav-vertical" : undefined), className]} {...rest}>
+  <slot />
 </nav>

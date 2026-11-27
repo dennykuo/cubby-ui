@@ -1,18 +1,15 @@
 ---
-import { TOP_CLASS } from "../../config";
+// Generated from src/components/spec — do not edit (npm run spec:build)
 
 interface Props {
-    variant?: "default" | "lead";
-    class?: string;
-    [key: string]: any;
+  variant?: "default" | "lead";
+  class?: string;
+  [key: string]: any;
 }
 
 const { variant = "default", class: className, ...rest } = Astro.props;
-
-const baseClass = `${TOP_CLASS}-p`;
-const variantClass = variant === "lead" ? `${TOP_CLASS}-p-lead` : "";
 ---
 
-<p class:list={[baseClass, variantClass, className]} {...rest}>
-    <slot />
+<p class:list={["cu-p", ((variant === "lead") ? "cu-p-lead" : undefined), className]} {...rest}>
+  <slot />
 </p>

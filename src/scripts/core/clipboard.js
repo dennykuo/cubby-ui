@@ -2,9 +2,9 @@
 // 寫入剪貼簿（Clipboard API → execCommand 後備）、共用 aria-live 播報區域，
 // 以及成功 / 失敗狀態屬性（data-cu-copied / data-cu-copy-failed）的設定與還原。
 
-export var DEFAULT_COPY_SUCCESS = "Copied!";
-export var DEFAULT_COPY_ERROR = "Copy failed";
-export var DEFAULT_COPY_DURATION = 2000;
+export const DEFAULT_COPY_SUCCESS = "Copied!";
+export const DEFAULT_COPY_ERROR = "Copy failed";
+export const DEFAULT_COPY_DURATION = 2000;
 
 /**
  * 寫入剪貼簿：優先使用 Clipboard API，不存在或被拒時退回 execCommand("copy")。
@@ -27,15 +27,15 @@ export function writeClipboard(text) {
 /** 後備方案：非安全來源（http）或舊瀏覽器沒有 Clipboard API 時，以隱藏 textarea + execCommand 複製 */
 function legacyCopy(text) {
   if (!document.queryCommandSupported || !document.queryCommandSupported("copy")) return false;
-  var active = /** @type {HTMLElement | null} */ (document.activeElement);
-  var ta = document.createElement("textarea");
+  const active = /** @type {HTMLElement | null} */ (document.activeElement);
+  const ta = document.createElement("textarea");
   ta.value = text;
   ta.setAttribute("readonly", "");
   ta.setAttribute("aria-hidden", "true");
   ta.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;";
   document.body.appendChild(ta);
   ta.select();
-  var ok;
+  let ok;
   try {
     ok = document.execCommand("copy");
   } catch (_err) {
@@ -51,7 +51,7 @@ function legacyCopy(text) {
  * @returns {HTMLElement}
  */
 export function getLiveRegion() {
-  var live = /** @type {HTMLElement | null} */ (document.querySelector("[data-cu-copy-live]"));
+  let live = /** @type {HTMLElement | null} */ (document.querySelector("[data-cu-copy-live]"));
   if (live) return live;
   live = document.createElement("div");
   live.setAttribute("data-cu-copy-live", "");
@@ -66,7 +66,7 @@ export function getLiveRegion() {
 }
 
 function announce(message) {
-  var live = getLiveRegion();
+  const live = getLiveRegion();
   // 先清空再寫入，連續複製相同訊息時也能重新播報
   live.textContent = "";
   setTimeout(function () {
@@ -80,7 +80,7 @@ function announce(message) {
  * @returns {number}
  */
 export function parseCopyDuration(value) {
-  var duration = parseInt(value, 10);
+  const duration = parseInt(value, 10);
   return isNaN(duration) || duration < 0 ? DEFAULT_COPY_DURATION : duration;
 }
 
@@ -99,9 +99,9 @@ export function parseCopyDuration(value) {
  * }} result
  */
 export function showCopyResult(btn, result) {
-  var ok = result.ok;
-  var message = result.message;
-  var label = result.label;
+  const ok = result.ok;
+  const message = result.message;
+  const label = result.label;
   if (label && btn._cuCopyLabel == null) btn._cuCopyLabel = label.textContent;
 
   btn.removeAttribute(ok ? "data-cu-copy-failed" : "data-cu-copied");
@@ -119,7 +119,7 @@ export function showCopyResult(btn, result) {
     btn.removeAttribute("data-cu-copy-failed");
     if (label && btn._cuCopyLabel != null) label.textContent = btn._cuCopyLabel;
     btn._cuCopyLabel = null;
-    var live = document.querySelector("[data-cu-copy-live]");
+    const live = document.querySelector("[data-cu-copy-live]");
     if (live && live.textContent === message) live.textContent = "";
   }, result.duration);
 }

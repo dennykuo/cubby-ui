@@ -1,19 +1,17 @@
 ---
-import { TOP_CLASS } from "../../config";
+// Generated from src/components/spec — do not edit (npm run spec:build)
 
 interface Props {
-	start?: boolean;
-	end?: boolean;
-	breakpoint?: "sm" | "md" | "lg" | "xl" | "always";
-	class?: string;
-	[key: string]: any;
+  start?: boolean;
+  end?: boolean;
+  breakpoint?: "sm" | "md" | "lg" | "xl" | "always";
+  class?: string;
+  [key: string]: any;
 }
 
 const { start, end, breakpoint = "md", class: className, ...rest } = Astro.props;
-const baseClass = `${TOP_CLASS}-header-nav`;
-const breakpointClass = breakpoint === "always" ? "" : `${TOP_CLASS}-header-nav-${breakpoint}`;
 ---
 
-<div class:list={[baseClass, breakpointClass, start && `${TOP_CLASS}-header-nav-start`, end && `${TOP_CLASS}-header-nav-end`, className]} {...rest}>
-	<slot />
+<div class:list={["cu-header-nav", ((breakpoint !== "always") ? `cu-header-nav-${breakpoint}` : undefined), (start ? "cu-header-nav-start" : undefined), (end ? "cu-header-nav-end" : undefined), className]} {...rest}>
+  <slot />
 </div>

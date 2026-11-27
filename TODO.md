@@ -2,7 +2,12 @@
 
 定期分析對比 shadcn/ui、Radix、Chakra UI、Ant Design、Flowbite 等主流元件庫，找出有價值的補強方向。
 
+> 2026-11 全面盤點的架構與品質強化項目（JS 核心、浮層定位、元件規格取代 Blade 轉換器、發布定案等）見 [`references/PLAN-4.md`](references/PLAN-4.md)，含執行順序、依賴與完成條件。
+
 ## 命名考慮清單
+
+> **已定案（2026-11，PLAN-4 #12）**：維持 **Cubby UI**（npm 套件 `cubby-ui`、class 前綴 `cu-`）。理由：既有專案與文件都以 `cu-` 撰寫，改前綴是代價最高的破壞性變更；下列候選保留作紀錄。第一次發布到 npm 前請確認 `cubby-ui` 名稱可用（不可用時在 1.0 前一次改好套件名，前綴可維持 `cu-`）。
+
 - Cubby 小盒子
 - Caddy 小罐、小盒子或收納盒（如桌面整理盒）
 - Framekit 框架積木
@@ -19,6 +24,9 @@
 - [x] **Command** — Overlay — 命令面板（⌘K），需較多 JS，但現代應用常見
 - [x] **Context Menu** — Overlay — 右鍵選單，結構與 Dropdown 相似，需 JS 定位
 - [x] **Resizable** — Layout — 可拖拽調整大小的面板，需 JS，但適合 dashboard 場景
+- [ ] **Search Input 清除按鈕沒有套件 JS**（PLAN-4 驗證時發現）— `cu-input-search-clear` / Astro・Blade 的 `clearable` 會輸出 `data-cu-search-clear` 按鈕，但清除行為只寫在文檔頁的 `<script>`，套件使用者點了沒反應；改為互動元件（或改用 Input Clearable 的 `data-cu-input-clearable`）並補 E2E
+- [ ] **Tooltip 只在 `:hover` 顯示**（PLAN-4 驗證時發現）— 鍵盤焦點看不到，可比照 Hover Card 加 `:focus-within`；文字由 `::after` 繪製，輔助技術讀不到，文件已要求 trigger 自帶 `aria-label`
+- [ ] **Timeline 的 alternating / horizontal 在 RTL 不鏡像**（PLAN-4 #11 已知限制）— 以 `:dir(rtl)` 為兩個變體各寫一組定位，並在 `rtl.spec.ts` 補斷言
 
 ## Dashboard 元件
 
@@ -57,7 +65,7 @@
 - [x] **`dark:` variant 跟隨系統偏好而非 `.dark` class** — `theme.css` 未定義 `@custom-variant dark`，9 個元件 CSS 的 `dark:` 被編譯成 `@media (prefers-color-scheme: dark)`；以 `.dark` 切換的網站，浮層的 `dark:shadow-*` 與網站深淺不同步。修法：`@custom-variant dark (&:where(.dark, .dark *));`
 - [x] **浮層 trigger 的 `stopPropagation`** — Dropdown、Popover 等 trigger 仍會 `stopPropagation`，開啟另一個浮層時已開啟的不會關閉（Combobox / Multi Select / Date Picker 已修正）
 - [x] **`destroy()` 後 `init()` 是否重新登記元件** — 元件以 `_cuInit` 判斷是否已初始化，`destroy()` 未清除，推測 destroy 後再 init 不會重新登記到 registry（未實測）
-- [ ] **無障礙缺口**（E2E 中以 `test.fixme` 標記）— Combobox `aria-activedescendant`；Multi Select 移除按鈕的無障礙名稱；Date Picker trigger 的 `aria-haspopup` / `aria-expanded` 與開啟時聚焦；日期按鈕的完整日期名稱與 `aria-selected` / `aria-current`；Command Palette 結果清單沒有 `role` / `aria-activedescendant`
-- [ ] **文件與標記不一致** — llms.txt 的 Multi Select trigger 是 `<div>`（無法鍵盤聚焦）；llms.txt 的 Date Picker 範例缺 `data-cu-calendar` 等屬性，照抄不會初始化；Dashboard V2 範例有 16 處 `<Label htmlFor>`（Astro 輸出成 `htmlFor` 屬性，label 未關聯）
-- [ ] **Code Block** — 複製沒有 aria-live 播報與失敗處理（可改用 Copy Button 的共用邏輯）；`code-block.blade.php` 有既有轉換錯誤（`$codeTheme === '$light'`、殘留 `{filename || language}`）
+- [x] **無障礙缺口**（0.3.0 完成，E2E 已無 `test.fixme`）— Combobox `aria-activedescendant`；Multi Select 移除按鈕的無障礙名稱；Date Picker trigger 的 `aria-haspopup` / `aria-expanded` 與開啟時聚焦；日期按鈕的完整日期名稱與 `aria-selected` / `aria-current`；Command Palette 結果清單沒有 `role` / `aria-activedescendant`
+- [x] **文件與標記不一致**（0.3.0 完成：llms.txt 範例改為 `<button>` trigger 與完整 `data-cu-calendar-*`，並由 `examples.spec.ts` 照抄檢查；Dashboard 範例已無 `htmlFor`） — llms.txt 的 Multi Select trigger 是 `<div>`（無法鍵盤聚焦）；llms.txt 的 Date Picker 範例缺 `data-cu-calendar` 等屬性，照抄不會初始化；Dashboard V2 範例有 16 處 `<Label htmlFor>`（Astro 輸出成 `htmlFor` 屬性，label 未關聯）
+- [x] **Code Block**（0.3.0 完成：與 Copy Button 共用 `core/clipboard.js`，Blade 改用 override） — 複製沒有 aria-live 播報與失敗處理（可改用 Copy Button 的共用邏輯）；`code-block.blade.php` 有既有轉換錯誤（`$codeTheme === '$light'`、殘留 `{filename || language}`）
 - [x] **`toast.spec.ts` promise 測試偶發失敗** — 高負載時 promise 在斷言前 resolve，抓不到 loading 狀態（單獨重跑穩定）

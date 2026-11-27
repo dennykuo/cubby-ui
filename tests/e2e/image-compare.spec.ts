@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { openFixture } from "./helpers";
+import { openFixture, pressTab } from "./helpers";
 
 declare const CubbyUI: any;
 
@@ -117,7 +117,7 @@ test.describe("Image Compare", () => {
     const grip = ic.root.locator(".cu-image-compare-handle-grip");
     const ring = () => grip.evaluate((el) => getComputedStyle(el).boxShadow);
     const before = await ring();
-    await page.keyboard.press("Tab");
+    await pressTab(page);
     await expect(ic.handle).toBeFocused();
     await expect.poll(ring).not.toBe(before);
   });

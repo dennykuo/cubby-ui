@@ -26,7 +26,7 @@ export const dropdownPage: Record<
       usage: {
         title: "Usage",
         description:
-          'Use <code class="cu-code">data-cu-dropdown</code> on the wrapper, <code class="cu-code">data-cu-dropdown-trigger</code> on the button, and <code class="cu-code">data-cu-dropdown-content</code> on the menu. <code class="cu-code">cubby-ui.js</code> handles click toggle, keyboard navigation, outside click, and the Escape key — no extra script needed.',
+          'Use <code class="cu-code">data-cu-dropdown</code> on the wrapper, <code class="cu-code">data-cu-dropdown-trigger</code> on the button, and <code class="cu-code">data-cu-dropdown-content</code> on the menu. <code class="cu-code">cubby-ui.js</code> handles click toggle, keyboard navigation, outside click, and the Escape key — no extra script needed. Keyboard (WAI-ARIA menu button): Enter, Space or <kbd>↓</kbd> on the trigger opens the menu with focus on the first item (<kbd>↑</kbd>: last); arrows, Home / End and type-ahead move between items, Enter / Space activates, Escape closes and returns focus to the trigger. Activating an item closes the menu — items with <code class="cu-code">role="menuitemcheckbox"</code> / <code class="cu-code">menuitemradio</code> or <code class="cu-code">data-cu-menu-keep-open</code> keep it open. The menu opens in the top layer, so tables and scrollable containers never clip it; <code class="cu-code">data-cu-placement="bottom-end"</code> on the content aligns it to the end of the trigger.',
       },
       classes: {
         title: "CSS Classes",
@@ -77,7 +77,7 @@ export const dropdownPage: Record<
       usage: {
         title: "使用方式",
         description:
-          '在包裝元素上使用 <code class="cu-code">data-cu-dropdown</code>，在按鈕上使用 <code class="cu-code">data-cu-dropdown-trigger</code>，在選單上使用 <code class="cu-code">data-cu-dropdown-content</code>。<code class="cu-code">cubby-ui.js</code> 會處理點擊切換、鍵盤導覽、外部點擊關閉和 Escape 鍵，不需要額外撰寫 script。',
+          '在包裝元素上使用 <code class="cu-code">data-cu-dropdown</code>，在按鈕上使用 <code class="cu-code">data-cu-dropdown-trigger</code>，在選單上使用 <code class="cu-code">data-cu-dropdown-content</code>。<code class="cu-code">cubby-ui.js</code> 會處理點擊切換、鍵盤導覽、外部點擊關閉和 Escape 鍵，不需要額外撰寫 script。鍵盤（WAI-ARIA Menu Button）：在 trigger 按 Enter、Space 或 <kbd>↓</kbd> 開啟並聚焦第一個項目（<kbd>↑</kbd> 為最後一個），方向鍵、Home / End 與輸入字首在項目間移動，Enter / Space 執行，Escape 關閉並把焦點還給 trigger。執行項目後選單會關閉，<code class="cu-code">role="menuitemcheckbox"</code> / <code class="cu-code">menuitemradio</code> 或加上 <code class="cu-code">data-cu-menu-keep-open</code> 的項目則保持開啟。選單在 top layer 開啟，不會被表格或可捲動容器裁切；在選單加上 <code class="cu-code">data-cu-placement="bottom-end"</code> 可對齊 trigger 的尾端。',
       },
       classes: {
         title: "CSS 類別",

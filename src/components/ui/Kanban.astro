@@ -1,17 +1,15 @@
 ---
-import { TOP_CLASS } from "../../config";
+// Generated from src/components/spec — do not edit (npm run spec:build)
 
 interface Props {
-    compact?: boolean;
-    class?: string;
-    [key: string]: any;
+  compact?: boolean;
+  class?: string;
+  [key: string]: any;
 }
 
 const { compact, class: className, ...rest } = Astro.props;
-const baseClass = `${TOP_CLASS}-kanban`;
-const compactClass = compact ? `${baseClass}-compact` : undefined;
 ---
 
-<div class:list={[baseClass, compactClass, className]} data-cu-kanban {...rest}>
-    <slot />
+<div class:list={["cu-kanban", (compact ? "cu-kanban-compact" : undefined), className]} data-cu-kanban {...rest}>
+  <slot />
 </div>

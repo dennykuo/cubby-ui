@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Core fixture</title>
+    <link rel="stylesheet" href="../../../dist/core/cubby-ui.css" />
+  </head>
+  <body>
+    <button id="outside" class="cu-button cu-button-ghost">Outside</button>
+
+    <div id="dd" class="cu-dropdown" data-cu-dropdown>
+      <button id="dd-trigger" class="cu-button cu-button-outline" data-cu-dropdown-trigger>Options</button>
+      <div class="cu-dropdown-content" data-cu-dropdown-content hidden>
+        <button class="cu-dropdown-item">Edit</button>
+      </div>
+    </div>
+
+    <div id="tabs" class="cu-tabs" data-cu-tabs>
+      <div class="cu-tabs-list">
+        <button class="cu-tabs-trigger cu-tabs-trigger-active" data-cu-tabs-trigger="one">One</button>
+        <button class="cu-tabs-trigger" data-cu-tabs-trigger="two">Two</button>
+      </div>
+      <div class="cu-tabs-content" data-cu-tabs-content="one">Panel one</div>
+      <div class="cu-tabs-content" data-cu-tabs-content="two" hidden>Panel two</div>
+    </div>
+
+    <button id="dialog-trigger" class="cu-button cu-button-default" data-cu-dialog-trigger="dlg">Open</button>
+    <dialog id="dlg" class="cu-dialog" data-cu-dialog>
+      <h2 class="cu-dialog-title">Title</h2>
+      <button id="dlg-close" class="cu-button cu-button-outline" data-cu-dialog-close>Close</button>
+    </dialog>
+
+    <div id="ms" class="cu-multi-select" data-cu-multi-select style="width: 300px">
+      <div class="cu-multi-select-control">
+        <div class="cu-multi-select-tags" data-cu-multi-select-tags></div>
+        <button type="button" id="ms-trigger" class="cu-multi-select-trigger" data-cu-multi-select-trigger>
+          <span class="cu-multi-select-placeholder" data-cu-multi-select-placeholder>Pick…</span>
+        </button>
+      </div>
+      <div class="cu-multi-select-content" data-cu-multi-select-content hidden>
+        <div class="cu-multi-select-list" data-cu-multi-select-list>
+          <div class="cu-multi-select-item" data-cu-multi-select-item data-cu-value="react">React</div>
+          <div class="cu-multi-select-item" data-cu-multi-select-item data-cu-value="vue">Vue</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="host"></div>
+
+    <script src="../../../dist/core/cubby-ui.js"></script>
+  </body>
+</html>

@@ -1,20 +1,17 @@
 ---
-import { TOP_CLASS } from "../../config";
+// Generated from src/components/spec — do not edit (npm run spec:build)
 
 interface Props {
-    active?: boolean;
-    class?: string;
-    [key: string]: any;
+  active?: boolean;
+  class?: string;
+  [key: string]: any;
 }
 
 const { active = false, class: className, ...rest } = Astro.props;
-
-const baseClass = `${TOP_CLASS}-pagination-item`;
-const activeClass = active ? `${TOP_CLASS}-pagination-item-active` : "";
 ---
 
 <li>
-    <a class:list={[baseClass, activeClass, className]} {...rest} aria-current={active ? "page" : undefined}>
-        <slot />
-    </a>
+  <a class:list={["cu-pagination-item", (active ? "cu-pagination-item-active" : undefined), className]} {...rest} aria-current={(active ? "page" : undefined)}>
+    <slot />
+  </a>
 </li>

@@ -1,0 +1,21 @@
+{
+  // 元件規格（src/components/spec/）與規格系統（src/spec/）的型別檢查：`npm run type-check:spec`（`npm run type-check` 會一併執行）。
+  // 規格以 TSX 撰寫，但 JSX 由 src/spec/runtime.ts 的 h / Fragment 建出 IR（classic runtime），與 Astro 的 JSX 設定不同，
+  // 因此不納入主 tsconfig.json，另以這份設定檢查。
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "lib": ["es2022"],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "jsx": "react",
+    "jsxFactory": "h",
+    "jsxFragmentFactory": "Fragment",
+    "baseUrl": ".",
+    "paths": { "@/*": ["./src/*"] },
+    "types": []
+  },
+  "include": ["src/spec/**/*.ts", "src/components/spec/**/*.ts", "src/components/spec/**/*.tsx"]
+}

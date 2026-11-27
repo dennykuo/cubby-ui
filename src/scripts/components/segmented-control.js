@@ -1,16 +1,16 @@
+import { defineComponent } from "../core/component.js";
 // ── Segmented Control ─────────────────────────────────────────
-export function setupSegmentedControls() {
-  document.querySelectorAll("[data-cu-segmented]").forEach(function (control) {
-    if (control._cuInit) return;
-    control._cuInit = true;
-
-    var inputs = /** @type {NodeListOf<HTMLInputElement>} */ (control.querySelectorAll(".cu-segmented-input"));
+export default defineComponent({
+  name: "segmented-control",
+  selector: "[data-cu-segmented]",
+  setup(control) {
+    const inputs = /** @type {NodeListOf<HTMLInputElement>} */ (control.querySelectorAll(".cu-segmented-input"));
 
     if (inputs.length) {
       // Radio input mode
       function updateActive() {
         inputs.forEach(function (input) {
-          var label = input.nextElementSibling;
+          const label = input.nextElementSibling;
           if (label && label.classList.contains("cu-segmented-item")) {
             label.classList.toggle("cu-segmented-item-active", input.checked);
           }
@@ -24,7 +24,7 @@ export function setupSegmentedControls() {
       updateActive();
     } else {
       // Button mode
-      var buttons = control.querySelectorAll(".cu-segmented-item");
+      const buttons = control.querySelectorAll(".cu-segmented-item");
       buttons.forEach(function (btn) {
         btn.addEventListener("click", function () {
           buttons.forEach(function (b) {
@@ -34,5 +34,5 @@ export function setupSegmentedControls() {
         });
       });
     }
-  });
-}
+  },
+});

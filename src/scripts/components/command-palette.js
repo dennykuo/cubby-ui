@@ -1,4 +1,4 @@
-import { registry } from "../core/registry.js";
+import { defineComponent } from "../core/component.js";
 import { genId } from "../core/utils.js";
 
 // ── Command Palette ───────────────────────────────────────────
@@ -26,39 +26,47 @@ import { genId } from "../core/utils.js";
  * - Items are queried on demand: items added to / removed from the list later (e.g. remote results) are filtered,
  *   navigable and get their ARIA immediately (MutationObserver); `CubbyUI.refresh()` re-syncs them as well.
  */
-export function setupCommandPalettes() {
-  if (!document._cuCommandPaletteGlobal) {
-    document._cuCommandPaletteGlobal = true;
-    registry.cmdPaletteKeyHandler = function (e) {
-      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
-        var palette = /** @type {HTMLDialogElement} */ (document.querySelector("[data-cu-command]"));
-        if (!palette) return;
-        e.preventDefault();
-        if (palette.open) {
-          palette.close();
-        } else {
-          palette.showModal();
-          var input = /** @type {HTMLInputElement} */ (palette.querySelector("[data-cu-command-input]"));
-          if (input) input.focus();
-        }
-      }
-    };
-    document.addEventListener("keydown", registry.cmdPaletteKeyHandler);
-  }
+/**
+ * 開啟命令面板並聚焦輸入框。
+ * @param {HTMLDialogElement} palette
+ */
+function openPalette(palette) {
+  if (!palette || !palette.showModal || palette.open) return;
+  palette.showModal();
+  const input = /** @type {HTMLInputElement} */ (palette.querySelector("[data-cu-command-input]"));
+  if (input) input.focus();
+  palette.dispatchEvent(new CustomEvent("cu:command-palette:open", { bubbles: true, cancelable: true }));
+}
 
-  document.querySelectorAll("[data-cu-command]").forEach(function (/** @type {HTMLDialogElement} */ palette) {
-    // 已初始化：重新同步動態加入的項目（CubbyUI.refresh() / init() 會走到這裡）
-    if (palette._cuInit) {
-      if (palette._cuCommandSync) palette._cuCommandSync();
-      return;
-    }
-    palette._cuInit = true;
-
-    var input = /** @type {HTMLInputElement} */ (palette.querySelector("[data-cu-command-input]"));
-    var list = /** @type {HTMLElement} */ (palette.querySelector("[data-cu-command-list]"));
-    var empty = /** @type {HTMLElement} */ (palette.querySelector("[data-cu-command-empty]"));
+export default defineComponent({
+  name: "command-palette",
+  selector: "[data-cu-command]",
+  events: ["open", "close"],
+  listeners: {
+    // Ctrl/Cmd+K 開關頁面上第一個命令面板
+    keydown(e) {
+      if (!((e.metaKey || e.ctrlKey) && e.key === "k")) return;
+      const palette = /** @type {HTMLDialogElement} */ (document.querySelector("[data-cu-command]"));
+      if (!palette) return;
+      e.preventDefault();
+      if (palette.open) palette.close();
+      else openPalette(palette);
+    },
+    // trigger 以 delegated click 處理：之後動態加入的 trigger 不需重新 init()
+    click(e) {
+      const trigger = e.target && e.target.closest ? e.target.closest("[data-cu-command-trigger]") : null;
+      if (!trigger) return;
+      openPalette(
+        /** @type {HTMLDialogElement} */ (document.getElementById(trigger.getAttribute("data-cu-command-trigger"))),
+      );
+    },
+  },
+  setup(/** @type {HTMLDialogElement} */ palette, ctx) {
+    const input = /** @type {HTMLInputElement} */ (palette.querySelector("[data-cu-command-input]"));
+    const list = /** @type {HTMLElement} */ (palette.querySelector("[data-cu-command-list]"));
+    const empty = /** @type {HTMLElement} */ (palette.querySelector("[data-cu-command-empty]"));
     /** @type {HTMLElement | null} */
-    var activeItem = null;
+    let activeItem = null;
 
     // 項目每次即時查詢（不在初始化時收集一次）：之後新增 / 移除的項目同樣能篩選、鍵盤導航與滑鼠選中
     function getItems() {
@@ -84,7 +92,7 @@ export function setupCommandPalettes() {
       if (!list) return;
       list.querySelectorAll("[data-cu-command-group]").forEach(function (group) {
         group.setAttribute("role", "group");
-        var heading = group.querySelector(".cu-command-group-heading");
+        const heading = group.querySelector(".cu-command-group-heading");
         if (heading && !group.hasAttribute("aria-label") && !group.hasAttribute("aria-labelledby")) {
           if (!heading.id) heading.id = genId("cu-command-group-heading");
           group.setAttribute("aria-labelledby", heading.id);
@@ -106,12 +114,12 @@ export function setupCommandPalettes() {
     // 依目前查詢篩選項目、隱藏空分組與相鄰的分隔線、切換無結果提示。
     // 查詢改變時（resetActive）選中第一個可見項目；清單內容變動時保留仍可見的選中項目
     function applyFilter(resetActive) {
-      var query = input ? input.value.toLowerCase().trim() : "";
-      var visible = [];
+      const query = input ? input.value.toLowerCase().trim() : "";
+      const visible = [];
 
       getItems().forEach(function (item) {
-        var text = (item.getAttribute("data-cu-command-value") || item.textContent || "").toLowerCase();
-        var match = !query || text.indexOf(query) !== -1;
+        const text = (item.getAttribute("data-cu-command-value") || item.textContent || "").toLowerCase();
+        const match = !query || text.indexOf(query) !== -1;
         item.hidden = !match;
         if (match) visible.push(item);
       });
@@ -121,8 +129,8 @@ export function setupCommandPalettes() {
           group.hidden = group.querySelectorAll("[data-cu-command-item]:not([hidden])").length === 0;
         });
         list.querySelectorAll("[data-cu-command-separator]").forEach(function (/** @type {HTMLElement} */ sep) {
-          var prev = /** @type {HTMLElement} */ (sep.previousElementSibling);
-          var next = /** @type {HTMLElement} */ (sep.nextElementSibling);
+          const prev = /** @type {HTMLElement} */ (sep.previousElementSibling);
+          const next = /** @type {HTMLElement} */ (sep.nextElementSibling);
           sep.hidden = (prev && prev.hidden) || (next && next.hidden) || false;
         });
       }
@@ -160,14 +168,14 @@ export function setupCommandPalettes() {
 
     palette.addEventListener("keydown", function (e) {
       // Tab / Shift+Tab cycle through results just like ArrowDown / ArrowUp
-      var isNext = e.key === "ArrowDown" || (e.key === "Tab" && !e.shiftKey);
-      var isPrev = e.key === "ArrowUp" || (e.key === "Tab" && e.shiftKey);
+      const isNext = e.key === "ArrowDown" || (e.key === "Tab" && !e.shiftKey);
+      const isPrev = e.key === "ArrowUp" || (e.key === "Tab" && e.shiftKey);
       if (isNext || isPrev) {
         e.preventDefault();
-        var visible = getVisibleItems();
+        const visible = getVisibleItems();
         if (visible.length === 0) return;
-        var activeIndex = visible.indexOf(/** @type {HTMLElement} */ (activeItem));
-        var nextIndex;
+        const activeIndex = visible.indexOf(/** @type {HTMLElement} */ (activeItem));
+        let nextIndex;
         if (isNext) {
           nextIndex = activeIndex < visible.length - 1 ? activeIndex + 1 : 0;
         } else {
@@ -177,7 +185,7 @@ export function setupCommandPalettes() {
         visible[nextIndex].scrollIntoView({ block: "nearest" });
       }
       if (e.key === "Enter") {
-        var active = list
+        const active = list
           ? /** @type {HTMLElement} */ (list.querySelector("[data-cu-command-item][data-cu-command-active]"))
           : null;
         if (active) {
@@ -190,12 +198,12 @@ export function setupCommandPalettes() {
     // 滑鼠選中以事件委派處理，動態加入的項目不需個別綁定
     if (list) {
       list.addEventListener("mouseover", function (e) {
-        var item = /** @type {HTMLElement} */ (/** @type {Element} */ (e.target).closest("[data-cu-command-item]"));
+        const item = /** @type {HTMLElement} */ (/** @type {Element} */ (e.target).closest("[data-cu-command-item]"));
         if (item && item !== activeItem && list.contains(item)) setActive(item);
       });
       list.addEventListener("mouseout", function (e) {
-        var item = /** @type {Element} */ (e.target).closest("[data-cu-command-item]");
-        var to = /** @type {Node | null} */ (e.relatedTarget);
+        const item = /** @type {Element} */ (e.target).closest("[data-cu-command-item]");
+        const to = /** @type {Node | null} */ (e.relatedTarget);
         if (item && item === activeItem && !(to && item.contains(to))) setActive(null);
       });
     }
@@ -204,7 +212,6 @@ export function setupCommandPalettes() {
       syncAria();
       applyFilter(false);
     }
-    palette._cuCommandSync = sync;
     // 清單內容變動（新增 / 移除項目、分組）時立即同步；只觀察 childList，篩選與選中只改屬性，不會自我觸發
     if (list) new MutationObserver(sync).observe(list, { childList: true, subtree: true });
 
@@ -213,20 +220,15 @@ export function setupCommandPalettes() {
         input.value = "";
         input.dispatchEvent(new Event("input"));
       }
+      ctx.emit("close");
     });
-  });
 
-  document.querySelectorAll("[data-cu-command-trigger]").forEach(function (trigger) {
-    if (trigger._cuInit) return;
-    trigger._cuInit = true;
-    trigger.addEventListener("click", function () {
-      var id = trigger.getAttribute("data-cu-command-trigger");
-      var palette = /** @type {HTMLDialogElement} */ (document.getElementById(id));
-      if (palette && palette.showModal) {
-        palette.showModal();
-        var input = /** @type {HTMLInputElement} */ (palette.querySelector("[data-cu-command-input]"));
-        if (input) input.focus();
-      }
-    });
-  });
-}
+    return {
+      open: () => openPalette(palette),
+      close: () => palette.open && palette.close(),
+      isOpen: () => palette.open,
+      // 已初始化的面板再次 init() / refresh() 時重新同步動態加入的項目
+      update: sync,
+    };
+  },
+});

@@ -1,19 +1,12 @@
 ---
-import { TOP_CLASS } from "../../config";
+// Generated from src/components/spec — do not edit (npm run spec:build)
 
 interface Props {
-    class?: string;
-    [key: string]: any;
+  class?: string;
+  [key: string]: any;
 }
 
 const { class: className, ...rest } = Astro.props;
-const baseClass = `${TOP_CLASS}-resizable-handle`;
 ---
 
-<div
-    class:list={[baseClass, className]}
-    data-cu-resizable-handle
-    role="separator"
-    tabindex="0"
-    {...rest}
-></div>
+<div class:list={["cu-resizable-handle", className]} data-cu-resizable-handle role="separator" tabindex="0" {...rest}></div>

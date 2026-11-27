@@ -30,22 +30,11 @@
  * 通常經由 `npm run test:blade` 呼叫（scripts/blade/render-smoke.cjs 會先 composer install）。
  */
 
-require __DIR__ . '/vendor/autoload.php';
+require __DIR__ . '/bootstrap.php';
 
-use Illuminate\Config\Repository as Config;
-use Illuminate\Container\Container;
-use Illuminate\Contracts\Foundation\Application;
-use Illuminate\Contracts\View\Factory as FactoryContract;
-use Illuminate\Events\Dispatcher;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Blade;
-use Illuminate\Support\Facades\Facade;
 use Illuminate\View\Compilers\BladeCompiler;
-use Illuminate\View\Engines\CompilerEngine;
-use Illuminate\View\Engines\EngineResolver;
-use Illuminate\View\Engines\PhpEngine;
-use Illuminate\View\Factory;
-use Illuminate\View\FileViewFinder;
 
 $componentsPath = realpath($argv[1] ?? '');
 $verbose = in_array('--verbose', $argv, true);
@@ -58,51 +47,7 @@ if ($componentsPath === false || !is_dir($componentsPath . '/cu')) {
     exit(2);
 }
 
-// 與 Laravel HandleExceptions 相同：除 deprecation 與以 @ 抑制的錯誤外，一律轉為 ErrorException
-error_reporting(E_ALL);
-set_error_handler(function (int $level, string $message, string $file = '', int $line = 0) {
-    if (in_array($level, [E_DEPRECATED, E_USER_DEPRECATED], true) || !(error_reporting() & $level)) {
-        return true;
-    }
-    throw new ErrorException($message, 0, $level, $file, $line);
-});
-
-// ── 最小 Laravel view 環境 ─────────────────────────────
-
-$cachePath = sys_get_temp_dir() . '/cubby-ui-blade-render-' . getmypid();
-$files = new Filesystem;
-$files->ensureDirectoryExists($cachePath);
-
-$app = new Container;
-Container::setInstance($app);
-Facade::setFacadeApplication($app);
-
-$events = new Dispatcher($app);
-$compiler = new BladeCompiler($files, $cachePath);
-
-$resolver = new EngineResolver;
-$resolver->register('blade', fn () => new CompilerEngine($compiler, $files));
-$resolver->register('php', fn () => new PhpEngine($files));
-
-$factory = new Factory($resolver, new FileViewFinder($files, [$cachePath]), $events);
-$factory->setContainer($app);
-
-$app->instance('files', $files);
-$app->instance('events', $events);
-$app->instance('config', new Config(['view.compiled' => $cachePath]));
-$app->instance('blade.compiler', $compiler);
-$app->instance(BladeCompiler::class, $compiler);
-$app->instance('view', $factory);
-$app->instance(FactoryContract::class, $factory);
-// ComponentTagCompiler 猜測 class-based 元件時需要 Application::getNamespace()
-$app->instance(Application::class, new class {
-    public function getNamespace(): string
-    {
-        return 'App\\';
-    }
-});
-
-Blade::anonymousComponentPath($componentsPath);
+$cachePath = bootBlade($componentsPath);
 
 // ── 測試案例 ───────────────────────────────────────────
 
@@ -149,7 +94,7 @@ function parseTypeAliases(string $source): array
  */
 function propTypesOf(string $bladeSource, string $astroDir): array
 {
-    if (!preg_match('/Auto-generated from (\w+\.astro)/', $bladeSource, $m)) {
+    if (!preg_match('/(?:Generated from src\/components\/spec \(|Auto-generated from )(\w+\.astro)/', $bladeSource, $m)) {
         return [];
     }
     $astroPath = $astroDir . '/' . $m[1];
@@ -390,7 +335,7 @@ foreach ($bladeFiles as $path) {
 // ── 早期文件的註冊方式 ─────────────────────────────────
 // 早期文件的註冊多帶一個 'cu' 前綴；前綴對 <x-cu.*> 沒有作用，照那份文件註冊的專案不需要改。
 // 以獨立的 compiler 模擬 view:cache 逐一編譯每個元件，確認元件之間的引用在這個註冊下也解析得到。
-$legacyCompiler = new BladeCompiler($files, $cachePath);
+$legacyCompiler = new BladeCompiler(new Filesystem, $cachePath);
 $legacyCompiler->anonymousComponentPath($componentsPath, 'cu');
 foreach ($bladeFiles as $path) {
     try {
@@ -402,7 +347,7 @@ foreach ($bladeFiles as $path) {
     }
 }
 
-$files->deleteDirectory($cachePath);
+(new Filesystem)->deleteDirectory($cachePath);
 
 echo "  " . count($bladeFiles) . " 個元件 / {$renders} 次渲染 + 早期註冊方式編譯 " . count($bladeFiles) . " 個，{$failures} 個失敗\n";
 exit($failures > 0 ? 1 : 0);

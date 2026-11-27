@@ -37,6 +37,15 @@ const simpleCode = `<div class="cu-hover-card">
   </div>
 </div>`.trim();
 
+const jsModeCode = `<div class="overflow-hidden rounded-lg border p-4">
+  <div class="cu-hover-card" data-cu-hover-card>
+    <a href="#" class="cu-link" data-cu-hover-card-trigger>@cubby-ui</a>
+    <div class="cu-hover-card-content">
+      <p class="text-sm text-muted-foreground">Opens in the top layer — not clipped by the bordered box.</p>
+    </div>
+  </div>
+</div>`.trim();
+
 const userProfileCode = `<div class="cu-hover-card">
   <a href="#" class="text-sm font-medium text-primary hover:underline">@johndoe</a>
   <div class="cu-hover-card-content">
@@ -217,6 +226,24 @@ const topCode = `<div class="cu-hover-card">
             <p class="text-sm text-muted-foreground">
               By using our service, you agree to our terms. We collect minimal data and respect your privacy.
             </p>
+          </div>
+        </div>
+      </ComponentPreview>
+    </section>
+
+    <!-- JS Mode -->
+    <section class="space-y-3">
+      <SectionHeading id="js-mode" title={t.sections.jsMode.title} />
+      <p class="text-base text-muted-foreground leading-relaxed" set:html={t.sections.jsMode.description} />
+      <ComponentPreview code={jsModeCode}>
+        <div class="overflow-hidden rounded-lg border border-border p-4">
+          <div class="cu-hover-card" data-cu-hover-card>
+            <a href="#" class="cu-link" data-cu-hover-card-trigger>
+              @cubby-ui
+            </a>
+            <div class="cu-hover-card-content">
+              <p class="text-sm text-muted-foreground">Opens in the top layer — not clipped by the bordered box.</p>
+            </div>
           </div>
         </div>
       </ComponentPreview>

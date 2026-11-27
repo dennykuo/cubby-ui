@@ -1,17 +1,15 @@
 ---
-import { TOP_CLASS } from "../../config";
+// Generated from src/components/spec — do not edit (npm run spec:build)
 
 interface Props {
-	color?: "primary" | "success" | "destructive" | "warning" | "info" | "muted";
-	class?: string;
-	[key: string]: any;
+  color?: "primary" | "success" | "destructive" | "warning" | "info" | "muted";
+  class?: string;
+  [key: string]: any;
 }
 
 const { color, class: className, ...rest } = Astro.props;
-const baseClass = `${TOP_CLASS}-timeline-dot`;
-const colorClass = color ? `${TOP_CLASS}-timeline-dot-${color}` : "";
 ---
 
-<div class:list={[baseClass, colorClass, className]} {...rest}>
-	<slot />
+<div class:list={["cu-timeline-dot", (color ? `cu-timeline-dot-${color}` : undefined), className]} {...rest}>
+  <slot />
 </div>

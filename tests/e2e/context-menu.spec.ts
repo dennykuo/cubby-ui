@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { openFixture } from "./helpers";
+import { openFixture, pressTab } from "./helpers";
 
 declare const CubbyUI: any;
 
@@ -45,7 +45,7 @@ test.describe("Context Menu", () => {
 
     // Tab 可到達容器
     await page.locator("#before").focus();
-    await page.keyboard.press("Tab");
+    await pressTab(page);
     await expect(docs.root).toBeFocused();
   });
 
@@ -131,7 +131,7 @@ test.describe("Context Menu", () => {
 
     await page.keyboard.press("Shift+F10");
     await expect(m.content).toBeVisible();
-    await page.keyboard.press("Tab");
+    await pressTab(page);
     await expect(m.content).toBeHidden();
     await expect(m.root).toBeFocused();
     expect(await clicked(page)).toEqual([]);

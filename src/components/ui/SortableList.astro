@@ -1,21 +1,15 @@
 ---
-import { TOP_CLASS } from "../../config";
+// Generated from src/components/spec — do not edit (npm run spec:build)
 
 interface Props {
-    variant?: "default" | "bordered" | "compact";
-    class?: string;
-    [key: string]: any;
+  variant?: "default" | "bordered" | "compact";
+  class?: string;
+  [key: string]: any;
 }
 
 const { variant, class: className, ...rest } = Astro.props;
-const baseClass = `${TOP_CLASS}-sortable-list`;
-const variantClass = variant && variant !== "default" ? `${baseClass}-${variant}` : undefined;
 ---
 
-<div
-    class:list={[baseClass, variantClass, className]}
-    data-cu-sortable-list
-    {...rest}
->
-    <slot />
+<div class:list={["cu-sortable-list", ((variant && (variant !== "default")) ? `cu-sortable-list-${variant}` : undefined), className]} data-cu-sortable-list {...rest}>
+  <slot />
 </div>

@@ -1,22 +1,15 @@
 ---
-import { TOP_CLASS } from "../../config";
+// Generated from src/components/spec — do not edit (npm run spec:build)
 
 interface Props {
-    active?: boolean;
-    class?: string;
-    [key: string]: any;
+  active?: boolean;
+  class?: string;
+  [key: string]: any;
 }
 
 const { active = false, class: className, ...rest } = Astro.props;
-const baseClass = `${TOP_CLASS}-tabs-trigger`;
-const activeClass = `${TOP_CLASS}-tabs-trigger-active`;
 ---
 
-<button
-    role="tab"
-    class:list={[baseClass, active && activeClass, className]}
-    aria-selected={active}
-    {...rest}
->
-    <slot />
+<button role="tab" class:list={["cu-tabs-trigger", (active ? "cu-tabs-trigger-active" : undefined), className]} aria-selected={(active ? "true" : "false")} {...rest}>
+  <slot />
 </button>

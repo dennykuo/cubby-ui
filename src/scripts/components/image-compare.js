@@ -1,4 +1,4 @@
-import { track, restore } from "../core/registry.js";
+import { defineComponent } from "../core/component.js";
 
 // Image Compare
 /**
@@ -19,18 +19,14 @@ import { track, restore } from "../core/registry.js";
  *   increase; vertical (`cu-image-compare-vertical`, value grows downwards): Down / Right increase.
  * - Accessible name: `aria-label` / `aria-labelledby` on the handle (default "Image comparison").
  */
-export function setupImageCompares() {
-  document.querySelectorAll("[data-cu-image-compare]").forEach(function (/** @type {HTMLElement} */ el) {
-    if (el._cuInit) {
-      restore("imageCompares", el);
-      return;
-    }
-    el._cuInit = true;
-
-    var isDragging = false;
-    var isVertical = el.classList.contains("cu-image-compare-vertical");
-    var handle = /** @type {HTMLElement} */ (el.querySelector(".cu-image-compare-handle"));
-    var position = 50;
+export default defineComponent({
+  name: "image-compare",
+  selector: "[data-cu-image-compare]",
+  setup(/** @type {HTMLElement} */ el) {
+    let isDragging = false;
+    const isVertical = el.classList.contains("cu-image-compare-vertical");
+    const handle = /** @type {HTMLElement} */ (el.querySelector(".cu-image-compare-handle"));
+    let position = 50;
 
     if (handle) {
       handle.setAttribute("role", "slider");
@@ -47,15 +43,15 @@ export function setupImageCompares() {
       position = Math.max(0, Math.min(100, percent));
       el.style.setProperty("--cu-compare-position", position + "%");
       if (handle) {
-        var rounded = Math.round(position);
+        const rounded = Math.round(position);
         handle.setAttribute("aria-valuenow", String(rounded));
         handle.setAttribute("aria-valuetext", rounded + "%");
       }
     }
 
     function getPercent(e) {
-      var rect = el.getBoundingClientRect();
-      var clientPos = e.touches ? e.touches[0] : e;
+      const rect = el.getBoundingClientRect();
+      const clientPos = e.touches ? e.touches[0] : e;
       if (isVertical) {
         return ((clientPos.clientY - rect.top) / rect.height) * 100;
       }
@@ -79,8 +75,8 @@ export function setupImageCompares() {
     // 垂直模式的位置由上往下增加：Down / Right 增加、Up / Left 減少；水平模式依 APG，Right / Up 增加
     if (handle) {
       handle.addEventListener("keydown", function (e) {
-        var current = Math.round(position);
-        var next;
+        const current = Math.round(position);
+        let next;
         if (e.key === "Home") next = 0;
         else if (e.key === "End") next = 100;
         else if (e.key === "ArrowRight" || e.key === (isVertical ? "ArrowDown" : "ArrowUp")) next = current + 1;
@@ -117,12 +113,12 @@ export function setupImageCompares() {
     }
     addDocListeners();
 
-    var initial = parseFloat(el.getAttribute("data-cu-image-compare-position"));
+    const initial = parseFloat(el.getAttribute("data-cu-image-compare-position"));
     setPosition(isNaN(initial) ? 50 : initial);
-    // destroy() 移除 document 拖曳監聽；之後再 init() 時由 resume() 加回（mousedown / touchstart / keydown 在元素上，不受影響）
-    track("imageCompares", {
-      el: el,
-      cleanup: function () {
+    // destroy() / 元素移除時移除 document 拖曳監聽；之後再 init() 時由 resume() 加回（mousedown / touchstart / keydown 在元素上，不受影響）
+    return {
+      setPosition: setPosition,
+      suspend: function () {
         isDragging = false;
         document.removeEventListener("mousemove", onMouseMove);
         document.removeEventListener("touchmove", onTouchMove);
@@ -130,6 +126,6 @@ export function setupImageCompares() {
         document.removeEventListener("touchend", onTouchEnd);
       },
       resume: addDocListeners,
-    });
-  });
-}
+    };
+  },
+});

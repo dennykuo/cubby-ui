@@ -47,21 +47,23 @@
   }
 }
 
-/* -- sides -- */
+/* -- sides --
+   <dialog> 的 UA 樣式帶 inset-inline: 0 / inset-block: 0，固定寬高時另一側的 inset 會被忽略：
+   右側抽屜會留在左邊（RTL 頁面上左側抽屜會跑到右邊）、下方抽屜會留在上方，因此明確把另一側設為 auto */
 .cu-drawer-right {
-  @apply inset-y-0 right-0 m-0 h-full w-80 border-l;
+  @apply inset-y-0 right-0 left-auto m-0 h-full w-80 border-l;
 }
 
 .cu-drawer-left {
-  @apply inset-y-0 left-0 m-0 h-full w-80 border-r;
+  @apply inset-y-0 right-auto left-0 m-0 h-full w-80 border-r;
 }
 
 .cu-drawer-top {
-  @apply inset-x-0 top-0 m-0 w-full border-b;
+  @apply inset-x-0 top-0 bottom-auto m-0 w-full border-b;
 }
 
 .cu-drawer-bottom {
-  @apply inset-x-0 bottom-0 m-0 w-full border-t;
+  @apply inset-x-0 top-auto bottom-0 m-0 w-full border-t;
 }
 
 /* -- sub-components -- */
@@ -86,5 +88,5 @@
 }
 
 .cu-drawer-close {
-  @apply absolute top-4 right-4 cursor-pointer rounded-sm opacity-70 transition-opacity duration-150 hover:opacity-100 focus-visible:ring-1 focus-visible:ring-ring/40 focus-visible:outline-none;
+  @apply absolute end-4 top-4 cursor-pointer rounded-sm opacity-70 transition-opacity duration-150 hover:opacity-100 focus-visible:ring-1 focus-visible:ring-ring/40 focus-visible:outline-none;
 }

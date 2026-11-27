@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <title>RTL fixture</title>
+    <link rel="stylesheet" href="../../../dist/core/cubby-ui.css" />
+  </head>
+  <body style="padding: 24px; width: 640px">
+    <!-- Blockquote：引言線在起始側 -->
+    <blockquote id="blockquote" class="cu-blockquote">اقتباس</blockquote>
+
+    <!-- 對照組：同一頁內的 LTR 區塊仍在左側 -->
+    <div dir="ltr">
+      <blockquote id="blockquote-ltr" class="cu-blockquote">Quote</blockquote>
+    </div>
+
+    <!-- Search Input：圖示與預留空間在起始側，清除按鈕在結束側 -->
+    <div id="search" class="cu-input-search">
+      <svg
+        id="search-icon"
+        class="cu-input-search-icon"
+        xmlns="http://www.w3.org/2000/svg"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="8" fill="none" stroke="currentColor" />
+      </svg>
+      <input id="search-field" class="cu-input-search-field" type="search" placeholder="بحث" aria-label="بحث" />
+      <button id="search-clear" type="button" class="cu-input-search-clear" aria-label="مسح">×</button>
+    </div>
+
+    <!-- Button Group：第一個按鈕（右側）圓角在右，相鄰按鈕以起始側負邊距重疊邊框 -->
+    <div id="button-group" class="cu-button-group">
+      <button id="bg-first" type="button" class="cu-button cu-button-outline">أ</button>
+      <button id="bg-middle" type="button" class="cu-button cu-button-outline">ب</button>
+      <button id="bg-last" type="button" class="cu-button cu-button-outline">ج</button>
+    </div>
+
+    <!-- Input Group：前置文字在右側，右側兩角圓角 -->
+    <div id="input-group" class="cu-input-group">
+      <span id="ig-text" class="cu-input-group-text">https://</span>
+      <input id="ig-input" class="cu-input" placeholder="example.com" aria-label="URL" />
+    </div>
+
+    <!-- Alert：圖示在右、關閉按鈕在左 -->
+    <div id="alert" class="cu-alert cu-alert-default cu-alert-closable">
+      <svg
+        id="alert-icon"
+        xmlns="http://www.w3.org/2000/svg"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" />
+      </svg>
+      <div class="cu-alert-title">تنبيه</div>
+      <div class="cu-alert-description">وصف</div>
+      <button id="alert-close" type="button" class="cu-alert-close" aria-label="إغلاق">×</button>
+    </div>
+
+    <!-- Dialog：關閉按鈕在左上角 -->
+    <dialog id="dialog" class="cu-dialog" aria-labelledby="dialog-title">
+      <button id="dialog-close" type="button" class="cu-dialog-close" aria-label="إغلاق">×</button>
+      <div class="cu-dialog-header">
+        <h2 id="dialog-title" class="cu-dialog-title">عنوان</h2>
+      </div>
+    </dialog>
+
+    <!-- Avatar：狀態點在左下角 -->
+    <div id="avatar" class="cu-avatar cu-avatar-md">
+      <span class="cu-avatar-fallback">AB</span>
+      <span id="avatar-status" class="cu-avatar-status cu-avatar-status-md cu-avatar-status-online"></span>
+    </div>
+
+    <!-- List：縮排在起始側 -->
+    <ul id="list" class="cu-list cu-list-disc">
+      <li id="list-item">عنصر</li>
+    </ul>
+
+    <!-- Dropdown 快捷鍵以 ms-auto 推到結束側（左） -->
+    <div id="dropdown-item" class="cu-dropdown-item" style="width: 240px">
+      <span id="dropdown-label">تراجع</span>
+      <span id="dropdown-shortcut" class="cu-dropdown-shortcut">⌘Z</span>
+    </div>
+
+    <!-- Chat Bubble：使用者訊息的尾角在結束側下方（左下） -->
+    <div class="cu-chat-bubble cu-chat-bubble-user">
+      <div class="cu-chat-bubble-content">
+        <div id="chat-user-message" class="cu-chat-bubble-message">مرحبا</div>
+      </div>
+    </div>
+
+    <!-- Table：表頭文字對齊起始側 -->
+    <table class="cu-table">
+      <thead class="cu-table-header">
+        <tr class="cu-table-row">
+          <th id="table-head" class="cu-table-head">الاسم</th>
+        </tr>
+      </thead>
+    </table>
+
+    <!-- Back to Top：預設在結束側角落，cu-back-to-top-left 在起始側（LTR 為左、RTL 為右） -->
+    <button
+      id="btt-default"
+      type="button"
+      class="cu-back-to-top cu-back-to-top-visible"
+      aria-label="Back to top"
+    ></button>
+    <button
+      id="btt-left"
+      type="button"
+      class="cu-back-to-top cu-back-to-top-left cu-back-to-top-visible"
+      aria-label="Back to top"
+    ></button>
+    <div dir="ltr">
+      <button
+        id="btt-ltr-left"
+        type="button"
+        class="cu-back-to-top cu-back-to-top-left cu-back-to-top-visible"
+        aria-label="Back to top"
+      ></button>
+    </div>
+
+    <script src="../../../dist/core/cubby-ui.js"></script>
+  </body>
+</html>

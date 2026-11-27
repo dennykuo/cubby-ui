@@ -1,17 +1,15 @@
 ---
-import { TOP_CLASS } from "../../config";
+// Generated from src/components/spec — do not edit (npm run spec:build)
 
 interface Props {
-    position?: "bottom-right" | "bottom-left" | "top-right" | "top-left";
-    class?: string;
-    [key: string]: any;
+  position?: "bottom-right" | "bottom-left" | "top-right" | "top-left";
+  class?: string;
+  [key: string]: any;
 }
 
 const { position = "bottom-right", class: className, ...rest } = Astro.props;
-const baseClass = `${TOP_CLASS}-toast-container`;
-const positionClass = `${TOP_CLASS}-toast-container-${position}`;
 ---
 
-<div class:list={[baseClass, positionClass, className]} {...rest}>
-    <slot />
+<div class:list={["cu-toast-container", `cu-toast-container-${position}`, className]} {...rest}>
+  <slot />
 </div>

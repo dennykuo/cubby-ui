@@ -1,17 +1,15 @@
 ---
-import { TOP_CLASS } from "../../config";
+// Generated from src/components/spec — do not edit (npm run spec:build)
 
 interface Props {
-    side?: "right" | "left" | "top" | "bottom";
-    class?: string;
-    [key: string]: any;
+  side?: "right" | "left" | "top" | "bottom";
+  class?: string;
+  [key: string]: any;
 }
 
 const { side = "right", class: className, ...rest } = Astro.props;
-const baseClass = `${TOP_CLASS}-drawer`;
-const sideClass = `${TOP_CLASS}-drawer-${side}`;
 ---
 
-<dialog class:list={[baseClass, sideClass, className]} data-cu-drawer {...rest}>
-    <slot />
+<dialog class:list={["cu-drawer", `cu-drawer-${side}`, className]} data-cu-drawer {...rest}>
+  <slot />
 </dialog>

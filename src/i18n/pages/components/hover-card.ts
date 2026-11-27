@@ -11,6 +11,7 @@ export const hoverCardPage: Record<
       classes: { title: string; classLabel: string; descriptionLabel: string };
       topPosition: { title: string; description: string };
       simple: { title: string; description: string };
+      jsMode: { title: string; description: string };
       userProfile: { title: string; description: string };
       productPreview: { title: string; description: string };
     };
@@ -40,6 +41,11 @@ export const hoverCardPage: Record<
       simple: {
         title: "Simple",
         description: "A minimal hover card with just text content.",
+      },
+      jsMode: {
+        title: "JS Mode",
+        description:
+          'Without JavaScript the card shows on hover and on keyboard focus (<code class="cu-code">:focus-within</code>). Add <code class="cu-code">data-cu-hover-card</code> to the root and the card opens in the top layer instead: it is never clipped by <code class="cu-code">overflow</code> containers (like the bordered box below), flips above when there is no room, opens after <code class="cu-code">data-cu-hover-card-delay</code> ms (default 200) and closes on <kbd>Esc</kbd>. Mark the trigger with <code class="cu-code">data-cu-hover-card-trigger</code> (defaults to the first child that is not the card).',
       },
       userProfile: {
         title: "User Profile",
@@ -78,6 +84,11 @@ export const hoverCardPage: Record<
       simple: {
         title: "簡易",
         description: "僅包含文字內容的極簡懸停卡片。",
+      },
+      jsMode: {
+        title: "JS 模式",
+        description:
+          '不使用 JS 時，卡片在滑鼠移入與鍵盤聚焦（<code class="cu-code">:focus-within</code>）時顯示。在根元素加上 <code class="cu-code">data-cu-hover-card</code> 後改為在 top layer 開啟：不會被 <code class="cu-code">overflow</code> 容器裁切（例如下方有邊框的區塊）、空間不足時翻到上方、延遲 <code class="cu-code">data-cu-hover-card-delay</code> 毫秒（預設 200）開啟、按 <kbd>Esc</kbd> 關閉。觸發元素以 <code class="cu-code">data-cu-hover-card-trigger</code> 標示（預設為卡片以外的第一個子元素）。',
       },
       userProfile: {
         title: "使用者檔案",

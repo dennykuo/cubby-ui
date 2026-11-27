@@ -10,13 +10,15 @@ test.describe("CubbyUI 生命週期：init / destroy / refresh", () => {
     await openFixture(page, "lifecycle");
   });
 
-  test("init 註冊 document 級 listener，destroy 全數移除", async ({ page }) => {
+  test("init 只註冊用得到的 document 級 listener，destroy 全數移除", async ({ page }) => {
     const before = await page.evaluate(() => ({ ...(window as any).__listeners }));
-    for (const type of DOC_EVENTS) expect(before[type], `init 後應有 ${type} listener`).toBeGreaterThan(0);
+    // fixture 有 Dropdown（外部點擊 / 鍵盤）：click、keydown 需要；沒有右鍵選單，不註冊 contextmenu / scroll
+    for (const type of ["click", "keydown"]) expect(before[type], `init 後應有 ${type} listener`).toBeGreaterThan(0);
+    for (const type of ["contextmenu", "scroll"]) expect(before[type] || 0, `不需要 ${type} listener`).toBe(0);
 
     await page.evaluate(() => CubbyUI.destroy());
     const after = await page.evaluate(() => ({ ...(window as any).__listeners }));
-    for (const type of DOC_EVENTS) expect(after[type], `destroy 後 ${type} listener 應歸零`).toBe(0);
+    for (const type of DOC_EVENTS) expect(after[type] || 0, `destroy 後 ${type} listener 應歸零`).toBe(0);
   });
 
   test("destroy 後外部點擊不再關閉選單；替換 DOM 並重新 init 後恢復", async ({ page }) => {

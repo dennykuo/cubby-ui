@@ -1,4 +1,4 @@
-import { track, restore } from "../core/registry.js";
+import { defineComponent } from "../core/component.js";
 
 // Kanban Board
 /**
@@ -14,18 +14,15 @@ import { track, restore } from "../core/registry.js";
  *     </div>
  *   </div>
  */
-export function setupKanbans() {
-  document.querySelectorAll("[data-cu-kanban]").forEach(function (/** @type {HTMLElement} */ el) {
-    if (el._cuInit) {
-      restore("kanbans", el);
-      return;
-    }
-    el._cuInit = true;
-
-    var draggedCard = null;
+export default defineComponent({
+  name: "kanban",
+  selector: "[data-cu-kanban]",
+  events: ["change"],
+  setup(/** @type {HTMLElement} */ el, ctx) {
+    let draggedCard = null;
 
     el.addEventListener("dragstart", function (e) {
-      var card = /** @type {Element} */ (e.target).closest("[data-cu-kanban-card]");
+      const card = /** @type {Element} */ (e.target).closest("[data-cu-kanban-card]");
       if (!card) return;
       draggedCard = card;
       setTimeout(function () {
@@ -37,7 +34,7 @@ export function setupKanbans() {
     el.addEventListener("dragover", function (e) {
       e.preventDefault();
       e.dataTransfer.dropEffect = "move";
-      var body = /** @type {Element} */ (e.target).closest("[data-cu-kanban-column-body]");
+      const body = /** @type {Element} */ (e.target).closest("[data-cu-kanban-column-body]");
       if (body && !body.classList.contains("cu-kanban-column-body-dragover")) {
         el.querySelectorAll("[data-cu-kanban-column-body]").forEach(function (b) {
           b.classList.remove("cu-kanban-column-body-dragover");
@@ -47,7 +44,7 @@ export function setupKanbans() {
     });
 
     el.addEventListener("dragleave", function (e) {
-      var body = /** @type {Element} */ (e.target).closest("[data-cu-kanban-column-body]");
+      const body = /** @type {Element} */ (e.target).closest("[data-cu-kanban-column-body]");
       if (body && !body.contains(/** @type {Node} */ (e.relatedTarget))) {
         body.classList.remove("cu-kanban-column-body-dragover");
       }
@@ -55,29 +52,21 @@ export function setupKanbans() {
 
     el.addEventListener("drop", function (e) {
       e.preventDefault();
-      var body = /** @type {Element} */ (e.target).closest("[data-cu-kanban-column-body]");
+      const body = /** @type {Element} */ (e.target).closest("[data-cu-kanban-column-body]");
       if (body && draggedCard) {
         body.appendChild(draggedCard);
         body.classList.remove("cu-kanban-column-body-dragover");
 
         // Update counts
         el.querySelectorAll("[data-cu-kanban-column]").forEach(function (col) {
-          var count = col.querySelector(".cu-kanban-column-count");
-          var colBody = col.querySelector("[data-cu-kanban-column-body]");
+          const count = col.querySelector(".cu-kanban-column-count");
+          const colBody = col.querySelector("[data-cu-kanban-column-body]");
           if (count && colBody) {
             count.textContent = String(colBody.querySelectorAll("[data-cu-kanban-card]").length);
           }
         });
 
-        el.dispatchEvent(
-          new CustomEvent("cu:kanban:change", {
-            detail: {
-              card: draggedCard,
-              column: body.closest("[data-cu-kanban-column]"),
-            },
-            bubbles: true,
-          }),
-        );
+        ctx.emit("change", { card: draggedCard, column: body.closest("[data-cu-kanban-column]") });
       }
     });
 
@@ -90,7 +79,5 @@ export function setupKanbans() {
         b.classList.remove("cu-kanban-column-body-dragover");
       });
     });
-
-    track("kanbans", { el: el });
-  });
-}
+  },
+});

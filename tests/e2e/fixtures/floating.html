@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Floating fixture</title>
+    <link rel="stylesheet" href="../../../dist/core/cubby-ui.css" />
+    <style>
+      body {
+        margin: 0;
+        min-height: 200vh;
+      }
+      .clip {
+        width: 220px;
+        height: 60px;
+        overflow: hidden;
+        border: 1px solid;
+        margin: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 表格容器（overflow-x-auto）內的列操作選單 -->
+    <div class="cu-table-wrapper clip" id="table-host">
+      <table class="cu-table">
+        <tbody>
+          <tr>
+            <td>Row</td>
+            <td>
+              <div class="cu-dropdown" data-cu-dropdown id="dd-table">
+                <button class="cu-button cu-button-ghost" data-cu-dropdown-trigger>⋯</button>
+                <div class="cu-dropdown-content" data-cu-dropdown-content hidden>
+                  <button class="cu-dropdown-item">Edit</button>
+                  <button class="cu-dropdown-item">Duplicate</button>
+                  <button class="cu-dropdown-item">Delete</button>
+                </div>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 可捲動 Dialog 內的 Combobox -->
+    <button id="dlg-trigger" class="cu-button" data-cu-dialog-trigger="dlg">Open dialog</button>
+    <dialog id="dlg" class="cu-dialog" data-cu-dialog>
+      <div class="cu-dialog-scroll" style="max-height: 120px">
+        <div class="cu-combobox" data-cu-combobox id="cb">
+          <button type="button" class="cu-combobox-trigger" data-cu-combobox-trigger aria-label="Framework">
+            <span data-cu-combobox-value class="cu-combobox-trigger-placeholder">Pick</span>
+          </button>
+          <div class="cu-combobox-content" data-cu-combobox-content hidden>
+            <div data-cu-combobox-list>
+              <div class="cu-combobox-item" data-cu-combobox-item>Astro</div>
+              <div class="cu-combobox-item" data-cu-combobox-item>React</div>
+              <div class="cu-combobox-item" data-cu-combobox-item>Svelte</div>
+              <div class="cu-combobox-item" data-cu-combobox-item>Vue</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- 視窗底部的 Popover：下方空間不足時翻到上方 -->
+    <div class="cu-popover" data-cu-popover id="pop-bottom" style="position: fixed; bottom: 8px; left: 16px">
+      <button class="cu-button" data-cu-popover-trigger>Bottom popover</button>
+      <div class="cu-popover-content" data-cu-popover-content>Popover content<br />line 2<br />line 3</div>
+    </div>
+
+    <!-- 視窗右緣的 Dropdown：超出時位移貼齊視窗 -->
+    <div class="cu-dropdown" data-cu-dropdown id="dd-right" style="position: fixed; top: 300px; right: 0">
+      <button class="cu-button" data-cu-dropdown-trigger>Right</button>
+      <div class="cu-dropdown-content cu-dropdown-content-wide" data-cu-dropdown-content hidden>
+        <button class="cu-dropdown-item">A long menu item label</button>
+      </div>
+    </div>
+
+    <!-- Hover Card：JS 模式與純 CSS 模式 -->
+    <div class="clip" style="height: 40px">
+      <div class="cu-hover-card" data-cu-hover-card id="hc">
+        <a href="#" id="hc-trigger" data-cu-hover-card-trigger>@jane</a>
+        <div class="cu-hover-card-content">Jane's profile card</div>
+      </div>
+    </div>
+    <div class="cu-hover-card" id="hc-css" style="margin-top: 16px">
+      <a href="#" id="hc-css-trigger">@css</a>
+      <div class="cu-hover-card-content">CSS-only card</div>
+    </div>
+
+    <script src="../../../dist/core/cubby-ui.js"></script>
+  </body>
+</html>

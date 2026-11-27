@@ -1,4 +1,4 @@
-import { track, restore } from "../core/registry.js";
+import { defineComponent } from "../core/component.js";
 
 // Sortable List
 /**
@@ -12,23 +12,22 @@ import { track, restore } from "../core/registry.js";
  *     </div>
  *   </div>
  */
-export function setupSortableLists() {
-  document.querySelectorAll("[data-cu-sortable-list]").forEach(function (/** @type {HTMLElement} */ el) {
-    if (el._cuInit) {
-      restore("sortableLists", el);
-      return;
-    }
-    el._cuInit = true;
-
-    var draggedItem = null;
-    var placeholder = null;
+export default defineComponent({
+  name: "sortable-list",
+  selector: "[data-cu-sortable-list]",
+  events: ["change"],
+  // 0.5 前事件名稱為 cu:sortable:change（與 data-cu-sortable-list 不一致），過渡期同時派發
+  legacyEvents: { change: "cu:sortable:change" },
+  setup(/** @type {HTMLElement} */ el, ctx) {
+    let draggedItem = null;
+    let placeholder = null;
 
     function getItems() {
       return Array.from(el.querySelectorAll("[data-cu-sortable-item]"));
     }
 
     el.addEventListener("dragstart", function (e) {
-      var item = /** @type {Element} */ (e.target).closest("[data-cu-sortable-item]");
+      const item = /** @type {Element} */ (e.target).closest("[data-cu-sortable-item]");
       if (!item || item.classList.contains("cu-sortable-item-disabled")) {
         e.preventDefault();
         return;
@@ -40,17 +39,17 @@ export function setupSortableLists() {
       e.dataTransfer.effectAllowed = "move";
     });
 
-    var rafPending = false;
+    let rafPending = false;
     el.addEventListener("dragover", function (e) {
       e.preventDefault();
       e.dataTransfer.dropEffect = "move";
       if (rafPending) return;
       rafPending = true;
-      var clientY = e.clientY;
+      const clientY = e.clientY;
       requestAnimationFrame(function () {
         rafPending = false;
         if (!draggedItem) return;
-        var afterElement = getDragAfterElement(el, clientY);
+        const afterElement = getDragAfterElement(el, clientY);
         if (!placeholder) {
           placeholder = document.createElement("div");
           placeholder.className = "cu-sortable-placeholder";
@@ -74,17 +73,12 @@ export function setupSortableLists() {
         draggedItem = null;
         placeholder = null;
 
-        el.dispatchEvent(
-          new CustomEvent("cu:sortable:change", {
-            detail: {
-              order: getItems().map(function (item, i) {
-                var content = item.querySelector(".cu-sortable-content");
-                return { index: i, text: content ? content.textContent.trim() : "" };
-              }),
-            },
-            bubbles: true,
+        ctx.emit("change", {
+          order: getItems().map(function (item, i) {
+            const content = item.querySelector(".cu-sortable-content");
+            return { index: i, text: content ? content.textContent.trim() : "" };
           }),
-        );
+        });
       }
     });
 
@@ -93,11 +87,11 @@ export function setupSortableLists() {
     });
 
     function getDragAfterElement(container, y) {
-      var items = Array.from(container.querySelectorAll("[data-cu-sortable-item]:not(.cu-sortable-item-dragging)"));
+      const items = Array.from(container.querySelectorAll("[data-cu-sortable-item]:not(.cu-sortable-item-dragging)"));
       return items.reduce(
         function (closest, child) {
-          var box = child.getBoundingClientRect();
-          var offset = y - box.top - box.height / 2;
+          const box = child.getBoundingClientRect();
+          const offset = y - box.top - box.height / 2;
           if (offset < 0 && offset > closest.offset) {
             return { offset: offset, element: child };
           }
@@ -106,7 +100,5 @@ export function setupSortableLists() {
         { offset: Number.NEGATIVE_INFINITY },
       ).element;
     }
-
-    track("sortableLists", { el: el });
-  });
-}
+  },
+});

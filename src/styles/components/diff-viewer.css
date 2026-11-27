@@ -17,7 +17,7 @@
 }
 
 .cu-diff-viewer-line-number {
-  @apply shrink-0 px-3 py-0.5 text-right text-xs text-muted-foreground/50 tabular-nums select-none;
+  @apply shrink-0 px-3 py-0.5 text-end text-xs text-muted-foreground/50 tabular-nums select-none;
   min-width: 3rem;
 }
 
@@ -34,7 +34,7 @@
 }
 .cu-diff-viewer-line-added .cu-diff-viewer-line-content::before {
   content: "+";
-  @apply mr-2 text-success;
+  @apply me-2 text-success;
 }
 
 .cu-diff-viewer-line-removed {
@@ -45,12 +45,12 @@
 }
 .cu-diff-viewer-line-removed .cu-diff-viewer-line-content::before {
   content: "−";
-  @apply mr-2 text-destructive;
+  @apply me-2 text-destructive;
 }
 
 .cu-diff-viewer-line-unchanged .cu-diff-viewer-line-content::before {
   content: " ";
-  @apply mr-2;
+  @apply me-2;
 }
 
 /* Hunk header (@@) */
@@ -67,7 +67,7 @@
   @apply overflow-x-auto;
 }
 .cu-diff-viewer-side:first-child {
-  @apply border-r border-border;
+  @apply border-e border-border;
 }
 
 .cu-diff-viewer-side-header {

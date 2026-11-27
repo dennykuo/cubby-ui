@@ -1,4 +1,4 @@
-import { track, restore } from "../core/registry.js";
+import { defineComponent } from "../core/component.js";
 
 // Speed Dial
 /**
@@ -12,29 +12,42 @@ import { track, restore } from "../core/registry.js";
  *     <button class="cu-speed-dial-trigger" data-cu-speed-dial-trigger>+</button>
  *   </div>
  */
-export function setupSpeedDials() {
-  document.querySelectorAll("[data-cu-speed-dial]").forEach(function (el) {
-    if (el._cuInit) {
-      restore("speedDials", el);
-      return;
-    }
-    el._cuInit = true;
-
-    var trigger = el.querySelector("[data-cu-speed-dial-trigger]");
-    var actions = el.querySelector("[data-cu-speed-dial-actions]");
+export default defineComponent({
+  name: "speed-dial",
+  selector: "[data-cu-speed-dial]",
+  events: ["open", "close"],
+  setup(el, ctx) {
+    const trigger = el.querySelector("[data-cu-speed-dial-trigger]");
+    const actions = el.querySelector("[data-cu-speed-dial-actions]");
     if (!trigger || !actions) return;
 
+    function isOpen() {
+      return actions.hasAttribute("data-cu-open");
+    }
+    function open() {
+      if (isOpen()) return;
+      actions.setAttribute("data-cu-open", "");
+      trigger.setAttribute("aria-expanded", "true");
+      ctx.emit("open");
+    }
+    function close() {
+      if (!isOpen()) return;
+      actions.removeAttribute("data-cu-open");
+      trigger.setAttribute("aria-expanded", "false");
+      ctx.emit("close");
+    }
+
     trigger.addEventListener("click", function () {
-      var isOpen = actions.hasAttribute("data-cu-open");
-      if (isOpen) {
-        actions.removeAttribute("data-cu-open");
-        trigger.setAttribute("aria-expanded", "false");
-      } else {
-        actions.setAttribute("data-cu-open", "");
-        trigger.setAttribute("aria-expanded", "true");
-      }
+      if (isOpen()) close();
+      else open();
+    });
+    ctx.on("click", function (e) {
+      if (!el.contains(e.target)) close();
+    });
+    ctx.on("keydown", function (e) {
+      if (e.key === "Escape") close();
     });
 
-    track("speedDials", { el: el, trigger: trigger, actions: actions });
-  });
-}
+    return { open: open, close: close, toggle: () => (isOpen() ? close() : open()), isOpen: isOpen };
+  },
+});

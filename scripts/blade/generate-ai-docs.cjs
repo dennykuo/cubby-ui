@@ -330,7 +330,10 @@ function buildComponentTree(bladeComponents, rootManifestPath, outDir) {
       for (const [propName, defaultVal] of Object.entries(bc.parsedProps)) {
         const propInfo = { default: defaultVal };
 
-        if (rootComp.cssClasses) {
+        // 規格的 enum 值最準確；沒有時才由 components.json 的 CSS class 推導
+        if (bc.propValues && bc.propValues[propName]) {
+          propInfo.values = bc.propValues[propName];
+        } else if (rootComp.cssClasses) {
           const cssKey = { variant: "variants", size: "sizes", direction: "directions" }[propName];
           if (cssKey && rootComp.cssClasses[cssKey]) {
             propInfo.values = derivePropValues(rootComp.cssClasses[cssKey], kebab);

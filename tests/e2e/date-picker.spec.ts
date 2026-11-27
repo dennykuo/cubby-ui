@@ -1,5 +1,5 @@
 import { test, expect, type Page, type Locator } from "@playwright/test";
-import { openFixture } from "./helpers";
+import { openFixture, pressTab } from "./helpers";
 
 declare const CubbyUI: any;
 
@@ -575,9 +575,9 @@ test.describe("Date Picker", () => {
     await expect(stops).toHaveText("19");
 
     // Tab 離開月曆，Shift+Tab 回到最後聚焦的日期
-    await page.keyboard.press("Tab");
+    await pressTab(page);
     await expect(page.locator("#outside")).toBeFocused();
-    await page.keyboard.press("Shift+Tab");
+    await pressTab(page, { shift: true });
     await expect(cal.focused).toHaveText("19");
 
     // 換月重繪後：選取日優先，其次今天，否則本月第一個可選日期

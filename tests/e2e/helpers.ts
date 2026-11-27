@@ -23,6 +23,15 @@ export async function openFixture(page: Page, name: string): Promise<void> {
 }
 
 /**
+ * 以鍵盤 Tab / Shift+Tab 移動焦點。macOS 上的 WebKit 依系統「鍵盤導覽」預設只停在文字欄位，
+ * 按鈕、連結要按 Option+Tab 才會走訪（Safari 的行為）；其他瀏覽器與 Linux 的 WebKit 一般 Tab 即可。
+ */
+export async function pressTab(page: Page, options: { shift?: boolean } = {}): Promise<void> {
+  const webkitOnMac = process.platform === "darwin" && page.context().browser()?.browserType().name() === "webkit";
+  await page.keyboard.press(`${webkitOnMac ? "Alt+" : ""}${options.shift ? "Shift+" : ""}Tab`);
+}
+
+/**
  * 停用所有 transition。狀態切換（加 class、切 forced colors 等）後立刻讀 computed style 的測試需要：
  * 否則讀到的是過渡中的值，兩個狀態可能剛好同色（CI 較慢時才會出現的 flaky）。
  */

@@ -1,7 +1,8 @@
-import { track, restore } from "../core/registry.js";
-import { createDebouncer, readDelay, setupComboboxAria } from "../core/utils.js";
+import { defineComponent } from "../core/component.js";
+import { createFloating } from "../core/floating.js";
+import { createDebouncer, focusWithinOrLost, navigateItems, readDelay, setupComboboxAria } from "../core/utils.js";
 
-var NAV_KEYS = ["Enter", "ArrowDown", "ArrowUp", "Home", "End"];
+const NAV_KEYS = ["Enter", "ArrowDown", "ArrowUp", "Home", "End"];
 
 /**
  * Combobox — searchable single-select dropdown.
@@ -33,19 +34,17 @@ var NAV_KEYS = ["Enter", "ArrowDown", "ArrowUp", "Home", "End"];
  *   (default: filter immediately). Clearing the query, arrow keys and Enter apply pending filtering at once.
  * - Fires `cu:combobox:search` ({ query }) whenever the applied query changes — hook remote search here.
  */
-export function setupComboboxes() {
-  document.querySelectorAll("[data-cu-combobox]").forEach(function (combobox) {
-    if (combobox._cuInit) {
-      restore("comboboxes", combobox);
-      return;
-    }
-    combobox._cuInit = true;
-
-    var trigger = /** @type {HTMLElement} */ (combobox.querySelector("[data-cu-combobox-trigger]"));
-    var content = combobox.querySelector("[data-cu-combobox-content]");
-    var input = /** @type {HTMLInputElement} */ (combobox.querySelector("[data-cu-combobox-input]"));
-    var empty = combobox.querySelector("[data-cu-combobox-empty]");
-    var valueEl = combobox.querySelector("[data-cu-combobox-value]");
+export default defineComponent({
+  name: "combobox",
+  selector: "[data-cu-combobox]",
+  events: ["open", "close", "change", "search"],
+  setup(combobox, ctx) {
+    const trigger = /** @type {HTMLElement} */ (combobox.querySelector("[data-cu-combobox-trigger]"));
+    const content = combobox.querySelector("[data-cu-combobox-content]");
+    const input = /** @type {HTMLInputElement} */ (combobox.querySelector("[data-cu-combobox-input]"));
+    const empty = combobox.querySelector("[data-cu-combobox-empty]");
+    const valueEl = combobox.querySelector("[data-cu-combobox-value]");
+    if (!content) return;
 
     // Dynamic items query — always returns fresh NodeList
     function getItems() {
@@ -68,11 +67,11 @@ export function setupComboboxes() {
       if (trigger.tagName === "BUTTON" && !trigger.hasAttribute("type"))
         /** @type {HTMLButtonElement} */ (trigger).type = "button";
     }
+    const list = content ? content.querySelector("[data-cu-combobox-list]") || content : null;
     if (content) {
-      var list = content.querySelector("[data-cu-combobox-list]") || content;
       list.setAttribute("role", "listbox");
       // 已預選值時 valueEl 顯示的是值而非 placeholder，不能拿來當名稱
-      var placeholderEl = valueEl && valueEl.classList.contains("cu-combobox-trigger-placeholder") ? valueEl : null;
+      const placeholderEl = valueEl && valueEl.classList.contains("cu-combobox-trigger-placeholder") ? valueEl : null;
       setupComboboxAria(trigger, input, content, list, "cu-combobox-item-highlight", "cu-combobox", placeholderEl);
     }
     syncItemsAria();
@@ -84,32 +83,61 @@ export function setupComboboxes() {
       }).observe(list, { childList: true });
 
     function syncEmpty() {
-      var visible = 0;
+      let visible = 0;
       getItems().forEach(function (item) {
         if (!item.hasAttribute("hidden")) visible++;
       });
       if (empty) empty.toggleAttribute("hidden", visible > 0);
     }
 
-    trigger &&
+    // 選項清單寬度跟隨 trigger（原本以 w-full 跟隨容器；進入 top layer 後由定位程式設定）
+    const floating = createFloating(/** @type {HTMLElement} */ (content), trigger || combobox, {
+      offset: 4,
+      matchWidth: true,
+    });
+
+    function isOpen() {
+      return !content.hasAttribute("hidden");
+    }
+    function open() {
+      if (isOpen()) return;
+      content.removeAttribute("hidden");
+      floating.show();
+      if (trigger) trigger.setAttribute("aria-expanded", "true");
+      syncItemsAria();
+      if (input) input.focus();
+      syncEmpty();
+      ctx.emit("open");
+    }
+    /** @param {boolean} [returnFocus] 焦點原本在面板內（已隱藏的搜尋框 / 選項）時移回 trigger，避免遺失 */
+    function close(returnFocus) {
+      if (!isOpen()) return;
+      floating.hide();
+      content.setAttribute("hidden", "");
+      if (trigger) {
+        trigger.setAttribute("aria-expanded", "false");
+        if (returnFocus) trigger.focus();
+      }
+      if (input) {
+        input.value = "";
+        input.dispatchEvent(new Event("input"));
+      }
+      ctx.emit("close");
+    }
+
+    if (trigger)
+      // 不阻止冒泡：讓 document 級 handler 關閉其他已開啟的浮層（自身因 contains 判斷不受影響）
       trigger.addEventListener("click", function () {
-        // 不阻止冒泡：讓 document 級 handler 關閉其他已開啟的浮層（自身因 contains 判斷不受影響）
-        var isHidden = content && content.hasAttribute("hidden");
-        content && content.toggleAttribute("hidden");
-        trigger.setAttribute("aria-expanded", String(isHidden));
-        if (isHidden) {
-          syncItemsAria();
-          if (input) input.focus();
-          syncEmpty();
-        }
+        if (isOpen()) close();
+        else open();
       });
 
-    var lastQuery = "";
+    let lastQuery = "";
     function filterItems() {
       if (!combobox.isConnected) return;
-      var query = input.value.toLowerCase();
+      const query = input.value.toLowerCase();
       getItems().forEach(function (item) {
-        var match = (item.textContent || "").toLowerCase().includes(query);
+        const match = (item.textContent || "").toLowerCase().includes(query);
         item.toggleAttribute("hidden", !match);
         // 被過濾掉的項目不可保留鍵盤高亮，否則 Enter 會選到看不見的項目
         if (!match) item.classList.remove("cu-combobox-item-highlight");
@@ -117,15 +145,10 @@ export function setupComboboxes() {
       syncEmpty();
       if (input.value !== lastQuery) {
         lastQuery = input.value;
-        combobox.dispatchEvent(
-          new CustomEvent("cu:combobox:search", {
-            bubbles: true,
-            detail: { query: input.value },
-          }),
-        );
+        ctx.emit("search", { query: input.value });
       }
     }
-    var search = createDebouncer(filterItems);
+    const search = createDebouncer(filterItems);
 
     if (input) {
       input.addEventListener("input", function () {
@@ -140,7 +163,7 @@ export function setupComboboxes() {
 
     content &&
       content.addEventListener("click", function (e) {
-        var item = /** @type {HTMLElement} */ (/** @type {Element} */ (e.target).closest("[data-cu-combobox-item]"));
+        const item = /** @type {HTMLElement} */ (/** @type {Element} */ (e.target).closest("[data-cu-combobox-item]"));
         if (!item) return;
         if (valueEl) {
           valueEl.textContent = item.textContent;
@@ -152,30 +175,43 @@ export function setupComboboxes() {
         });
         item.classList.add("cu-combobox-item-active");
         item.setAttribute("aria-selected", "true");
-        content.setAttribute("hidden", "");
-        if (trigger) {
-          trigger.setAttribute("aria-expanded", "false");
-          trigger.focus(); // 焦點原本在已隱藏的搜尋框 / 選項內，移回 trigger 避免遺失
-        }
-        if (input) {
-          input.value = "";
-          input.dispatchEvent(new Event("input"));
-        }
-        combobox.dispatchEvent(
-          new CustomEvent("cu:combobox:change", {
-            bubbles: true,
-            detail: { value: item.dataset.cuValue || item.textContent, item: item },
-          }),
-        );
+        close(true);
+        ctx.emit("change", { value: item.dataset.cuValue || item.textContent, item: item });
       });
 
-    track("comboboxes", {
-      el: combobox,
-      trigger: trigger,
-      content: content,
-      input: input,
-      getItems: getItems,
-      cancelSearch: search.cancel,
+    ctx.on("click", function (e) {
+      if (!combobox.contains(e.target)) close();
     });
-  });
-}
+    ctx.on("keydown", function (e) {
+      if (!isOpen()) return;
+      if (e.key === "Escape") {
+        close(focusWithinOrLost(content));
+        return;
+      }
+      if (NAV_KEYS.indexOf(e.key) === -1) return;
+      const items = getItems();
+      if (items.length === 0) return;
+      if (e.key === "Enter") {
+        const active = /** @type {HTMLElement} */ (content.querySelector(".cu-combobox-item-highlight:not([hidden])"));
+        if (active) {
+          active.click();
+          e.preventDefault();
+        }
+        return;
+      }
+      e.preventDefault();
+      navigateItems(items, e.key, "cu-combobox-item-highlight");
+    });
+
+    return {
+      open: open,
+      close: () => close(),
+      toggle: () => (isOpen() ? close() : open()),
+      isOpen: isOpen,
+      suspend: function () {
+        search.cancel();
+        close();
+      },
+    };
+  },
+});

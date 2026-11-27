@@ -1,4 +1,4 @@
-import { track, restore } from "../core/registry.js";
+import { defineComponent } from "../core/component.js";
 
 // Rating
 /**
@@ -27,16 +27,13 @@ import { track, restore } from "../core/registry.js";
  *   sets `aria-readonly`, disabled removes the stars from the Tab order and sets `aria-disabled`); both can be
  *   toggled at any time. Display-only ratings can omit `data-cu-rating` and the star attributes entirely.
  */
-export function setupRatings() {
-  document.querySelectorAll("[data-cu-rating]").forEach(function (/** @type {HTMLElement} */ el) {
-    if (el._cuInit) {
-      restore("ratings", el);
-      return;
-    }
-    el._cuInit = true;
-
+export default defineComponent({
+  name: "rating",
+  selector: "[data-cu-rating]",
+  events: ["change"],
+  setup(/** @type {HTMLElement} */ el, ctx) {
     /** @type {HTMLElement[]} */
-    var stars = Array.prototype.slice.call(el.querySelectorAll("[data-cu-rating-star]"));
+    const stars = Array.prototype.slice.call(el.querySelectorAll("[data-cu-rating-star]"));
     if (!stars.length) return;
 
     function starValue(star) {
@@ -59,9 +56,9 @@ export function setupRatings() {
     // APG Rating Radio Group：根元素為 radiogroup、每顆星為 radio；「第 N 個，共 M 個」由螢幕閱讀器依 DOM 計算
     el.setAttribute("role", "radiogroup");
     if (!el.hasAttribute("aria-label") && !el.hasAttribute("aria-labelledby")) el.setAttribute("aria-label", "Rating");
-    var starText = el.getAttribute("data-cu-rating-star-text");
+    const starText = el.getAttribute("data-cu-rating-star-text");
     stars.forEach(function (star) {
-      var v = starValue(star);
+      const v = starValue(star);
       star.setAttribute("role", "radio");
       // 星星只有 svg（或「★」字元）時沒有可讀的名稱；以 data-cu-rating-star-text 模板（{value} 為星等）命名
       if (!star.hasAttribute("aria-label") && !star.hasAttribute("aria-labelledby")) {
@@ -85,15 +82,15 @@ export function setupRatings() {
     // data-cu-rating-value 是唯一的值來源：同步 aria-checked、roving tabindex 與唯讀 / 停用狀態
     // （Tab 只停在選取的星，未選取時為第一顆；停用時都不在 Tab 順序中）
     function syncState() {
-      var value = getValue();
-      var disabled = isDisabled();
+      const value = getValue();
+      const disabled = isDisabled();
       if (isReadonly()) el.setAttribute("aria-readonly", "true");
       else el.removeAttribute("aria-readonly");
       if (disabled) el.setAttribute("aria-disabled", "true");
       else el.removeAttribute("aria-disabled");
-      var stop = stars[0];
+      let stop = stars[0];
       stars.forEach(function (star) {
-        var checked = starValue(star) === value;
+        const checked = starValue(star) === value;
         star.setAttribute("aria-checked", checked ? "true" : "false");
         if (checked) stop = star;
       });
@@ -109,8 +106,8 @@ export function setupRatings() {
     // 程式設定 data-cu-rating-value 或切換唯讀 / 停用時重新同步（與原生表單控制項一樣，程式設值不派發 change）；
     // 只監看根元素自己的屬性，fill() 改的是星星的 class，不會再次觸發
     new MutationObserver(function (records) {
-      var valueChanged = false;
-      for (var r = 0; r < records.length; r++) {
+      let valueChanged = false;
+      for (let r = 0; r < records.length; r++) {
         if (records[r].attributeName === "data-cu-rating-value") valueChanged = true;
       }
       syncState();
@@ -118,18 +115,18 @@ export function setupRatings() {
     }).observe(el, { attributes: true, attributeFilter: ["data-cu-rating-value", "class"] });
 
     function select(star, moveFocus) {
-      var value = starValue(star);
-      var changed = value !== getValue();
+      const value = starValue(star);
+      const changed = value !== getValue();
       el.setAttribute("data-cu-rating-value", String(value));
       syncState();
       fill(value);
       if (moveFocus) star.focus();
-      if (changed) el.dispatchEvent(new CustomEvent("cu:rating:change", { detail: { value: value }, bubbles: true }));
+      if (changed) ctx.emit("change", { value: value });
     }
 
     el.addEventListener("mouseover", function (e) {
       if (isReadonly() || isDisabled()) return;
-      var star = /** @type {Element} */ (e.target).closest("[data-cu-rating-star]");
+      const star = /** @type {Element} */ (e.target).closest("[data-cu-rating-star]");
       if (star) fill(starValue(star));
     });
 
@@ -139,20 +136,20 @@ export function setupRatings() {
 
     el.addEventListener("click", function (e) {
       if (isReadonly() || isDisabled()) return;
-      var star = /** @type {HTMLElement} */ (/** @type {Element} */ (e.target).closest("[data-cu-rating-star]"));
+      const star = /** @type {HTMLElement} */ (/** @type {Element} */ (e.target).closest("[data-cu-rating-star]"));
       if (star && stars.indexOf(star) !== -1) select(star, false);
     });
 
     // APG radio group：方向鍵移動焦點並同時選取（頭尾循環），另加 Home / End；Space / Enter 選取目前焦點的星
     el.addEventListener("keydown", function (e) {
       if (isReadonly() || isDisabled() || e.altKey || e.ctrlKey || e.metaKey) return;
-      var star = /** @type {HTMLElement} */ (/** @type {Element} */ (e.target).closest("[data-cu-rating-star]"));
-      var i = stars.indexOf(star);
+      const star = /** @type {HTMLElement} */ (/** @type {Element} */ (e.target).closest("[data-cu-rating-star]"));
+      const i = stars.indexOf(star);
       if (i === -1) return;
-      var n = stars.length;
+      const n = stars.length;
       // 由右至左排版時星星的視覺順序相反，左右方向鍵跟著對調
-      var step = getComputedStyle(el).direction === "rtl" ? -1 : 1;
-      var target;
+      const step = getComputedStyle(el).direction === "rtl" ? -1 : 1;
+      let target;
       if (e.key === "ArrowRight") target = (i + step + n) % n;
       else if (e.key === "ArrowLeft") target = (i - step + n) % n;
       else if (e.key === "ArrowDown") target = (i + 1) % n;
@@ -165,7 +162,5 @@ export function setupRatings() {
       e.preventDefault();
       select(stars[target], target !== i);
     });
-
-    track("ratings", { el: el });
-  });
-}
+  },
+});

@@ -1,15 +1,15 @@
 ---
-import { TOP_CLASS } from "../../config";
+// Generated from src/components/spec — do not edit (npm run spec:build)
 
 interface Props {
-	side: "left" | "right";
-	class?: string;
-	[key: string]: any;
+  side: "left" | "right";
+  class?: string;
+  [key: string]: any;
 }
 
 const { side, class: className, ...rest } = Astro.props;
 ---
 
-<div class:list={[`${TOP_CLASS}-transfer-list-panel`, className]} data-cu-transfer-panel={side} {...rest}>
-	<slot />
+<div class:list={["cu-transfer-list-panel", className]} data-cu-transfer-panel={side} {...rest}>
+  <slot />
 </div>

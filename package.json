@@ -17,30 +17,55 @@
     },
     "./css": "./dist/core/cubby-ui.css",
     "./css/min": "./dist/core/cubby-ui.min.css",
+    "./css/*": "./dist/core/css/*.css",
+    "./tailwind.css": "./dist/tailwind/index.css",
     "./js": "./dist/core/cubby-ui.js",
     "./js/min": "./dist/core/cubby-ui.min.js",
+    "./esm": {
+      "types": "./dist/core/cubby-ui.d.ts",
+      "default": "./dist/esm/index.js"
+    },
+    "./esm/core": {
+      "types": "./dist/esm/core.d.ts",
+      "default": "./dist/esm/core.js"
+    },
+    "./esm/components/*": {
+      "types": "./dist/esm/component.d.ts",
+      "default": "./dist/esm/components/*.js"
+    },
     "./components.json": "./dist/components.json"
   },
   "files": [
     "dist",
     "README.md",
+    "API.md",
     "LICENSE",
     "components.json"
   ],
   "scripts": {
     "dev": "astro dev",
-    "build": "rm -rf dist && mkdir -p dist/core && tailwindcss -i ./src/styles/lib.css -o ./dist/core/cubby-ui.css && tailwindcss -i ./src/styles/lib.css -o ./dist/core/cubby-ui.min.css --minify && node scripts/build-js.mjs && cp ./src/scripts/cubby-ui.d.ts ./dist/core/cubby-ui.d.ts && cp ./components.json ./dist/components.json && terser ./dist/core/cubby-ui.js -o ./dist/core/cubby-ui.min.js -c -m --source-map",
+    "build": "rm -rf dist && mkdir -p dist/core && node scripts/build-css.mjs && node scripts/build-js.mjs && cp ./src/scripts/cubby-ui.d.ts ./dist/core/cubby-ui.d.ts && cp ./src/scripts/types/esm-core.d.ts ./dist/esm/core.d.ts && cp ./src/scripts/types/esm-component.d.ts ./dist/esm/component.d.ts && cp ./components.json ./dist/components.json && terser ./dist/core/cubby-ui.js -o ./dist/core/cubby-ui.min.js -c -m --source-map",
     "build:js": "node scripts/build-js.mjs",
-    "build:blade": "node scripts/generate-blade-components.cjs && cp stubs/laravel/CubbyUiServiceProvider.php stubs/laravel/README.md dist/laravel/",
-    "test": "npm run check:sync && npm run test:blade && npm run test:e2e",
+    "build:blade": "node scripts/spec/build.mjs --blade && cp stubs/laravel/CubbyUiServiceProvider.php stubs/laravel/README.md dist/laravel/",
+    "spec:build": "node scripts/spec/build.mjs --astro",
+    "spec:check": "node scripts/spec/build.mjs --check",
+    "test": "npm run check:sync && npm run meta:check && npm run spec:check && npm run api:check && npm run test:types && npm run test:blade && npm run test:spec && npm run test:e2e",
     "test:blade": "node scripts/blade/test-blade-syntax.cjs",
+    "test:spec": "node scripts/spec/parity.mjs",
+    "test:types": "tsc -p tests/types/tsconfig.json",
     "test:e2e": "playwright test",
     "check:sync": "node scripts/check-component-sync.cjs",
     "check:links": "node scripts/check-links.mjs",
+    "meta:build": "node scripts/meta/build.mjs",
+    "meta:check": "node scripts/meta/build.mjs --check",
+    "api:snapshot": "node scripts/api-snapshot.mjs",
+    "api:check": "node scripts/api-snapshot.mjs --check",
     "changeset": "changeset",
     "version-packages": "changeset version",
-    "type-check": "astro check && npm run type-check:scripts",
+    "release": "changeset publish",
+    "type-check": "astro check && npm run type-check:scripts && npm run type-check:spec",
     "type-check:scripts": "tsc -p tsconfig.scripts.json",
+    "type-check:spec": "tsc -p tsconfig.spec.json",
     "lint": "eslint src/scripts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -56,7 +81,8 @@
   "sideEffects": [
     "*.css",
     "dist/core/cubby-ui.js",
-    "dist/core/cubby-ui.min.js"
+    "dist/core/cubby-ui.min.js",
+    "dist/esm/index.js"
   ],
   "keywords": [
     "ui",
@@ -90,11 +116,17 @@
     "esbuild": "^0.28.2",
     "eslint": "^10.11.0",
     "globals": "^17.13.0",
+    "lightningcss": "^1.33.0",
+    "parse5": "^7.3.0",
     "prettier": "3.9.10",
     "prettier-plugin-astro": "1.1.1",
     "prettier-plugin-tailwindcss": "0.8.1",
     "tailwindcss": "^4.1.18",
     "terser": "^5.37.0",
     "typescript": "^5.9.3"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }

@@ -1,20 +1,20 @@
+import { defineComponent } from "../core/component.js";
 // ── Resizable Panels ─────────────────────────────────────────
-export function setupResizables() {
-  document.querySelectorAll("[data-cu-resizable]").forEach(function (container) {
-    if (container._cuResizableInit) return;
-    container._cuResizableInit = true;
-
-    var panels = Array.from(
+export default defineComponent({
+  name: "resizable",
+  selector: "[data-cu-resizable]",
+  setup(container) {
+    const panels = Array.from(
       /** @type {NodeListOf<HTMLElement>} */ (container.querySelectorAll(":scope > [data-cu-resizable-panel]")),
     );
-    var handles = Array.from(
+    const handles = Array.from(
       /** @type {NodeListOf<HTMLElement>} */ (container.querySelectorAll(":scope > [data-cu-resizable-handle]")),
     );
-    var isVertical = container.classList.contains("cu-resizable-vertical");
+    const isVertical = container.classList.contains("cu-resizable-vertical");
 
     if (panels.length < 2 || handles.length < 1) return;
 
-    var defaultSize = 100 / panels.length;
+    const defaultSize = 100 / panels.length;
     panels.forEach(function (panel) {
       if (!panel.style.flexGrow || panel.style.flexGrow === "0") {
         panel.style.flexGrow = String(defaultSize);
@@ -22,14 +22,14 @@ export function setupResizables() {
     });
 
     function applyConstraints(panel, value, total) {
-      var minSize = parseFloat(panel.dataset.cuMinSize);
-      var maxSize = parseFloat(panel.dataset.cuMaxSize);
+      const minSize = parseFloat(panel.dataset.cuMinSize);
+      const maxSize = parseFloat(panel.dataset.cuMaxSize);
       if (!isNaN(minSize)) {
-        var minGrow = (minSize / 100) * total;
+        const minGrow = (minSize / 100) * total;
         if (value < minGrow) value = minGrow;
       }
       if (!isNaN(maxSize)) {
-        var maxGrow = (maxSize / 100) * total;
+        const maxGrow = (maxSize / 100) * total;
         if (value > maxGrow) value = maxGrow;
       }
       if (value < 0) value = 0;
@@ -37,24 +37,24 @@ export function setupResizables() {
     }
 
     function startResize(startX, startY, handle, handleIndex) {
-      var prevPanel = panels[handleIndex];
-      var nextPanel = panels[handleIndex + 1];
+      const prevPanel = panels[handleIndex];
+      const nextPanel = panels[handleIndex + 1];
       if (!prevPanel || !nextPanel) return;
 
-      var containerRect = container.getBoundingClientRect();
-      var containerSize = isVertical ? containerRect.height : containerRect.width;
-      var totalHandleSize = 0;
+      const containerRect = container.getBoundingClientRect();
+      const containerSize = isVertical ? containerRect.height : containerRect.width;
+      let totalHandleSize = 0;
       handles.forEach(function (h) {
         totalHandleSize += isVertical ? h.offsetHeight : h.offsetWidth;
       });
-      var availableSize = containerSize - totalHandleSize;
+      const availableSize = containerSize - totalHandleSize;
       if (availableSize <= 0) return;
 
-      var startPos = isVertical ? startY : startX;
-      var prevGrow = parseFloat(prevPanel.style.flexGrow) || defaultSize;
-      var nextGrow = parseFloat(nextPanel.style.flexGrow) || defaultSize;
-      var totalGrow = prevGrow + nextGrow;
-      var allGrow = 0;
+      const startPos = isVertical ? startY : startX;
+      const prevGrow = parseFloat(prevPanel.style.flexGrow) || defaultSize;
+      const nextGrow = parseFloat(nextPanel.style.flexGrow) || defaultSize;
+      const totalGrow = prevGrow + nextGrow;
+      let allGrow = 0;
       panels.forEach(function (p) {
         allGrow += parseFloat(p.style.flexGrow) || defaultSize;
       });
@@ -65,11 +65,11 @@ export function setupResizables() {
       document.body.style.webkitUserSelect = "none";
 
       function onMove(clientX, clientY) {
-        var currentPos = isVertical ? clientY : clientX;
-        var delta = currentPos - startPos;
-        var deltaGrow = (delta / availableSize) * allGrow;
-        var newPrevGrow = applyConstraints(prevPanel, prevGrow + deltaGrow, totalGrow);
-        var newNextGrow = totalGrow - newPrevGrow;
+        const currentPos = isVertical ? clientY : clientX;
+        const delta = currentPos - startPos;
+        const deltaGrow = (delta / availableSize) * allGrow;
+        let newPrevGrow = applyConstraints(prevPanel, prevGrow + deltaGrow, totalGrow);
+        let newNextGrow = totalGrow - newPrevGrow;
         newNextGrow = applyConstraints(nextPanel, newNextGrow, totalGrow);
         newPrevGrow = totalGrow - newNextGrow;
         prevPanel.style.flexGrow = String(newPrevGrow);
@@ -115,8 +115,8 @@ export function setupResizables() {
       );
 
       handle.addEventListener("keydown", function (e) {
-        var step = 5;
-        var delta = 0;
+        const step = 5;
+        let delta = 0;
         if (!isVertical && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
           delta = e.key === "ArrowLeft" ? -step : step;
         } else if (isVertical && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
@@ -124,19 +124,19 @@ export function setupResizables() {
         }
         if (delta === 0) return;
         e.preventDefault();
-        var prevPanel = panels[i];
-        var nextPanel = panels[i + 1];
+        const prevPanel = panels[i];
+        const nextPanel = panels[i + 1];
         if (!prevPanel || !nextPanel) return;
-        var prevGrow = parseFloat(prevPanel.style.flexGrow) || defaultSize;
-        var nextGrow = parseFloat(nextPanel.style.flexGrow) || defaultSize;
-        var total = prevGrow + nextGrow;
-        var newPrev = applyConstraints(prevPanel, prevGrow + delta, total);
-        var newNext = total - newPrev;
+        const prevGrow = parseFloat(prevPanel.style.flexGrow) || defaultSize;
+        const nextGrow = parseFloat(nextPanel.style.flexGrow) || defaultSize;
+        const total = prevGrow + nextGrow;
+        let newPrev = applyConstraints(prevPanel, prevGrow + delta, total);
+        let newNext = total - newPrev;
         newNext = applyConstraints(nextPanel, newNext, total);
         newPrev = total - newNext;
         prevPanel.style.flexGrow = String(newPrev);
         nextPanel.style.flexGrow = String(newNext);
       });
     });
-  });
-}
+  },
+});

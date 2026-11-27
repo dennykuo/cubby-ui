@@ -38,6 +38,7 @@ export const uiTranslations: Record<
     copied: string;
     expandCode: string;
     collapseCode: string;
+    previewRtl: string;
 
     // Layout — inline code copy
     clickToCopy: string;
@@ -76,6 +77,7 @@ export const uiTranslations: Record<
     copied: "Copied!",
     expandCode: "Expand Code",
     collapseCode: "Collapse Code",
+    previewRtl: "Preview right-to-left",
 
     clickToCopy: "Click to copy",
     copiedMessage: "Copied!",
@@ -112,6 +114,7 @@ export const uiTranslations: Record<
     copied: "已複製！",
     expandCode: "展開程式碼",
     collapseCode: "收合程式碼",
+    previewRtl: "以右至左（RTL）預覽",
 
     clickToCopy: "點擊複製",
     copiedMessage: "已複製！",

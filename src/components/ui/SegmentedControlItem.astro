@@ -1,36 +1,19 @@
 ---
-import { TOP_CLASS } from "../../config";
+// Generated from src/components/spec — do not edit (npm run spec:build)
 
 interface Props {
-    name: string;
-    value: string;
-    checked?: boolean;
-    disabled?: boolean;
-    class?: string;
-    [key: string]: any;
+  name: string;
+  value: string;
+  checked?: boolean;
+  disabled?: boolean;
+  class?: string;
+  [key: string]: any;
 }
 
 const { name, value, checked, disabled, class: className, ...rest } = Astro.props;
-const id = `${TOP_CLASS}-seg-${name}-${value}`;
 ---
 
-<input
-    type="radio"
-    id={id}
-    name={name}
-    value={value}
-    class={`${TOP_CLASS}-segmented-input`}
-    checked={checked}
-    disabled={disabled}
-/>
-<label
-    for={id}
-    class:list={[
-        `${TOP_CLASS}-segmented-item`,
-        checked && `${TOP_CLASS}-segmented-item-active`,
-        className
-    ]}
-    {...rest}
->
-    <slot />
+<input type="radio" id={`cu-seg-${(name ?? "undefined")}-${(value ?? "undefined")}`} name={name} value={value} class="cu-segmented-input" checked={checked} disabled={disabled} />
+<label for={`cu-seg-${(name ?? "undefined")}-${(value ?? "undefined")}`} class:list={["cu-segmented-item", (checked ? "cu-segmented-item-active" : undefined), className]} {...rest}>
+  <slot />
 </label>

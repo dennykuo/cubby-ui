@@ -1,16 +1,16 @@
+import { defineComponent } from "../core/component.js";
 // ── Carousel ──────────────────────────────────────────────────
-export function setupCarousels() {
-  document.querySelectorAll("[data-cu-carousel]").forEach(function (carousel) {
-    if (carousel._cuInit) return;
-    carousel._cuInit = true;
-
-    var viewport = /** @type {HTMLElement} */ (carousel.querySelector("[data-cu-carousel-viewport]"));
-    var prevBtn = /** @type {HTMLButtonElement} */ (carousel.querySelector("[data-cu-carousel-prev]"));
-    var nextBtn = /** @type {HTMLButtonElement} */ (carousel.querySelector("[data-cu-carousel-next]"));
-    var dots = carousel.querySelectorAll("[data-cu-carousel-dot]");
+export default defineComponent({
+  name: "carousel",
+  selector: "[data-cu-carousel]",
+  setup(carousel) {
+    const viewport = /** @type {HTMLElement} */ (carousel.querySelector("[data-cu-carousel-viewport]"));
+    const prevBtn = /** @type {HTMLButtonElement} */ (carousel.querySelector("[data-cu-carousel-prev]"));
+    const nextBtn = /** @type {HTMLButtonElement} */ (carousel.querySelector("[data-cu-carousel-next]"));
+    const dots = carousel.querySelectorAll("[data-cu-carousel-dot]");
     if (!viewport) return;
 
-    var slides = /** @type {NodeListOf<HTMLElement>} */ (viewport.querySelectorAll("[data-cu-carousel-slide]"));
+    const slides = /** @type {NodeListOf<HTMLElement>} */ (viewport.querySelectorAll("[data-cu-carousel-slide]"));
     if (!slides.length) return;
 
     function getSlideWidth() {
@@ -22,9 +22,9 @@ export function setupCarousels() {
     }
 
     function updateState() {
-      var index = getCurrentIndex();
-      var visibleSlides = Math.round(viewport.offsetWidth / getSlideWidth());
-      var maxScrollIndex = Math.max(0, slides.length - visibleSlides);
+      const index = getCurrentIndex();
+      const visibleSlides = Math.round(viewport.offsetWidth / getSlideWidth());
+      const maxScrollIndex = Math.max(0, slides.length - visibleSlides);
 
       if (prevBtn) prevBtn.disabled = index <= 0;
       if (nextBtn) nextBtn.disabled = index >= maxScrollIndex;
@@ -40,16 +40,16 @@ export function setupCarousels() {
 
     if (prevBtn) {
       prevBtn.addEventListener("click", function () {
-        var index = getCurrentIndex();
+        const index = getCurrentIndex();
         if (index > 0) scrollToIndex(index - 1);
       });
     }
 
     if (nextBtn) {
       nextBtn.addEventListener("click", function () {
-        var index = getCurrentIndex();
-        var visibleSlides = Math.round(viewport.offsetWidth / getSlideWidth());
-        var maxScrollIndex = Math.max(0, slides.length - visibleSlides);
+        const index = getCurrentIndex();
+        const visibleSlides = Math.round(viewport.offsetWidth / getSlideWidth());
+        const maxScrollIndex = Math.max(0, slides.length - visibleSlides);
         if (index < maxScrollIndex) scrollToIndex(index + 1);
       });
     }
@@ -60,9 +60,9 @@ export function setupCarousels() {
       });
     });
 
-    var prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReduced) {
-      var origScrollTo = viewport.scrollTo.bind(viewport);
+      const origScrollTo = viewport.scrollTo.bind(viewport);
       viewport.scrollTo = function (opts) {
         origScrollTo({ left: opts.left, behavior: "auto" });
       };
@@ -70,5 +70,5 @@ export function setupCarousels() {
 
     viewport.addEventListener("scroll", updateState);
     updateState();
-  });
-}
+  },
+});

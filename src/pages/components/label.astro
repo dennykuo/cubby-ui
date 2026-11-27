@@ -56,24 +56,22 @@ const withTooltipCode = `<div class="space-y-4 w-[300px]">
   <div class="cu-form-group">
     <div class="flex items-center gap-1.5">
       <label class="cu-label" for="tip-api">API Key</label>
-      <div class="cu-tooltip">
-        <button type="button" class="text-muted-foreground hover:text-foreground transition-colors duration-150">
+      <span class="cu-tooltip" data-cu-tooltip="Find your API key in Settings → API">
+        <button type="button" class="text-muted-foreground hover:text-foreground transition-colors duration-150" aria-label="Find your API key in Settings → API">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
         </button>
-        <div class="cu-tooltip-content" role="tooltip">Find your API key in Settings → API</div>
-      </div>
+      </span>
     </div>
     <input id="tip-api" class="cu-input" placeholder="sk-..." />
   </div>
   <div class="cu-form-group">
     <div class="flex items-center gap-1.5">
       <label class="cu-label cu-label-required" for="tip-webhook">Webhook URL</label>
-      <div class="cu-tooltip">
-        <button type="button" class="text-muted-foreground hover:text-foreground transition-colors duration-150">
+      <span class="cu-tooltip" data-cu-tooltip="We'll send event notifications to this URL">
+        <button type="button" class="text-muted-foreground hover:text-foreground transition-colors duration-150" aria-label="We'll send event notifications to this URL">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
         </button>
-        <div class="cu-tooltip-content" role="tooltip">We'll send event notifications to this URL</div>
-      </div>
+      </span>
     </div>
     <input id="tip-webhook" class="cu-input" placeholder="https://..." />
   </div>
@@ -197,10 +195,11 @@ const withTooltipCode = `<div class="space-y-4 w-[300px]">
           <FormGroup>
             <div class="flex items-center gap-1.5">
               <Label for="tip-api">API Key</Label>
-              <div class="cu-tooltip">
+              <span class="cu-tooltip" data-cu-tooltip="Find your API key in Settings → API">
                 <button
                   type="button"
                   class="text-muted-foreground hover:text-foreground transition-colors duration-150"
+                  aria-label="Find your API key in Settings → API"
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -218,10 +217,7 @@ const withTooltipCode = `<div class="space-y-4 w-[300px]">
                     <path d="M12 8h.01" />
                   </svg>
                 </button>
-                <div class="cu-tooltip-content" role="tooltip">
-                  Find your API key in Settings → API
-                </div>
-              </div>
+              </span>
             </div>
             <Input id="tip-api" placeholder="sk-..." />
           </FormGroup>
@@ -230,10 +226,11 @@ const withTooltipCode = `<div class="space-y-4 w-[300px]">
               <Label for="tip-webhook" class="cu-label-required">
                 Webhook URL
               </Label>
-              <div class="cu-tooltip">
+              <span class="cu-tooltip" data-cu-tooltip="We'll send event notifications to this URL">
                 <button
                   type="button"
                   class="text-muted-foreground hover:text-foreground transition-colors duration-150"
+                  aria-label="We'll send event notifications to this URL"
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -251,10 +248,7 @@ const withTooltipCode = `<div class="space-y-4 w-[300px]">
                     <path d="M12 8h.01" />
                   </svg>
                 </button>
-                <div class="cu-tooltip-content" role="tooltip">
-                  We'll send event notifications to this URL
-                </div>
-              </div>
+              </span>
             </div>
             <Input id="tip-webhook" placeholder="https://..." />
           </FormGroup>

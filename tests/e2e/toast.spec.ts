@@ -44,9 +44,19 @@ test.describe("Toast", () => {
   });
 
   test("duration 到期自動消失", async ({ page }) => {
+    // 以真實時間等 200ms 的 toast：負載重時第一次斷言前就已消失（toHaveCount(1) 拿到 0）
+    await installPausedClock(page);
+    await page.reload();
+    await page.waitForFunction(() => typeof (window as any).CubbyUI !== "undefined");
     await page.evaluate(() => CubbyUI.toast.show({ title: "Auto", duration: 200 }));
     const toast = page.locator(".cu-toast");
-    await expect(toast).toHaveCount(1);
+    const live = page.locator(".cu-toast:not(.cu-toast-exit)");
+    await expect(live).toHaveCount(1);
+    await page.clock.runFor(150);
+    await expect(live).toHaveCount(1);
+    await page.clock.runFor(100);
+    await expect(live).toHaveCount(0);
+    // 退場動畫結束（animationend）後移出 DOM
     await expect(toast).toHaveCount(0, { timeout: 3000 });
   });
 

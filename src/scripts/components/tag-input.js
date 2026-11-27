@@ -1,4 +1,4 @@
-import { track, restore } from "../core/registry.js";
+import { defineComponent } from "../core/component.js";
 
 // Tag Input
 /**
@@ -10,30 +10,28 @@ import { track, restore } from "../core/registry.js";
  *     <input class="cu-tag-input-field" data-cu-tag-input-field placeholder="Add tag..." />
  *   </div>
  */
-export function setupTagInputs() {
-  document.querySelectorAll("[data-cu-tag-input]").forEach(function (el) {
-    if (el._cuInit) {
-      restore("tagInputs", el);
-      return;
-    }
-    el._cuInit = true;
-    var field = /** @type {HTMLInputElement} */ (el.querySelector("[data-cu-tag-input-field]"));
+export default defineComponent({
+  name: "tag-input",
+  selector: "[data-cu-tag-input]",
+  events: ["change"],
+  setup(el, ctx) {
+    const field = /** @type {HTMLInputElement} */ (el.querySelector("[data-cu-tag-input-field]"));
     if (!field) return;
 
-    var maxTags = parseInt(el.getAttribute("data-cu-tag-max") || "0", 10) || Infinity;
+    const maxTags = parseInt(el.getAttribute("data-cu-tag-max") || "0", 10) || Infinity;
 
     function createTag(text) {
-      var tag = document.createElement("span");
+      const tag = document.createElement("span");
       tag.className = "cu-tag-input-tag";
       tag.setAttribute("data-cu-tag-value", text);
       tag.textContent = text;
 
-      var removeBtn = document.createElement("button");
+      const removeBtn = document.createElement("button");
       removeBtn.className = "cu-tag-input-tag-remove";
       removeBtn.setAttribute("type", "button");
       removeBtn.setAttribute("aria-label", "Remove " + text);
-      var svgNs = "http://www.w3.org/2000/svg";
-      var svg = document.createElementNS(svgNs, "svg");
+      const svgNs = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(svgNs, "svg");
       svg.setAttribute("width", "10");
       svg.setAttribute("height", "10");
       svg.setAttribute("viewBox", "0 0 24 24");
@@ -42,12 +40,12 @@ export function setupTagInputs() {
       svg.setAttribute("stroke-width", "2.5");
       svg.setAttribute("stroke-linecap", "round");
       svg.setAttribute("stroke-linejoin", "round");
-      var line1 = document.createElementNS(svgNs, "line");
+      const line1 = document.createElementNS(svgNs, "line");
       line1.setAttribute("x1", "18");
       line1.setAttribute("y1", "6");
       line1.setAttribute("x2", "6");
       line1.setAttribute("y2", "18");
-      var line2 = document.createElementNS(svgNs, "line");
+      const line2 = document.createElementNS(svgNs, "line");
       line2.setAttribute("x1", "6");
       line2.setAttribute("y1", "6");
       line2.setAttribute("x2", "18");
@@ -70,13 +68,13 @@ export function setupTagInputs() {
     }
 
     function dispatchChange() {
-      el.dispatchEvent(new CustomEvent("cu:tag-input:change", { detail: { tags: getTags() }, bubbles: true }));
+      ctx.emit("change", { tags: getTags() });
     }
 
     function addTag(text) {
       text = text.trim();
       if (!text) return;
-      var tags = getTags();
+      const tags = getTags();
       if (tags.length >= maxTags) return;
       if (tags.indexOf(text) !== -1) return; // no duplicates
       el.insertBefore(createTag(text), field);
@@ -89,7 +87,7 @@ export function setupTagInputs() {
         e.preventDefault();
         addTag(field.value);
       } else if (e.key === "Backspace" && !field.value) {
-        var lastTag = el.querySelector(".cu-tag-input-tag:last-of-type");
+        const lastTag = el.querySelector(".cu-tag-input-tag:last-of-type");
         if (lastTag) {
           lastTag.remove();
           dispatchChange();
@@ -108,12 +106,10 @@ export function setupTagInputs() {
     // Add data-cu-tag-value to existing tags if missing
     el.querySelectorAll(".cu-tag-input-tag").forEach(function (tag) {
       if (!tag.hasAttribute("data-cu-tag-value")) {
-        var removeBtn = tag.querySelector(".cu-tag-input-tag-remove");
-        var text = removeBtn ? tag.textContent.replace(removeBtn.textContent, "").trim() : tag.textContent.trim();
+        const removeBtn = tag.querySelector(".cu-tag-input-tag-remove");
+        const text = removeBtn ? tag.textContent.replace(removeBtn.textContent, "").trim() : tag.textContent.trim();
         tag.setAttribute("data-cu-tag-value", text);
       }
     });
-
-    track("tagInputs", { el: el });
-  });
-}
+  },
+});

@@ -97,6 +97,37 @@ test.describe("Dialog / Drawer / Alert Dialog", () => {
     await expect(page.locator("#drawer-trigger")).toBeFocused();
   });
 
+  for (const [side, edge] of [
+    ["my-drawer", "right"],
+    ["drawer-left", "left"],
+    ["drawer-top", "top"],
+    ["drawer-bottom", "bottom"],
+  ] as const) {
+    test(`Drawer：${edge} 方向貼齊視窗${edge}緣，另一側不貼齊（LTR 與 RTL）`, async ({ page }) => {
+      for (const dir of ["ltr", "rtl"]) {
+        await page.evaluate((d) => document.documentElement.setAttribute("dir", d), dir);
+        const trigger = side === "my-drawer" ? "#drawer-trigger" : `#${side}-trigger`;
+        await page.click(trigger);
+        const drawer = page.locator(`#${side}`);
+        await expect(drawer).toHaveAttribute("open", "");
+        // 等開啟動畫（transform）結束再量位置
+        await expect
+          .poll(() => drawer.evaluate((el) => getComputedStyle(el).transform))
+          .toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
+        const box = await drawer.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, vw: innerWidth, vh: innerHeight };
+        });
+        const near = (a: number, b: number) => Math.abs(a - b) < 1;
+        if (edge === "right") expect(near(box.right, box.vw) && !near(box.left, 0)).toBe(true);
+        if (edge === "left") expect(near(box.left, 0) && !near(box.right, box.vw)).toBe(true);
+        if (edge === "top") expect(near(box.top, 0) && !near(box.bottom, box.vh)).toBe(true);
+        if (edge === "bottom") expect(near(box.bottom, box.vh) && !near(box.top, 0)).toBe(true);
+        await drawer.evaluate((el) => (el as HTMLDialogElement).close());
+      }
+    });
+  }
+
   test("Drawer：點擊 backdrop 關閉", async ({ page }) => {
     await page.click("#drawer-trigger");
     // 右側抽屜，畫面左側為 backdrop

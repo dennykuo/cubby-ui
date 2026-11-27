@@ -1,19 +1,16 @@
 ---
-import { TOP_CLASS } from "../../config";
+// Generated from src/components/spec — do not edit (npm run spec:build)
 
 interface Props {
-    type?: "disc" | "decimal" | "none";
-    class?: string;
-    [key: string]: any;
+  type?: "disc" | "decimal" | "none";
+  class?: string;
+  [key: string]: any;
 }
 
 const { type = "disc", class: className, ...rest } = Astro.props;
-
-const Tag = type === "decimal" ? "ol" : "ul";
-const baseClass = `${TOP_CLASS}-list`;
-const typeClass = `${TOP_CLASS}-list-${type}`;
+const Tag = ((type === "decimal") ? "ol" : "ul") as any;
 ---
 
-<Tag class:list={[baseClass, typeClass, className]} {...rest}>
-    <slot />
+<Tag class:list={["cu-list", `cu-list-${type}`, className]} {...rest}>
+  <slot />
 </Tag>

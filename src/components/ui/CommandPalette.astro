@@ -1,16 +1,15 @@
 ---
-import { TOP_CLASS } from "../../config";
+// Generated from src/components/spec — do not edit (npm run spec:build)
 
 interface Props {
-    id?: string;
-    class?: string;
-    [key: string]: any;
+  id?: string;
+  class?: string;
+  [key: string]: any;
 }
 
 const { id, class: className, ...rest } = Astro.props;
-const baseClass = `${TOP_CLASS}-command`;
 ---
 
-<dialog id={id} class:list={[baseClass, className]} data-cu-command {...rest}>
-    <slot />
+<dialog id={id} class:list={["cu-command", className]} data-cu-command {...rest}>
+  <slot />
 </dialog>

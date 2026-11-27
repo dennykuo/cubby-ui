@@ -1,4 +1,4 @@
-import { track, restore } from "../core/registry.js";
+import { defineComponent } from "../core/component.js";
 import { genId } from "../core/utils.js";
 
 /**
@@ -30,19 +30,16 @@ import { genId } from "../core/utils.js";
  *   A list laid out as a column (e.g. `cu-tabs-list-vertical`, also when it switches at a breakpoint) uses
  *   Up / Down instead, and `aria-orientation` follows the current layout.
  */
-export function setupTabs() {
-  document.querySelectorAll("[data-cu-tabs]").forEach(function (tabs) {
-    if (tabs._cuInit) {
-      restore("tabs", tabs);
-      return;
-    }
-    tabs._cuInit = true;
-
-    var triggers = /** @type {NodeListOf<HTMLElement>} */ (tabs.querySelectorAll("[data-cu-tabs-trigger]"));
-    var contents = /** @type {NodeListOf<HTMLElement>} */ (tabs.querySelectorAll("[data-cu-tabs-content]"));
+export default defineComponent({
+  name: "tabs",
+  selector: "[data-cu-tabs]",
+  events: ["change", "close"],
+  setup(tabs, ctx) {
+    const triggers = /** @type {NodeListOf<HTMLElement>} */ (tabs.querySelectorAll("[data-cu-tabs-trigger]"));
+    const contents = /** @type {NodeListOf<HTMLElement>} */ (tabs.querySelectorAll("[data-cu-tabs-content]"));
 
     // ARIA: set tablist role on list container
-    var tabList = /** @type {HTMLElement} */ (tabs.querySelector(".cu-tabs-list"));
+    const tabList = /** @type {HTMLElement} */ (tabs.querySelector(".cu-tabs-list"));
     if (tabList && !tabList.getAttribute("role")) tabList.setAttribute("role", "tablist");
 
     // 只取屬於這個 tabs 的 trigger（排除巢狀 tabs），即時查詢以涵蓋已關閉的 tab
@@ -60,8 +57,8 @@ export function setupTabs() {
 
     // roving tabindex：只有選取中的 tab（沒有時為第一個可用 tab）是 Tab 停駐點
     function syncTabindex() {
-      var all = ownTriggers();
-      var active = all.filter(function (t) {
+      const all = ownTriggers();
+      let active = all.filter(function (t) {
         return t.classList.contains("cu-tabs-trigger-active") && !isDisabled(t);
       })[0];
       if (!active) {
@@ -84,7 +81,7 @@ export function setupTabs() {
     }
 
     triggers.forEach(function (trigger) {
-      var value = trigger.getAttribute("data-cu-tabs-trigger");
+      const value = trigger.getAttribute("data-cu-tabs-trigger");
       if (!trigger.id) trigger.id = genId("cu-tab");
       if (!trigger.getAttribute("role")) trigger.setAttribute("role", "tab");
       trigger.setAttribute("aria-selected", trigger.classList.contains("cu-tabs-trigger-active") ? "true" : "false");
@@ -101,7 +98,7 @@ export function setupTabs() {
 
       // 關閉圖示在 role="tab" 內（子元素對輔助技術為 presentational），不能是可聚焦的按鈕：
       // 改為純滑鼠目標，鍵盤以 Delete / Backspace 關閉
-      var closeIcon = trigger.querySelector("[data-cu-tabs-close]");
+      const closeIcon = trigger.querySelector("[data-cu-tabs-close]");
       if (closeIcon) {
         closeIcon.removeAttribute("role");
         closeIcon.removeAttribute("tabindex");
@@ -117,6 +114,7 @@ export function setupTabs() {
       trigger.addEventListener("click", function (e) {
         // Ignore clicks on the close button
         if (/** @type {Element} */ (e.target).closest("[data-cu-tabs-close]")) return;
+        const changed = !trigger.classList.contains("cu-tabs-trigger-active");
         triggers.forEach(function (t) {
           t.classList.remove("cu-tabs-trigger-active");
           t.setAttribute("aria-selected", "false");
@@ -127,6 +125,7 @@ export function setupTabs() {
           c.hidden = c.getAttribute("data-cu-tabs-content") !== value;
         });
         syncTabindex();
+        if (changed) ctx.emit("change", { value: value });
       });
     });
 
@@ -135,21 +134,21 @@ export function setupTabs() {
 
     // 方向鍵 / Home / End：移動焦點並選取（APG 自動啟用）
     (tabList || tabs).addEventListener("keydown", function (/** @type {KeyboardEvent} */ e) {
-      var current = /** @type {Element} */ (e.target).closest("[data-cu-tabs-trigger]");
+      const current = /** @type {Element} */ (e.target).closest("[data-cu-tabs-trigger]");
       if (!current || current.closest("[data-cu-tabs]") !== tabs) return;
-      var vertical = isVertical();
+      const vertical = isVertical();
       syncOrientation();
-      var rtl = !vertical && !!tabList && getComputedStyle(tabList).direction === "rtl";
-      var nextKey = vertical ? "ArrowDown" : rtl ? "ArrowLeft" : "ArrowRight";
-      var prevKey = vertical ? "ArrowUp" : rtl ? "ArrowRight" : "ArrowLeft";
+      const rtl = !vertical && !!tabList && getComputedStyle(tabList).direction === "rtl";
+      const nextKey = vertical ? "ArrowDown" : rtl ? "ArrowLeft" : "ArrowRight";
+      const prevKey = vertical ? "ArrowUp" : rtl ? "ArrowRight" : "ArrowLeft";
       if (e.key !== nextKey && e.key !== prevKey && e.key !== "Home" && e.key !== "End") return;
 
-      var items = ownTriggers().filter(function (t) {
+      const items = ownTriggers().filter(function (t) {
         return !isDisabled(t);
       });
       if (!items.length) return;
-      var index = items.indexOf(/** @type {HTMLElement} */ (current));
-      var target;
+      const index = items.indexOf(/** @type {HTMLElement} */ (current));
+      let target;
       if (e.key === "Home") target = items[0];
       else if (e.key === "End") target = items[items.length - 1];
       else if (e.key === nextKey) target = items[(index + 1) % items.length];
@@ -163,12 +162,12 @@ export function setupTabs() {
     // 移除 tab 與對應 panel；焦點（原本在被關閉的 tab 上時）與選取（關閉的是啟用中的 tab 時）
     // 移到後一個 tab，沒有則前一個
     function closeTab(trigger) {
-      var value = trigger.getAttribute("data-cu-tabs-trigger");
-      var wasActive = trigger.classList.contains("cu-tabs-trigger-active");
-      var hadFocus = trigger.contains(document.activeElement);
-      var current = /** @type {HTMLElement[]} */ (Array.from(tabs.querySelectorAll("[data-cu-tabs-trigger]")));
-      var index = current.indexOf(trigger);
-      var next = current[index + 1] || current[index - 1] || null;
+      const value = trigger.getAttribute("data-cu-tabs-trigger");
+      const wasActive = trigger.classList.contains("cu-tabs-trigger-active");
+      const hadFocus = trigger.contains(document.activeElement);
+      const current = /** @type {HTMLElement[]} */ (Array.from(tabs.querySelectorAll("[data-cu-tabs-trigger]")));
+      const index = current.indexOf(trigger);
+      const next = current[index + 1] || current[index - 1] || null;
 
       trigger.remove();
       contents.forEach(function (c) {
@@ -179,43 +178,54 @@ export function setupTabs() {
       if (next && hadFocus) next.focus();
       syncTabindex();
 
-      tabs.dispatchEvent(new CustomEvent("cu:tabs:close", { detail: { value: value } }));
+      ctx.emit("close", { value: value });
     }
 
     // Closable tabs: handle close button clicks
     tabs.querySelectorAll("[data-cu-tabs-close]").forEach(function (closeBtn) {
       // 不阻止冒泡：trigger 的 click handler 會忽略來自關閉按鈕的點擊，document 級 handler 仍能關閉其他浮層
       closeBtn.addEventListener("click", function () {
-        var trigger = closeBtn.closest("[data-cu-tabs-trigger]");
+        const trigger = closeBtn.closest("[data-cu-tabs-trigger]");
         if (trigger) closeTab(trigger);
       });
     });
 
-    track("tabs", { el: tabs });
-  });
+    return {
+      /** 選取指定 value 的 tab（等同點擊該 trigger） */
+      select: function (value) {
+        const target = ownTriggers().filter((t) => t.getAttribute("data-cu-tabs-trigger") === String(value))[0];
+        if (target && !isDisabled(target)) target.click();
+      },
+    };
+  },
+});
 
-  // Scrollable tabs
-  document.querySelectorAll("[data-cu-tabs-scrollable]").forEach(function (wrapper) {
-    if (wrapper._cuInit) return;
-    wrapper._cuInit = true;
-
-    var list = wrapper.querySelector(".cu-tabs-list");
-    var btnStart = /** @type {HTMLElement} */ (wrapper.querySelector("[data-cu-tabs-scroll-start]"));
-    var btnEnd = /** @type {HTMLElement} */ (wrapper.querySelector("[data-cu-tabs-scroll-end]"));
+/** Scrollable tabs：`data-cu-tabs-scrollable` 包住 `.cu-tabs-list` 與左右捲動按鈕 */
+export const tabsScroll = defineComponent({
+  name: "tabs-scroll",
+  selector: "[data-cu-tabs-scrollable]",
+  setup(wrapper) {
+    const list = wrapper.querySelector(".cu-tabs-list");
+    const btnStart = /** @type {HTMLElement} */ (wrapper.querySelector("[data-cu-tabs-scroll-start]"));
+    const btnEnd = /** @type {HTMLElement} */ (wrapper.querySelector("[data-cu-tabs-scroll-end]"));
     if (!list) return;
 
+    // RTL 的 scrollLeft 由 0 往負值走：以「距離起始側」判斷按鈕顯示，捲動方向依書寫方向
+    const rtl = () => getComputedStyle(list).direction === "rtl";
+
     function updateArrows() {
-      if (btnStart) btnStart.hidden = list.scrollLeft <= 0;
-      if (btnEnd) btnEnd.hidden = list.scrollLeft + list.clientWidth >= list.scrollWidth - 1;
+      const fromStart = Math.abs(list.scrollLeft);
+      if (btnStart) btnStart.hidden = fromStart <= 0;
+      if (btnEnd) btnEnd.hidden = fromStart + list.clientWidth >= list.scrollWidth - 1;
     }
 
     if (btnStart)
       btnStart.addEventListener("click", function () {
-        list.scrollBy({ left: -200, behavior: "smooth" });
+        list.scrollBy({ left: rtl() ? 200 : -200, behavior: "smooth" });
       });
     if (btnEnd)
       btnEnd.addEventListener("click", function () {
-        list.scrollBy({ left: 200, behavior: "smooth" });
+        list.scrollBy({ left: rtl() ? -200 : 200, behavior: "smooth" });
       });
 
     list.addEventListener("scroll", updateArrows);
@@ -223,5 +233,5 @@ export function setupTabs() {
       new ResizeObserver(updateArrows).observe(list);
     }
     updateArrows();
-  });
-}
+  },
+});

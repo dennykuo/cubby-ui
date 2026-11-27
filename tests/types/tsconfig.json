@@ -1,0 +1,22 @@
+{
+  // 以使用者的角度型別檢查出貨的 .d.ts（npm run test:types，需先 npm run build）：
+  // 透過 paths 把 "cubby-ui/..." 對應到 package.json 的 exports 所指的 dist/ 型別檔
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "lib": ["es2022", "dom"],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": false,
+    "types": [],
+    "baseUrl": ".",
+    "paths": {
+      "cubby-ui": ["../../dist/core/cubby-ui.d.ts"],
+      "cubby-ui/esm": ["../../dist/core/cubby-ui.d.ts"],
+      "cubby-ui/esm/core": ["../../dist/esm/core.d.ts"],
+      "cubby-ui/esm/components/*": ["../../dist/esm/component.d.ts"]
+    }
+  },
+  "include": ["*.ts"]
+}

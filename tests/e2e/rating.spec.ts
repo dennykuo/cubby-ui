@@ -1,5 +1,5 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
-import { disableTransitions, openFixture } from "./helpers";
+import { disableTransitions, openFixture, pressTab } from "./helpers";
 
 declare const CubbyUI: any;
 
@@ -51,7 +51,7 @@ test.describe("Rating", () => {
     const stars = root.locator("[data-cu-rating-star]");
 
     await page.locator("#before").focus();
-    await page.keyboard.press("Tab");
+    await pressTab(page);
     await expect(stars.nth(0)).toBeFocused();
     expect(await changes(page)).toEqual([]);
 
@@ -98,9 +98,9 @@ test.describe("Rating", () => {
     ]);
 
     // 離開群組再回來：Tab 停在下一個群組選取的星，Shift+Tab 回到這裡選取的星
-    await page.keyboard.press("Tab");
+    await pressTab(page);
     await expect(page.locator("#preset [data-cu-rating-star='3']")).toBeFocused();
-    await page.keyboard.press("Shift+Tab");
+    await pressTab(page, { shift: true });
     await expect(stars.nth(3)).toBeFocused();
     expect(await page.evaluate(() => (window as any).__submits)).toBe(0);
   });
@@ -167,7 +167,7 @@ test.describe("Rating", () => {
     await expect(root.locator('[data-cu-rating-star="2"]')).toHaveAttribute("aria-checked", "true");
 
     await page.locator("#readonly [data-cu-rating-star='4']").focus();
-    await page.keyboard.press("Tab"); // 跳過停用的評分
+    await pressTab(page); // 跳過停用的評分
     await expect(page.locator("#rtl [data-cu-rating-star='2']")).toBeFocused();
 
     await root.locator('[data-cu-rating-star="3"]').click({ force: true });
@@ -324,7 +324,7 @@ test.describe("Rating（radio 寫法）", () => {
   test("鍵盤：Tab 停在選取的星，方向鍵選取上一顆 / 下一顆，焦點環畫在 label 上", async ({ page }) => {
     const root = page.locator("#radio");
     await page.locator("#before").focus();
-    await page.keyboard.press("Tab");
+    await pressTab(page);
     const focused = () => page.evaluate(() => (document.activeElement as HTMLInputElement).value);
     expect(await focused()).toBe("3");
     const label = root.locator(".cu-rating-label").nth(2);
@@ -339,7 +339,7 @@ test.describe("Rating（radio 寫法）", () => {
     await expectFilled(root, 2);
 
     // 群組只有一個 Tab 停駐點；停用的評分不在 Tab 順序中
-    await page.keyboard.press("Tab");
+    await pressTab(page);
     await expect(page.locator("#after")).toBeFocused();
   });
 
@@ -370,7 +370,7 @@ test.describe("Rating（radio 寫法）", () => {
     expect(off.stroke).not.toBe("none"); // 空心星仍有外框
 
     await page.locator("#before").focus();
-    await page.keyboard.press("Tab");
+    await pressTab(page);
     await expect(root.locator(".cu-rating-label").nth(2)).toHaveCSS("outline-style", "solid");
   });
 });

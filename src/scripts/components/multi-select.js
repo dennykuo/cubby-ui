@@ -1,7 +1,15 @@
-import { track, restore } from "../core/registry.js";
-import { createDebouncer, genId, readDelay, setupComboboxAria } from "../core/utils.js";
+import { defineComponent } from "../core/component.js";
+import { createFloating } from "../core/floating.js";
+import {
+  createDebouncer,
+  focusWithinOrLost,
+  genId,
+  navigateItems,
+  readDelay,
+  setupComboboxAria,
+} from "../core/utils.js";
 
-var NAV_KEYS = ["Enter", "ArrowDown", "ArrowUp", "Home", "End"];
+const NAV_KEYS = ["Enter", "ArrowDown", "ArrowUp", "Home", "End"];
 
 /**
  * Multi Select — searchable multi-selection dropdown with tag display.
@@ -45,26 +53,26 @@ var NAV_KEYS = ["Enter", "ArrowDown", "ArrowUp", "Home", "End"];
  * - ARIA: same combobox wiring as Combobox (search input, or the trigger when there is none, owns
  *   aria-activedescendant).
  */
-export function setupMultiSelects() {
-  document.querySelectorAll("[data-cu-multi-select]").forEach(function (ms) {
-    if (ms._cuInit) {
-      restore("multiSelects", ms);
-      return;
-    }
-    ms._cuInit = true;
-
-    var trigger = /** @type {HTMLElement} */ (ms.querySelector("[data-cu-multi-select-trigger]"));
-    var content = ms.querySelector("[data-cu-multi-select-content]");
-    var input = /** @type {HTMLInputElement} */ (ms.querySelector("[data-cu-multi-select-input]"));
-    var empty = ms.querySelector("[data-cu-multi-select-empty]");
-    var tagsEl = ms.querySelector("[data-cu-multi-select-tags]");
-    var placeholder = /** @type {HTMLElement} */ (ms.querySelector("[data-cu-multi-select-placeholder]"));
-    var selected = new Set();
+export default defineComponent({
+  name: "multi-select",
+  selector: "[data-cu-multi-select]",
+  events: ["open", "close", "change", "search"],
+  // 0.5 前事件名稱為 cu:multiselect:*（與 `data-cu-multi-select` 不一致），過渡期同時派發
+  legacyEvents: { change: "cu:multiselect:change", search: "cu:multiselect:search" },
+  setup(ms, ctx) {
+    const trigger = /** @type {HTMLElement} */ (ms.querySelector("[data-cu-multi-select-trigger]"));
+    const content = ms.querySelector("[data-cu-multi-select-content]");
+    const input = /** @type {HTMLInputElement} */ (ms.querySelector("[data-cu-multi-select-input]"));
+    const empty = ms.querySelector("[data-cu-multi-select-empty]");
+    const tagsEl = ms.querySelector("[data-cu-multi-select-tags]");
+    const placeholder = /** @type {HTMLElement} */ (ms.querySelector("[data-cu-multi-select-placeholder]"));
+    const selected = new Set();
+    if (!content) return;
 
     // 舊版結構相容：標籤容器在 trigger <button> 內時，產生的移除按鈕會是巢狀互動元素（HTML 不允許，parser
     // 與輔助技術都無法正確處理）。把標籤容器移到 trigger 前方，與 trigger 一起包進 .cu-multi-select-control
     if (trigger && tagsEl && trigger.contains(tagsEl)) {
-      var wrapper = trigger.parentElement;
+      let wrapper = trigger.parentElement;
       if (!wrapper.classList.contains("cu-multi-select-control")) {
         wrapper = document.createElement("div");
         wrapper.className = "cu-multi-select-control";
@@ -77,8 +85,9 @@ export function setupMultiSelects() {
     if (trigger && placeholder && !trigger.contains(placeholder)) trigger.insertBefore(placeholder, trigger.firstChild);
     // 外框 = trigger 與標籤容器共同的父元素；若它也包住面板（沒有 control、直接放在根元素下）則不轉送點擊，
     // 否則點選項目也會被當成點擊 trigger 而關閉面板
-    var parent = trigger && trigger.parentElement;
-    var control = parent && tagsEl && parent.contains(tagsEl) && !(content && parent.contains(content)) ? parent : null;
+    const parent = trigger && trigger.parentElement;
+    const control =
+      parent && tagsEl && parent.contains(tagsEl) && !(content && parent.contains(content)) ? parent : null;
 
     // Dynamic items query — always returns fresh NodeList
     function getItems() {
@@ -102,7 +111,7 @@ export function setupMultiSelects() {
         /** @type {HTMLButtonElement} */ (trigger).type = "button";
       // 有搜尋框時 trigger 仍是 button、以文字命名，但選取後 placeholder 隱藏、trigger 只剩圖示：沒有其他命名來源時，
       // 以（隱藏的）placeholder 文字命名。沒有搜尋框時 trigger 為 combobox，由下方 setupComboboxAria() 補 aria-label
-      var labels = /** @type {HTMLButtonElement} */ (trigger).labels;
+      const labels = /** @type {HTMLButtonElement} */ (trigger).labels;
       if (
         input &&
         placeholder &&
@@ -115,7 +124,7 @@ export function setupMultiSelects() {
       }
     }
     if (content) {
-      var list = content.querySelector("[data-cu-multi-select-list]") || content;
+      const list = content.querySelector("[data-cu-multi-select-list]") || content;
       list.setAttribute("role", "listbox");
       list.setAttribute("aria-multiselectable", "true");
       setupComboboxAria(
@@ -148,21 +157,21 @@ export function setupMultiSelects() {
         selected.forEach(function (val) {
           // 逐一比對而非組 selector 字串：值含引號、反斜線時 querySelector 會拋錯
           /** @type {HTMLElement | null} */
-          var item = null;
+          let item = null;
           getItems().forEach(function (/** @type {HTMLElement} */ i) {
             if (!item && (i.dataset.cuValue || "") === val) item = i;
           });
           if (!item) return;
-          var tag = document.createElement("span");
+          const tag = document.createElement("span");
           tag.className = "cu-multi-select-tag";
           tag.appendChild(document.createTextNode(item.textContent));
-          var removeBtn = document.createElement("button");
+          const removeBtn = document.createElement("button");
           removeBtn.type = "button"; // 預設 submit：放在 <form> 內點擊會送出表單
           removeBtn.className = "cu-multi-select-tag-remove";
           removeBtn.setAttribute("data-cu-remove", val);
           removeBtn.textContent = "\u00d7";
           // 只有「×」時螢幕閱讀器會讀成 "times"；以 data-cu-multi-select-remove-text 模板（{label} 為項目文字）命名
-          var label = (item.textContent || "").replace(/\s+/g, " ").trim();
+          const label = (item.textContent || "").replace(/\s+/g, " ").trim();
           removeBtn.setAttribute(
             "aria-label",
             (ms.getAttribute("data-cu-multi-select-remove-text") || "Remove {label}").split("{label}").join(label),
@@ -171,24 +180,21 @@ export function setupMultiSelects() {
             // 這裡必須阻止冒泡：handler 會把按鈕移出 DOM，冒泡到 document 時 contains() 會把它誤判為
             // 外部點擊而關閉面板；同時避免冒泡到 control 而開啟面板
             e.stopPropagation();
-            var hadFocus = document.activeElement === removeBtn;
-            var index = Array.from(selected).indexOf(val);
+            const hadFocus = document.activeElement === removeBtn;
+            const index = Array.from(selected).indexOf(val);
             selected.delete(val);
             item.classList.remove("cu-multi-select-item-active");
             item.setAttribute("aria-selected", "false");
             renderTags();
             // 按鈕已隨標籤移除：鍵盤使用者的焦點移到遞補位置的下一個標籤，最後一個之後為 trigger（Tab 順序的下一站）
             if (hadFocus) {
-              var nextBtn = /** @type {HTMLElement} */ (tagsEl.querySelectorAll(".cu-multi-select-tag-remove")[index]);
+              const nextBtn = /** @type {HTMLElement} */ (
+                tagsEl.querySelectorAll(".cu-multi-select-tag-remove")[index]
+              );
               if (nextBtn) nextBtn.focus();
               else if (trigger) trigger.focus();
             }
-            ms.dispatchEvent(
-              new CustomEvent("cu:multiselect:change", {
-                bubbles: true,
-                detail: { selected: Array.from(selected) },
-              }),
-            );
+            ctx.emit("change", { selected: Array.from(selected) });
           });
           tag.appendChild(removeBtn);
           tagsEl.appendChild(tag);
@@ -197,7 +203,7 @@ export function setupMultiSelects() {
     }
 
     function syncEmpty() {
-      var visible = 0;
+      let visible = 0;
       getItems().forEach(function (item) {
         if (!item.hasAttribute("hidden")) visible++;
       });
@@ -216,25 +222,54 @@ export function setupMultiSelects() {
       });
     }
 
-    trigger &&
+    // 選項清單寬度跟隨 trigger（原本以 w-full 跟隨容器；進入 top layer 後由定位程式設定）
+    const floating = createFloating(/** @type {HTMLElement} */ (content), control || trigger || ms, {
+      offset: 4,
+      matchWidth: true,
+    });
+
+    function isOpen() {
+      return !content.hasAttribute("hidden");
+    }
+    function open() {
+      if (isOpen()) return;
+      content.removeAttribute("hidden");
+      floating.show();
+      if (trigger) trigger.setAttribute("aria-expanded", "true");
+      syncItemsAria();
+      if (input) input.focus();
+      syncEmpty();
+      ctx.emit("open");
+    }
+    /** @param {boolean} [returnFocus] 焦點原本在面板內時移回 trigger，避免遺失 */
+    function close(returnFocus) {
+      if (!isOpen()) return;
+      floating.hide();
+      content.setAttribute("hidden", "");
+      if (trigger) {
+        trigger.setAttribute("aria-expanded", "false");
+        if (returnFocus) trigger.focus();
+      }
+      if (input) {
+        input.value = "";
+        input.dispatchEvent(new Event("input"));
+      }
+      ctx.emit("close");
+    }
+
+    if (trigger)
+      // 不阻止冒泡：讓 document 級 handler 關閉其他已開啟的浮層（自身因 contains 判斷不受影響）
       trigger.addEventListener("click", function () {
-        // 不阻止冒泡：讓 document 級 handler 關閉其他已開啟的浮層（自身因 contains 判斷不受影響）
-        var isHidden = content && content.hasAttribute("hidden");
-        content && content.toggleAttribute("hidden");
-        trigger.setAttribute("aria-expanded", String(isHidden));
-        if (isHidden) {
-          syncItemsAria();
-          if (input) input.focus();
-          syncEmpty();
-        }
+        if (isOpen()) close();
+        else open();
       });
 
-    var lastQuery = "";
+    let lastQuery = "";
     function filterItems() {
       if (!ms.isConnected) return;
-      var query = input.value.toLowerCase();
+      const query = input.value.toLowerCase();
       getItems().forEach(function (item) {
-        var match = (item.textContent || "").toLowerCase().includes(query);
+        const match = (item.textContent || "").toLowerCase().includes(query);
         item.toggleAttribute("hidden", !match);
         // 被過濾掉的項目不可保留鍵盤高亮，否則 Enter 會選到看不見的項目
         if (!match) item.classList.remove("cu-multi-select-item-highlight");
@@ -242,15 +277,10 @@ export function setupMultiSelects() {
       syncEmpty();
       if (input.value !== lastQuery) {
         lastQuery = input.value;
-        ms.dispatchEvent(
-          new CustomEvent("cu:multiselect:search", {
-            bubbles: true,
-            detail: { query: input.value },
-          }),
-        );
+        ctx.emit("search", { query: input.value });
       }
     }
-    var search = createDebouncer(filterItems);
+    const search = createDebouncer(filterItems);
 
     if (input) {
       input.addEventListener("input", function () {
@@ -265,11 +295,11 @@ export function setupMultiSelects() {
 
     content &&
       content.addEventListener("click", function (e) {
-        var item = /** @type {HTMLElement} */ (
+        const item = /** @type {HTMLElement} */ (
           /** @type {Element} */ (e.target).closest("[data-cu-multi-select-item]")
         );
         if (!item) return;
-        var val = item.dataset.cuValue || "";
+        const val = item.dataset.cuValue || "";
         if (selected.has(val)) {
           selected.delete(val);
           item.classList.remove("cu-multi-select-item-active");
@@ -280,21 +310,45 @@ export function setupMultiSelects() {
           item.setAttribute("aria-selected", "true");
         }
         renderTags();
-        ms.dispatchEvent(
-          new CustomEvent("cu:multiselect:change", {
-            bubbles: true,
-            detail: { selected: Array.from(selected) },
-          }),
-        );
+        ctx.emit("change", { selected: Array.from(selected) });
       });
 
-    track("multiSelects", {
-      el: ms,
-      trigger: trigger,
-      content: content,
-      input: input,
-      getItems: getItems,
-      cancelSearch: search.cancel,
+    ctx.on("click", function (e) {
+      if (!ms.contains(e.target)) close();
     });
-  });
-}
+    ctx.on("keydown", function (e) {
+      if (!isOpen()) return;
+      if (e.key === "Escape") {
+        close(focusWithinOrLost(content));
+        return;
+      }
+      if (NAV_KEYS.indexOf(e.key) === -1) return;
+      const items = getItems();
+      if (items.length === 0) return;
+      if (e.key === "Enter") {
+        const active = /** @type {HTMLElement} */ (
+          content.querySelector(".cu-multi-select-item-highlight:not([hidden])")
+        );
+        if (active) {
+          active.click();
+          e.preventDefault();
+        }
+        return;
+      }
+      e.preventDefault();
+      navigateItems(items, e.key, "cu-multi-select-item-highlight");
+    });
+
+    return {
+      open: open,
+      close: () => close(),
+      toggle: () => (isOpen() ? close() : open()),
+      isOpen: isOpen,
+      getSelected: () => Array.from(selected),
+      suspend: function () {
+        search.cancel();
+        close();
+      },
+    };
+  },
+});

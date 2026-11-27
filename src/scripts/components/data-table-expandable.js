@@ -1,4 +1,4 @@
-import { track, restore } from "../core/registry.js";
+import { defineComponent } from "../core/component.js";
 
 // Data Table Expandable Rows
 /**
@@ -25,22 +25,18 @@ import { track, restore } from "../core/registry.js";
  * - `data-cu-data-table-expandable` on the wrapper is required: only `[data-cu-expand-row]` triggers inside it are wired up.
  * - The row right after the trigger's row is the details row; toggling sets `aria-expanded` and `cu-data-table-expanded-row`.
  */
-export function setupDataTableExpandables() {
-  document.querySelectorAll("[data-cu-data-table-expandable]").forEach(function (el) {
-    if (el._cuInit) {
-      restore("dataTableExpandables", el);
-      return;
-    }
-    el._cuInit = true;
-
+export default defineComponent({
+  name: "data-table-expandable",
+  selector: "[data-cu-data-table-expandable]",
+  setup(el) {
     el.querySelectorAll("[data-cu-expand-row]").forEach(function (trigger) {
       trigger.addEventListener("click", function () {
-        var row = trigger.closest("tr");
+        const row = trigger.closest("tr");
         if (!row) return;
-        var expandedRow = row.nextElementSibling;
+        const expandedRow = row.nextElementSibling;
         if (!expandedRow) return;
 
-        var expanded = trigger.getAttribute("aria-expanded") === "true";
+        const expanded = trigger.getAttribute("aria-expanded") === "true";
         trigger.setAttribute("aria-expanded", String(!expanded));
 
         if (expanded) {
@@ -52,7 +48,5 @@ export function setupDataTableExpandables() {
         }
       });
     });
-
-    track("dataTableExpandables", { el: el });
-  });
-}
+  },
+});

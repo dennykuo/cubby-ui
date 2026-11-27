@@ -68,17 +68,28 @@ const darkModeCode = `<html class="dark">
   ...
 </html>`;
 
-const dynamicContentCode = `// After Livewire / AJAX content is loaded
-CubbyUI.refresh();`;
+const dynamicContentCode = `// resources/js/app.js — watch the DOM once; components added or removed by
+// Livewire (including wire:navigate and morphing), HTMX or AJAX are set up / cleaned up automatically
+import CubbyUI from 'cubby-ui';
+CubbyUI.observe();
+
+// Without a bundler: <script src="…/cubby-ui.min.js" data-cu-observe></script>
+// Or update manually after inserting HTML: CubbyUI.refresh();`;
 
 const jsApiCode = `// Initialize all interactive components (auto-runs on page load, safe to call again)
 CubbyUI.init();
 
-// Clear internal tracking (use before SPA route transition)
+// Stop tracking + remove document-level listeners (before an SPA route transition)
 CubbyUI.destroy();
 
-// Remove stale refs + re-init (use after dynamic content updates)
+// Untrack removed elements + re-init (after dynamic content updates)
 CubbyUI.refresh();
+
+// Watch DOM mutations: init added components, clean up removed ones
+CubbyUI.observe();
+
+// Component instance: overlays expose open() / close() / toggle() / isOpen()
+CubbyUI.get(document.querySelector('[data-cu-dropdown]')).open();
 
 // Toast notification API
 CubbyUI.toast.show({ title: 'Saved!', variant: 'success' });

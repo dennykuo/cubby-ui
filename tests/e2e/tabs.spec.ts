@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { openFixture } from "./helpers";
+import { openFixture, pressTab } from "./helpers";
 
 test.describe("Tabs", () => {
   test.beforeEach(async ({ page }) => {
@@ -72,7 +72,7 @@ test.describe("Tabs", () => {
 
     // Tab 鍵只停在 trigger 上，不會停在關閉圖示
     await page.getByRole("tab", { name: "index.ts" }).focus();
-    await page.keyboard.press("Tab");
+    await pressTab(page);
     await expect(page.getByRole("tab", { name: "styles.css" })).toBeFocused();
   });
 

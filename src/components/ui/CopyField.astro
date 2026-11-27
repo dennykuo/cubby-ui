@@ -1,22 +1,18 @@
 ---
-import { TOP_CLASS } from "../../config";
+// Generated from src/components/spec — do not edit (npm run spec:build)
 
 interface Props {
-    /** 淡底、無陰影（指令片段常用） */
-    muted?: boolean;
-    /** 多行片段：保留換行、可水平捲動、按鈕靠上 */
-    multiline?: boolean;
-    class?: string;
-    [key: string]: any;
+  /** 淡底、無陰影（指令片段常用） */
+  muted?: boolean;
+  /** 多行片段：保留換行、可水平捲動、按鈕靠上 */
+  multiline?: boolean;
+  class?: string;
+  [key: string]: any;
 }
 
 const { muted, multiline, class: className, ...rest } = Astro.props;
-
-const baseClass = `${TOP_CLASS}-copy-field`;
-const mutedClass = muted ? `${TOP_CLASS}-copy-field-muted` : undefined;
-const multilineClass = multiline ? `${TOP_CLASS}-copy-field-multiline` : undefined;
 ---
 
-<div class:list={[baseClass, mutedClass, multilineClass, className]} {...rest}>
-    <slot />
+<div class:list={["cu-copy-field", (muted ? "cu-copy-field-muted" : undefined), (multiline ? "cu-copy-field-multiline" : undefined), className]} {...rest}>
+  <slot />
 </div>

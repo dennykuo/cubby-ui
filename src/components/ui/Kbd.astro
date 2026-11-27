@@ -1,17 +1,15 @@
 ---
-import { TOP_CLASS } from "../../config";
+// Generated from src/components/spec — do not edit (npm run spec:build)
 
 interface Props {
-    size?: "sm" | "default" | "lg";
-    class?: string;
-    [key: string]: any;
+  size?: "sm" | "default" | "lg";
+  class?: string;
+  [key: string]: any;
 }
 
 const { size, class: className, ...rest } = Astro.props;
-const baseClass = `${TOP_CLASS}-kbd`;
-const sizeClass = size && size !== "default" ? `${TOP_CLASS}-kbd-${size}` : undefined;
 ---
 
-<kbd class:list={[baseClass, sizeClass, className]} {...rest}>
-    <slot />
+<kbd class:list={["cu-kbd", ((size && (size !== "default")) ? `cu-kbd-${size}` : undefined), className]} {...rest}>
+  <slot />
 </kbd>
