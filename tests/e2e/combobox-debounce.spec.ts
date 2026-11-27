@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { openFixture } from "./helpers";
+import { installPausedClock, openFixture } from "./helpers";
 
 /**
  * Combobox / Multi Select 搜尋 debounce（data-cu-combobox-debounce / data-cu-multi-select-debounce）
@@ -9,15 +9,9 @@ import { openFixture } from "./helpers";
 const searches = (page: Page) => page.evaluate(() => (window as any).__searches as string[]);
 const changes = (page: Page) => page.evaluate(() => (window as any).__changes as string[]);
 
-/** 安裝假時鐘並暫停，之後只有 runFor() 會推進時間 */
-async function setupClock(page: Page) {
-  await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
-  await page.clock.pauseAt(new Date("2026-01-01T00:00:01Z"));
-}
-
 test.describe("Combobox search debounce", () => {
   test.beforeEach(async ({ page }) => {
-    await setupClock(page);
+    await installPausedClock(page);
     await openFixture(page, "combobox-debounce");
   });
 
@@ -164,7 +158,7 @@ test.describe("Combobox search debounce", () => {
 
 test.describe("Multi Select search debounce", () => {
   test.beforeEach(async ({ page }) => {
-    await setupClock(page);
+    await installPausedClock(page);
     await openFixture(page, "combobox-debounce");
   });
 

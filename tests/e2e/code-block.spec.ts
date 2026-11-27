@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { openFixture } from "./helpers";
+import { disableTransitions, openFixture } from "./helpers";
 
 declare const CubbyUI: any;
 
@@ -242,7 +242,7 @@ test.describe("Code Block", () => {
   });
 
   test("複製狀態色不被 hover 蓋過（深 / 淺色 × 有無 header）", async ({ page }) => {
-    await page.addStyleTag({ content: "* { transition: none !important; }" });
+    await disableTransitions(page);
     const colors = (id: string) =>
       page.locator(`#${id}`).evaluate((el) => {
         const cs = getComputedStyle(el);

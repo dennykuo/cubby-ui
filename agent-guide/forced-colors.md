@@ -4,7 +4,7 @@
 
 ## 原則
 
-背景色、文字色、邊框色會被換成系統色、box-shadow 被移除，只靠這些表達的狀態要另外處理。`tests/e2e/forced-colors.spec.ts` 以 `tests/e2e/fixtures/forced-colors.html` 的靜態狀態比對 computed style（只在 Chromium 執行，Playwright 只有 Chromium 能模擬 forced colors）；新增狀態時在 fixture 加狀態、spec 加斷言。
+背景色、文字色、邊框色會被換成系統色、box-shadow 被移除，只靠這些表達的狀態要另外處理。`tests/e2e/forced-colors.spec.ts` 以 `tests/e2e/fixtures/forced-colors.html` 的靜態狀態比對 computed style（只在 Chromium 執行，Playwright 只有 Chromium 能模擬 forced colors）；新增狀態時在 fixture 加狀態、spec 加斷言。頁面載入後才切換 forced colors（`emulateMedia`）或元件狀態、接著讀 computed style 的測試，先呼叫 `tests/e2e/helpers.ts` 的 `disableTransitions(page)`，否則會讀到 `transition: color` 過渡中的值（兩個狀態可能剛好同色，只在 CI 較慢時失敗）。
 
 焦點：全站 `:focus-visible` 在 forced colors 下改畫 `2px solid Highlight` outline（`theme.css`，刻意不放進 `@layer`，才能蓋過元件與工具類別的 `outline-none`）；焦點環畫在 sr-only input 以外元素上的元件，代理元素另加 `outline: 2px solid Highlight`。
 
