@@ -356,6 +356,7 @@ Forced colors (Windows High Contrast): built in, no extra markup. `:focus-visibl
 | Alert Dialog | — | `data-cu-alert-dialog-trigger="id"` | `data-cu-alert-dialog` (on `<dialog id="...">`) | `data-cu-alert-dialog-cancel`, `data-cu-alert-dialog-action` | — |
 | Toast | — | `data-cu-toast-trigger` | `data-cu-toast-container` | `data-cu-toast-close` | `data-cu-toast-title`, `data-cu-toast-description`, `data-cu-toast-variant`, `data-cu-toast-duration`, `data-cu-toast-max`, `data-cu-toast-close-text`. JS API: `CubbyUI.toast.show()`, `CubbyUI.toast.promise()` |
 | Input Clearable | `data-cu-input-clearable` | — | — | `data-cu-input-clear` | — |
+| Search Input | — | — | — | `data-cu-search-clear` (on the clear button inside `cu-input-search`) | — |
 | Alert Expandable | `data-cu-alert-expandable` | `data-cu-alert-expand-trigger` | `data-cu-alert-expandable-content` | — | — |
 | Data Table Expandable | `data-cu-data-table-expandable` | `data-cu-expand-row` | — | — | — |
 | Copy Button | — | `data-cu-copy="text"` / `data-cu-copy-target="#id"` | — | — | `data-cu-copy-label`, `data-cu-copy-success-text`, `data-cu-copy-error-text`, `data-cu-copy-duration`, `data-cu-copy-live`; states `data-cu-copied`, `data-cu-copy-failed` |

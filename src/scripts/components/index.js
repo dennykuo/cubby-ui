@@ -33,6 +33,7 @@ import pinInput from "./pin-input.js";
 import popover from "./popover.js";
 import rating from "./rating.js";
 import resizable from "./resizable.js";
+import searchClear from "./search-clear.js";
 import segmentedControl from "./segmented-control.js";
 import sortableList from "./sortable-list.js";
 import speedDial from "./speed-dial.js";
@@ -84,6 +85,7 @@ export const components = [
   kanban,
   tour,
   inputClearable,
+  searchClear,
   alertExpandable,
   dataTableExpandable,
 ];

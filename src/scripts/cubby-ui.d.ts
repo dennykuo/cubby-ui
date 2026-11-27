@@ -411,6 +411,9 @@ export declare const DATA_ATTRS: {
   readonly INPUT_CLEARABLE: "data-cu-input-clearable";
   readonly INPUT_CLEAR: "data-cu-input-clear";
 
+  // Search Input
+  readonly SEARCH_CLEAR: "data-cu-search-clear";
+
   // Alert Expandable
   readonly ALERT_EXPANDABLE: "data-cu-alert-expandable";
   readonly ALERT_EXPAND_TRIGGER: "data-cu-alert-expand-trigger";

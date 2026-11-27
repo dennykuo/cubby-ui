@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Search Input fixture</title>
+    <link rel="stylesheet" href="../../../dist/core/cubby-ui.css" />
+    <script>
+      // 記錄冒泡到 document 的 input 事件（使用端以 input 事件串接即時搜尋）
+      window.__inputs = [];
+      document.addEventListener("input", function (e) {
+        window.__inputs.push({ id: e.target.id, value: e.target.value, bubbles: e.bubbles });
+      });
+    </script>
+  </head>
+  <body>
+    <!-- 包在 <form> 內：清除按鈕不可送出表單 -->
+    <form id="form" action="javascript:void(0)" onsubmit="window.__submitted = true">
+      <!-- 與 Astro / Blade 的 clearable 輸出相同結構 -->
+      <div class="cu-input-search">
+        <svg
+          class="cu-input-search-icon"
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="8" fill="none" stroke="currentColor" />
+        </svg>
+        <input id="field" class="cu-input-search-field" type="search" placeholder="Search..." aria-label="Search" />
+        <button id="clear" type="button" class="cu-input-search-clear" data-cu-search-clear aria-label="Clear search">
+          ×
+        </button>
+      </div>
+
+      <div class="cu-input-search">
+        <input
+          id="disabled-field"
+          class="cu-input-search-field"
+          type="search"
+          placeholder="Search..."
+          aria-label="Disabled search"
+          value="keep"
+          disabled
+        />
+        <button
+          id="disabled-clear"
+          type="button"
+          class="cu-input-search-clear"
+          data-cu-search-clear
+          aria-label="Clear search"
+        >
+          ×
+        </button>
+      </div>
+
+      <div class="cu-input-search">
+        <input
+          id="readonly-field"
+          class="cu-input-search-field"
+          type="search"
+          placeholder="Search..."
+          aria-label="Read-only search"
+          value="keep"
+          readonly
+        />
+        <button
+          id="readonly-clear"
+          type="button"
+          class="cu-input-search-clear"
+          data-cu-search-clear
+          aria-label="Clear search"
+        >
+          ×
+        </button>
+      </div>
+    </form>
+
+    <script src="../../../dist/core/cubby-ui.js"></script>
+  </body>
+</html>

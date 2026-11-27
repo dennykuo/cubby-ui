@@ -122,6 +122,7 @@ export const DATA_ATTRS = Object.freeze({
   EXPAND_ROW: "data-cu-expand-row",
   INPUT_CLEARABLE: "data-cu-input-clearable",
   INPUT_CLEAR: "data-cu-input-clear",
+  SEARCH_CLEAR: "data-cu-search-clear",
   ALERT_EXPANDABLE: "data-cu-alert-expandable",
   ALERT_EXPAND_TRIGGER: "data-cu-alert-expand-trigger",
   ALERT_EXPANDABLE_CONTENT: "data-cu-alert-expandable-content",

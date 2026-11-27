@@ -24,8 +24,8 @@ const clearableCode = `<div class="cu-input-search">
     <path d="m21 21-4.3-4.3"></path>
   </svg>
   <input class="cu-input-search-field" type="search" placeholder="Search..." />
-  <button type="button" class="cu-input-search-clear">
-    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+  <button type="button" class="cu-input-search-clear" data-cu-search-clear aria-label="Clear search">
+    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
   </button>
 </div>`.trim();
 
@@ -142,15 +142,3 @@ const disabledCode = `<div class="cu-input-search">
     </section>
   </div>
 </Layout>
-
-<script>
-  document.querySelectorAll("[data-cu-search-clear]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var input = btn.closest(".cu-input-search")?.querySelector(".cu-input-search-field") as HTMLInputElement | null;
-      if (input) {
-        input.value = "";
-        input.focus();
-      }
-    });
-  });
-</script>
