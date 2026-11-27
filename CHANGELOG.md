@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.4.0
+
+### Minor Changes
+
+- 986fddd: **Laravel Blade** 註冊說明改為只傳路徑 `Blade::anonymousComponentPath(base_path('node_modules/cubby-ui/dist/laravel/components'))`，拿掉沒有作用、卻讓人以為能寫 `<x-cu::button>` 的 `'cu'` 前綴（README、Laravel 指南、文檔站、`CubbyUiServiceProvider.php` 與 Blade AI 文件同步更新，`dist/laravel/components/cu/components.json` 的 `setup` 新增 `register` / `registerNote`）。元件寫法維持 `<x-cu.*>`，照原本說明註冊的專案不受影響；重新複製 `CubbyUiServiceProvider.php` 後，只在帶前綴時才能用的 `<x-cu::cu.*>`（文件從未使用）不再解析。套件不支援 `<x-cu::*>`：把路徑註冊到 `components/cu` 時，`php artisan view:cache`（含 `optimize`）會在 Date Picker 拋出 `Unable to locate a class or view for component [cu.calendar]`，遷移方式見 Laravel 指南與文檔站 Laravel 頁的「疑難排解」
+- adb8769: **Rating** 新增不需 JS 的表單評分寫法：每顆星寫成 `<label class="cu-rating-label">`，包住 visually hidden 的 `<input type="radio" class="cu-rating-input">`（同一 `name`）與星星 svg，選取值隨表單送出。選取的星與其前面的星以 CSS `:has()` 填滿、滑鼠指到時預覽星等，鍵盤操作（Tab 停在選取的星、方向鍵切換）由原生 radio group 提供，支援 `checked` / `required` / `disabled`；forced colors（Windows 高對比）下同樣以系統色實心 / 空心區分，焦點以外框顯示。Astro `Rating` 與 Blade `<x-cu.rating>` 新增 `name` prop（輸出這種寫法，`value` 四捨五入為預設選取的星等）與 `starText` / `star-text`（星星名稱模板，例如 `"{value} 顆星"`），兩種模式傳入的 `aria-label` 都會取代預設名稱，不再重複輸出兩個 `aria-label`
+- 4c9787a: **破壞性變更** **Rating** 舊的 radio 樣式（`<input class="cu-rating-input">` 後面接同層的 `<label class="cu-rating-label">`）不再套用：這個寫法選取時只有該顆星變色，`cu-rating-label` 也沒有基本樣式；`cu-rating-label-fill` 一併移除。請改用 label 包住 radio 的結構 `<label class="cu-rating-label"><input type="radio" class="cu-rating-input" …>星星 svg</label>`（見 Rating 文檔頁「表單（不需 JS）」），或在 Astro / Blade 元件傳入 `name`。只用 `cu-rating-item` 的展示評分與 `data-cu-rating` 互動評分不受影響
+
+### Patch Changes
+
+- d238b21: **Avatar** 狀態點（`cu-avatar-status`）放在頭像內時原本會被頭像的圓形裁成一小角（square 變體刻意伸出邊框外的部分也被裁掉），現在完整顯示：含狀態點的頭像不再裁切內容，圖片改以 `border-radius: inherit` 自行裁成頭像形狀，有圖片時 fallback 明確隱藏（外觀與原本相同）
+- 7fd603e: **Forced colors（Windows 高對比）** Chart 圖例色塊原本會消失，而 `<canvas>` / SVG 繪製的系列保留原色，圖例就對不上系列：色塊改為保留與系列相同的顏色並加外框，格線、軸線、軸標籤改用系統色，載入中的長條不再消失；Skeleton 原本整塊消失，改以系統灰色顯示（shimmer 保留掃光）；Avatar 只有縮寫的 fallback 頭像加上圓形外框，Avatar group 重疊頭像之間的分隔外圈與 `cu-avatar-ring` 外圈不再消失（一般模式外觀不變）
+- 682d220: **Forced colors（Windows 高對比）** 補齊其餘只靠底色表達的元件（一般模式外觀不變）：Chat 氣泡、Chat Input 送出鈕、Chat Typing、Speed Dial 主按鈕、Tag Input 標籤與 Tooltip 氣泡原本失去邊界，改為加上外框（Tooltip 箭頭會變成實心方塊，改為隱藏），Chat Typing 的圓點改用系統文字色；Spinner 的框線原本全部換成同一個系統色而看不出旋轉，改為保留透明缺口；Color Picker 的飽和度面板、色相條、預覽與色塊，以及 Image Compare 原本會消失，改為保留原本的色彩
+- d238b21: **Forced colors（Windows 高對比）** 補齊以背景色繪製與只靠色相表達的元素（一般模式外觀不變）：Separator、HR、Dropdown / Context Menu / Menubar / Command Palette / Sidebar / Toolbar 的分隔線、Timeline 連接線與 Resizable 的拖曳握把原本會消失，改以文字色顯示（握把 hover / 拖曳中為系統選取色）；Data Table 選取列與 Transfer List 勾選項目以系統選取色填滿，列內核取方塊與徽章一併改色；Avatar 狀態點原本消失，改以形狀區分（online 實心、offline 空心、busy 實心加橫槓、away 半實心）；Badge 補上外框、實心變體反白，dot 不再消失；Alert / Toast / Notification 以 `text-*` 上色的圖示原本保留作者色相（黃色圖示在淺色高對比主題下幾乎看不見），改跟隨文字色，Alert accent 改以較粗外框強調，Notification 未讀圓點不再消失。各語意色相（成功、警告、錯誤）無法在高對比下保留，請以文字或圖示表達（`llms.txt` / `components.json` 已註明）
+- bb9ad78: **Forced colors（Windows 高對比）** 只靠底色、文字色或陰影表達的狀態改為不靠顏色也能辨識（一般模式外觀不變）：Dropdown / Context Menu / Menubar 的 hover 與鍵盤高亮項目、Menubar 展開的 trigger、Combobox / Multi Select / Command Palette 的高亮項目、Tabs（含 pills / underline）、Segmented Control、Toggle Group、Toolbar 按下的按鈕、Calendar 選取日、Pagination 目前頁、Nav / Sidebar / Tree View 目前項目與 Steps 完成步驟改以系統選取色（`Highlight` + `HighlightText`）填滿；Combobox / Multi Select 已選取項目加內框、Calendar 今天加外框、非本月日期為 `GrayText`、Steps 目前步驟加外圈、未到的步驟為 `GrayText`；Toggle 的 thumb 原本完全消失，改以文字色顯示並在開啟時填滿軌道；Progress（線性與環形）與 Range 原本軌道 / 進度條消失，改用系統色；Card selectable 選取、Carousel / Tour 圓點、Dropzone 拖曳中與 Radio 選取也各有區分；Rating 的 radio 模式（`cu-rating-input` + `cu-rating-label`）原本選取的星星只以琥珀色區分，改為與 JS 模式相同的實心 / 空心；underline Tabs 不再每個 tab 都顯示底線；沒有邊框的 Button 變體（default / secondary / ghost / destructive 等）補上外框。另外 Toggle、Segmented Control（radio 模式）、Dropzone 與 Rating（radio 模式）的焦點環畫在 sr-only input 以外的元素上，forced colors 下原本看不到鍵盤焦點，現在改以 outline 顯示
+- 1620b4b: **Toggle** 修正 `components.json` 的 `example` 與 `llms.txt` 範例結構：原本把 `cu-toggle` 放在 `<input>` 上，照抄只會出現沒有樣式的原生 checkbox（沒有軌道與滑塊）；改為與 CSS 及文檔頁一致的 `<label class="cu-toggle-wrapper">` + `cu-toggle-input` + `<span class="cu-toggle">` 軌道 + `cu-toggle-thumb`，`cssClasses` 補上 `cu-toggle-input` / `cu-toggle-thumb`，`notes` 說明軌道必須緊接在 checkbox 之後
+
 ## 0.3.0
 
 ### Minor Changes
