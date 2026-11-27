@@ -491,7 +491,7 @@ export default defineComponent({
 - Tailwind 入口：`cubby-ui/tailwind.css`（`dist/tailwind/`：theme + motion + components，不帶 `source(none)`），Tailwind v4 專案 `@import` 後以 `@theme` 覆寫
 - color-mix fallback：基準內的瀏覽器都支援 `color-mix()`，建置時以 `unwrapColorMixFallbacks()` 展開 Tailwind 產生的 `@supports` 區塊（319 → 0），壓縮改用 lightningcss；`cubby-ui.min.css` 355 KB（gzip 34 KB）→ 313 KB（gzip 29 KB）
 - `tests/e2e/css-bundles.spec.ts`：每個分類包 + base 單獨載入時，該分類 fixture 的 computed style 與完整包相同；fallback 展開邏輯；Tailwind 入口在暫存專案可編譯
-- RTL：元件 CSS 的水平方向改為邏輯屬性（以 LTR 全部 fixture 與範例的 computed style 逐一比對確認 LTR 輸出不變），刻意保留實體方向的用法記錄在 `agent-guide/design-system.md`；文檔站元件預覽加 RTL 切換（`ComponentPreview` 的 RTL 按鈕，`docs-smoke.spec.ts` 驗證）；`tests/e2e/rtl.spec.ts` 驗證鏡像。補測試時發現可捲動 Tabs 的分頁列（`inline-flex`）會撐到內容寬、根本不會捲動（LTR 也壞），一併修正並讓捲動按鈕依書寫方向運作（`tabs-scroll.spec.ts`）；Back to Top 的 `cu-back-to-top-left` 原本沒有樣式，補上（起始側角落）。已知限制：Timeline alternating / horizontal 在 RTL 不鏡像
+- RTL：元件 CSS 的水平方向改為邏輯屬性（以 LTR 全部 fixture 與範例的 computed style 逐一比對確認 LTR 輸出不變），刻意保留實體方向的用法記錄在 `agent-guide/design-system.md`；文檔站元件預覽加 RTL 切換（`ComponentPreview` 的 RTL 按鈕，`docs-smoke.spec.ts` 驗證）；`tests/e2e/rtl.spec.ts` 驗證鏡像。補測試時發現可捲動 Tabs 的分頁列（`inline-flex`）會撐到內容寬、根本不會捲動（LTR 也壞），一併修正並讓捲動按鈕依書寫方向運作（`tabs-scroll.spec.ts`）；Back to Top 的 `cu-back-to-top-left` 原本沒有樣式，補上（起始側角落）。已知限制：Timeline alternating / horizontal 在 RTL 不鏡像（2026-11-28 已修正：基礎版實際上也未改為邏輯屬性，三種排列一併處理，`rtl.spec.ts` 補鏡像斷言）
 
 ---
 
