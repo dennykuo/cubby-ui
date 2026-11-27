@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test, expect, type Page } from "@playwright/test";
-import { openFixture } from "./helpers";
+import { installPausedClock, openFixture } from "./helpers";
 
 declare const CubbyUI: any;
 
@@ -123,10 +123,9 @@ test.describe("核心：observe() 自動初始化與清理", () => {
   });
 
   test("observe() 後移除的元件停止追蹤：Countdown 計時器停止（suspend）", async ({ page }) => {
-    await page.clock.install();
+    await installPausedClock(page);
     await page.reload();
     await page.waitForFunction(() => typeof (window as any).CubbyUI !== "undefined");
-    await page.clock.pauseAt(Date.now() + 1_000);
     await page.evaluate(() => {
       CubbyUI.observe();
       const target = new Date(Date.now() + 60_000).toISOString();

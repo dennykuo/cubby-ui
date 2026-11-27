@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { openFixture } from "./helpers";
+import { installPausedClock, openFixture } from "./helpers";
 
 declare const CubbyUI: any;
 
@@ -15,6 +15,10 @@ declare const CubbyUI: any;
 test.describe.configure({ mode: "default" });
 
 const SENTINEL = "__sentinel__";
+/** fixture 的 data-cu-copy-duration */
+const DURATION = 400;
+/** announce() 先清空 live region、延遲 50ms 再寫入 */
+const ANNOUNCE_DELAY = 50;
 
 async function readClipboard(page: Page): Promise<string> {
   return page.evaluate(() => navigator.clipboard.readText());
@@ -26,6 +30,8 @@ test.describe("Copy Button", () => {
   test.skip(({ browserName }) => browserName !== "chromium", "剪貼簿讀寫權限僅 Chromium 支援");
   test.beforeEach(async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    // 暫停假時鐘：以真實時間等 400ms 的狀態還原時，負載重時第一次斷言前狀態就已還原；之後以 runFor() 推進
+    await installPausedClock(page);
     await openFixture(page, "copy-button");
     await page.evaluate((s) => navigator.clipboard.writeText(s), SENTINEL);
   });
@@ -41,8 +47,8 @@ test.describe("Copy Button", () => {
     await expect(btn.locator(".cu-copy-button-icon")).toBeHidden();
     await expect(btn.locator(".cu-copy-button-check")).toBeVisible();
 
-    // data-cu-copy-duration="400"
-    await expect(btn).not.toHaveAttribute("data-cu-copied", { timeout: 2000 });
+    await page.clock.runFor(DURATION);
+    await expect(btn).not.toHaveAttribute("data-cu-copied");
     await expect(btn.locator(".cu-copy-button-icon")).toBeVisible();
   });
 
@@ -53,7 +59,8 @@ test.describe("Copy Button", () => {
     await expect(btn).toHaveAttribute("data-cu-copied", "");
     expect(await readClipboard(page)).toBe("ord_01J9ZK4X7M2QH8");
     await expect(label).toHaveText("ID copied");
-    await expect(label).toHaveText("Copy", { timeout: 2000 });
+    await page.clock.runFor(DURATION);
+    await expect(label).toHaveText("Copy");
     await expect(btn).not.toHaveAttribute("data-cu-copied");
   });
 
@@ -71,9 +78,14 @@ test.describe("Copy Button", () => {
     await expect(live).toHaveAttribute("aria-live", "polite");
     await expect(live).toBeAttached();
 
+    // 複製為非同步（Clipboard API），等狀態出現代表 announce() 已排程，再推進時間
     await page.click("#by-target");
+    await expect(page.locator("#by-target")).toHaveAttribute("data-cu-copied", "");
+    await page.clock.runFor(ANNOUNCE_DELAY);
     await expect(live).toHaveText("ID copied");
     await page.click("#by-value");
+    await expect(page.locator("#by-value")).toHaveAttribute("data-cu-copied", "");
+    await page.clock.runFor(ANNOUNCE_DELAY);
     await expect(live).toHaveText("Copied!");
 
     // 重複 init 不會建立第二個區域
@@ -90,9 +102,11 @@ test.describe("Copy Button", () => {
     await expect(btn).toHaveAttribute("data-cu-copy-failed", "");
     await expect(btn).not.toHaveAttribute("data-cu-copied");
     await expect(btn.locator("[data-cu-copy-label]")).toHaveText("Nothing to copy");
+    await page.clock.runFor(ANNOUNCE_DELAY);
     await expect(page.locator("[data-cu-copy-live]")).toHaveText("Nothing to copy");
     expect(await readClipboard(page)).toBe(SENTINEL);
-    await expect(btn).not.toHaveAttribute("data-cu-copy-failed", { timeout: 2000 });
+    await page.clock.runFor(DURATION);
+    await expect(btn).not.toHaveAttribute("data-cu-copy-failed");
     await expect(btn.locator("[data-cu-copy-label]")).toHaveText("Copy");
   });
 
@@ -122,6 +136,7 @@ test.describe("Copy Button", () => {
     const btn = page.locator("#by-value");
     await btn.click();
     await expect(btn).toHaveAttribute("data-cu-copy-failed", "");
+    await page.clock.runFor(ANNOUNCE_DELAY);
     await expect(page.locator("[data-cu-copy-live]")).toHaveText("Copy failed");
     expect(await page.evaluate(() => (window as any).__events)).toEqual([{ type: "error" }]);
   });
