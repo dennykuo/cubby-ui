@@ -19,6 +19,10 @@
  *   7. README.md「### 元件分類」表格的每一列 ⇔ component-nav.ts 的 componentGroups
  *      （分類標籤取自 src/i18n/ui.ts 的英文 sidebar 標籤，元件集合須完全一致）
  *
+ * 以及 Laravel Blade 元件的註冊程式：
+ *   8. README / Laravel 指南 / AI 文件產生器 / 文檔站 / ServiceProvider stub / render smoke test
+ *      的 `anonymousComponentPath(…)` 一律只傳路徑（不帶前綴），路徑指到 dist/laravel/components
+ *
  * 三種來源使用三套命名（slug / CSS 檔名 / 顯示名），下方別名表記錄已知分歧；
  * 任一來源缺漏或出現孤兒頁面時以非 0 結束，方便併入 CI / npm test。
  *
@@ -176,6 +180,47 @@ if (tableStart === -1) {
     if (!navLabels.has(label)) problems.push(`README 分類表多餘：「${label}」列不對應任何 component-nav.ts 分組`);
 }
 
+// --- Laravel Blade 註冊程式：文件 ⇔ ServiceProvider stub ⇔ render smoke test ------
+// 套件只支援一種註冊：路徑指到 dist/laravel/components、不帶前綴，以 <x-cu.*> 使用（原因見 CLAUDE.md 的 Blade 轉換器說明）。
+const BLADE_REGISTRATION_SOURCES = [
+  "README.md",
+  "stubs/laravel/README.md",
+  "stubs/laravel/CubbyUiServiceProvider.php",
+  "scripts/blade/generate-ai-docs.cjs",
+  "src/pages/laravel.astro",
+  "tests/blade-render/render.php",
+];
+const BLADE_COMPONENTS_PATH_RE = /node_modules\/cubby-ui\/dist\/laravel\/components$/;
+/** 唯一允許的呼叫形狀：只傳一個路徑（`base_path('…')` 或 `$path` 變數），不帶前綴 */
+const BLADE_REGISTRATION_CALL_RE =
+  /Blade::anonymousComponentPath\(\s*(?:base_path\(\s*(['"])[^'"]*\1\s*\)|\$\w+)\s*\)/y;
+
+let bladeRegistrationCalls = 0;
+for (const rel of BLADE_REGISTRATION_SOURCES) {
+  if (!fs.existsSync(path.join(ROOT, rel))) {
+    problems.push(`Laravel 註冊缺漏：找不到 ${rel}（檔案搬移時同步更新 BLADE_REGISTRATION_SOURCES）`);
+    continue;
+  }
+  const src = read(rel);
+  // 只比對 Blade facade 的呼叫；render.php 另以獨立 compiler 驗證早期文件的帶前綴註冊，不在此列
+  const calls = [...src.matchAll(/Blade::anonymousComponentPath\(/g)];
+  if (calls.length === 0) problems.push(`Laravel 註冊缺漏：${rel} 找不到 Blade::anonymousComponentPath(…)`);
+  for (const m of calls) {
+    bladeRegistrationCalls++;
+    BLADE_REGISTRATION_CALL_RE.lastIndex = m.index;
+    if (!BLADE_REGISTRATION_CALL_RE.test(src)) {
+      const line = src.slice(0, m.index).split("\n").length;
+      problems.push(
+        `Laravel 註冊不一致：${rel}:${line} 的 anonymousComponentPath(…) 應只傳路徑（不帶前綴，以 <x-cu.*> 使用）`,
+      );
+    }
+  }
+  // 路徑字面量（含 ServiceProvider 的 config 預設值與 monorepo 註解範例）一律指到 components 資料夾本身
+  for (const [, p] of src.matchAll(/base_path\(\s*['"]([^'"]*cubby-ui[^'"]*)['"]\s*\)/g))
+    if (!BLADE_COMPONENTS_PATH_RE.test(p))
+      problems.push(`Laravel 註冊路徑錯誤：${rel} 的 base_path('${p}') 應指到 dist/laravel/components`);
+}
+
 // --- 輸出 -------------------------------------------------------------------
 const counts = {
   nav: navItems.length,
@@ -189,6 +234,7 @@ const counts = {
   "data-cu-* (d.ts)": dtsAttrs.size,
   "nav groups": navGroups.length,
   "README 分類列": readmeRows.size,
+  "Laravel 註冊呼叫": bladeRegistrationCalls,
 };
 if (VERBOSE) console.log("來源計數：", JSON.stringify(counts, null, 2));
 
@@ -200,6 +246,9 @@ if (problems.length === 0) {
     `✓ DATA_ATTRS 同步：${jsAttrs.size} 個 data-cu-* 屬性在 src/scripts/（${jsSources.length} 個模組）與 cubby-ui.d.ts 一致`,
   );
   console.log(`✓ README 分類表同步：${navGroups.length} 個分類與 component-nav.ts 一致`);
+  console.log(
+    `✓ Laravel 註冊同步：${BLADE_REGISTRATION_SOURCES.length} 個來源的 ${bladeRegistrationCalls} 處 anonymousComponentPath(…) 皆只傳 components 路徑`,
+  );
   process.exit(0);
 }
 console.error(`✗ 元件清單同步發現 ${problems.length} 處問題：\n`);

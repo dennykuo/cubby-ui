@@ -29,14 +29,13 @@ class AppServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
-        // 從 node_modules 載入 Cubby UI Blade 元件，使用 <x-cu.*> 前綴
-        Blade::anonymousComponentPath(
-            base_path('node_modules/cubby-ui/dist/laravel/components'),
-            'cu'
-        );
+        // 從 node_modules 載入 Cubby UI Blade 元件，以 <x-cu.*> 使用
+        Blade::anonymousComponentPath(base_path('node_modules/cubby-ui/dist/laravel/components'));
     }
 }
 ```
+
+> 路徑要指到 `components` 資料夾本身（不是 `components/cu`），不需要前綴參數。套件不支援 `<x-cu::button>` 寫法，見下方「疑難排解」。
 
 ### 3. 引入 CSS / JS (透過 Vite)
 
@@ -122,6 +121,10 @@ return [
 cp -r node_modules/cubby-ui/dist/laravel/components/cu resources/views/components/cu
 ```
 
+複製到 `resources/views/components/cu/` 後不需要註冊，同樣以 `<x-cu.*>` 使用。
+
+> 從 `node_modules` 載入時也可以只覆寫單一元件：在 `resources/views/components/cu/` 放同名檔案（例如 `calendar.blade.php`），Laravel 會優先使用專案內的版本，其他元件引用它時（Date Picker 的 `<x-cu.calendar>`）也一樣。
+
 ---
 
 ## 主題客製
@@ -173,6 +176,16 @@ CubbyUI.toast.promise(fetch('/api/data'), {
     error: 'Failed'
 })
 ```
+
+## 疑難排解
+
+### `view:cache` 出現 `Unable to locate a class or view for component [cu.calendar]`
+
+註冊的路徑不是 `dist/laravel/components`。`php artisan view:cache`（含 `php artisan optimize`）會編譯註冊路徑下的每個元件，即使專案沒有用到 Date Picker，它內部的 `<x-cu.calendar>` 也必須解析得到。
+
+常見原因是把路徑註冊到 `dist/laravel/components/cu` 並加上 `'cu'` 前綴，以 `<x-cu::button>` 使用。這種寫法套件不支援，請改回上方「註冊 Blade 元件」的寫法，並把專案內的 `x-cu::` 全部換成 `x-cu.`（`<x-cu::card.header>` → `<x-cu.card.header>`，結尾標籤同樣處理）。動態元件的名稱也一樣：`<x-dynamic-component component="cu::badge">` → `component="cu.badge"`，這種字串不含 `x-cu::`，搜尋時要另外找 `cu::`。
+
+暫時無法一次改完全部頁面時，可以先在原本的註冊之外加上正式的那一行，兩種寫法在過渡期都能解析；改完後再移除原本的註冊。
 
 ## 更多資訊
 

@@ -19,6 +19,7 @@ export const laravelPage: Record<
     step2: {
       heading: string;
       description: string;
+      pathNote: string;
       benefit: string;
     };
 
@@ -78,6 +79,14 @@ export const laravelPage: Record<
       step2: string;
       step2Note: string;
     };
+
+    troubleshooting: {
+      heading: string;
+      viewCacheHeading: string;
+      viewCacheCause: string;
+      viewCacheFix: string;
+      viewCacheTransition: string;
+    };
   }
 > = {
   en: {
@@ -98,6 +107,8 @@ export const laravelPage: Record<
       heading: "Register Blade components",
       description:
         'Add one line to your existing <code class="cu-code">AppServiceProvider</code> to load Cubby UI Blade components directly from <code class="cu-code">node_modules</code>:',
+      pathNote:
+        'Register the <code class="cu-code">components</code> folder itself (not <code class="cu-code">components/cu</code>); no prefix is needed. The <code class="cu-code">&lt;x-cu::button&gt;</code> syntax is not supported: components reference each other as <code class="cu-code">&lt;x-cu.*&gt;</code> (Date Picker renders <code class="cu-code">&lt;x-cu.calendar&gt;</code>), so registering <code class="cu-code">components/cu</code> makes <code class="cu-code">php artisan view:cache</code> fail (see Troubleshooting below).',
       benefit:
         'Components are loaded directly from <code class="cu-code">node_modules</code> — no file copying needed. Running <code class="cu-code">npm update cubby-ui</code> automatically updates all Blade components, CSS, and JS.',
     },
@@ -166,6 +177,18 @@ export const laravelPage: Record<
       step2Note:
         'To update, run <code class="cu-code">npm update cubby-ui</code> first, then re-copy the Blade components to overwrite the old files. You also need to update the CDN links to the new version.',
     },
+
+    troubleshooting: {
+      heading: "Troubleshooting",
+      viewCacheHeading:
+        '<code class="cu-code">view:cache</code> fails with <code class="cu-code">Unable to locate a class or view for component [cu.calendar]</code>',
+      viewCacheCause:
+        'The registered path is not <code class="cu-code">dist/laravel/components</code>. <code class="cu-code">php artisan view:cache</code> (and <code class="cu-code">php artisan optimize</code>) compiles every component under the registered path, so the <code class="cu-code">&lt;x-cu.calendar&gt;</code> inside Date Picker must resolve even if your app never uses Date Picker.',
+      viewCacheFix:
+        'This usually means the path was registered as <code class="cu-code">dist/laravel/components/cu</code> with a <code class="cu-code">cu</code> prefix in order to write <code class="cu-code">&lt;x-cu::button&gt;</code>, which is not supported. Switch to the registration in step 2 and replace every <code class="cu-code">x-cu::</code> with <code class="cu-code">x-cu.</code> (<code class="cu-code">&lt;x-cu::card.header&gt;</code> → <code class="cu-code">&lt;x-cu.card.header&gt;</code>, closing tags too). Dynamic component names change the same way: <code class="cu-code">component=&quot;cu::badge&quot;</code> → <code class="cu-code">component=&quot;cu.badge&quot;</code>.',
+      viewCacheTransition:
+        'If you cannot update every page at once, add the step 2 registration alongside the old one: both syntaxes resolve during the transition. Remove the old registration once no <code class="cu-code">x-cu::</code> is left.',
+    },
   },
 
   "zh-tw": {
@@ -186,6 +209,8 @@ export const laravelPage: Record<
       heading: "註冊 Blade 元件",
       description:
         '在現有的 <code class="cu-code">AppServiceProvider</code> 加一行，即可從 <code class="cu-code">node_modules</code> 直接載入 Cubby UI Blade 元件：',
+      pathNote:
+        '路徑要指到 <code class="cu-code">components</code> 資料夾本身（不是 <code class="cu-code">components/cu</code>），不需要前綴參數。套件不支援 <code class="cu-code">&lt;x-cu::button&gt;</code> 寫法：元件之間以 <code class="cu-code">&lt;x-cu.*&gt;</code> 互相引用（Date Picker 內含 <code class="cu-code">&lt;x-cu.calendar&gt;</code>），路徑指到 <code class="cu-code">components/cu</code> 時 <code class="cu-code">php artisan view:cache</code> 會失敗，見下方「疑難排解」。',
       benefit:
         '元件直接從 <code class="cu-code">node_modules</code> 載入，不需要複製檔案。執行 <code class="cu-code">npm update cubby-ui</code> 即自動更新所有 Blade 元件、CSS 和 JS。',
     },
@@ -251,6 +276,18 @@ export const laravelPage: Record<
       step2: "手動複製 Blade 元件",
       step2Note:
         '若要更新，先執行 <code class="cu-code">npm update cubby-ui</code>，再重新複製 Blade 元件以覆蓋舊檔案。同時需要更新 CDN 連結至新版本。',
+    },
+
+    troubleshooting: {
+      heading: "疑難排解",
+      viewCacheHeading:
+        '<code class="cu-code">view:cache</code> 出現 <code class="cu-code">Unable to locate a class or view for component [cu.calendar]</code>',
+      viewCacheCause:
+        '註冊的路徑不是 <code class="cu-code">dist/laravel/components</code>。<code class="cu-code">php artisan view:cache</code>（含 <code class="cu-code">php artisan optimize</code>）會編譯註冊路徑下的每個元件，即使專案沒有用到 Date Picker，它內部的 <code class="cu-code">&lt;x-cu.calendar&gt;</code> 也必須解析得到。',
+      viewCacheFix:
+        '常見原因是把路徑註冊到 <code class="cu-code">dist/laravel/components/cu</code> 並加上 <code class="cu-code">cu</code> 前綴，以 <code class="cu-code">&lt;x-cu::button&gt;</code> 使用，這種寫法套件不支援。請改用步驟 2 的註冊，並把專案內的 <code class="cu-code">x-cu::</code> 全部換成 <code class="cu-code">x-cu.</code>（<code class="cu-code">&lt;x-cu::card.header&gt;</code> → <code class="cu-code">&lt;x-cu.card.header&gt;</code>，結尾標籤同樣處理）；動態元件的名稱也一樣：<code class="cu-code">component=&quot;cu::badge&quot;</code> → <code class="cu-code">component=&quot;cu.badge&quot;</code>。',
+      viewCacheTransition:
+        '暫時無法一次改完全部頁面時，可以先在原本的註冊之外加上步驟 2 的那一行，兩種寫法在過渡期都能解析；專案內不再有 <code class="cu-code">x-cu::</code> 後再移除原本的註冊。',
     },
   },
 };

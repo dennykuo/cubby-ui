@@ -20,11 +20,8 @@ class AppServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
-        // 從 node_modules 載入 Cubby UI Blade 元件，使用 <x-cu.*> 前綴
-        Blade::anonymousComponentPath(
-            base_path('node_modules/cubby-ui/dist/laravel/components'),
-            'cu'
-        );
+        // Load Cubby UI Blade components from node_modules, used as <x-cu.*>
+        Blade::anonymousComponentPath(base_path('node_modules/cubby-ui/dist/laravel/components'));
     }
 }`;
 
@@ -160,6 +157,7 @@ const cdnCopyCode = `cp -r node_modules/cubby-ui/dist/laravel/components/cu reso
             <Code code={appServiceProviderCode} lang="php" />
           </div>
         </div>
+        <p class="text-sm text-muted-foreground" set:html={t.step2.pathNote} />
         <p class="text-sm text-muted-foreground" set:html={t.step2.benefit} />
       </div>
 
@@ -389,6 +387,15 @@ const cdnCopyCode = `cp -r node_modules/cubby-ui/dist/laravel/components/cu reso
         </div>
         <p class="text-sm text-muted-foreground" set:html={t.cdn.step2Note} />
       </div>
+    </section>
+
+    <!-- Troubleshooting -->
+    <section class="space-y-4">
+      <h2 class="text-lg font-semibold tracking-tight">{t.troubleshooting.heading}</h2>
+      <h3 class="text-base font-medium" set:html={t.troubleshooting.viewCacheHeading} />
+      <p class="text-sm text-muted-foreground" set:html={t.troubleshooting.viewCacheCause} />
+      <p class="text-sm text-muted-foreground" set:html={t.troubleshooting.viewCacheFix} />
+      <p class="text-sm text-muted-foreground" set:html={t.troubleshooting.viewCacheTransition} />
     </section>
   </div>
 </Layout>

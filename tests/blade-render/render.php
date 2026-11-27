@@ -4,8 +4,9 @@
  * Blade 元件 render smoke test
  *
  * 以 illuminate/view 實際渲染 dist/laravel/components/cu/ 下每個元件，
- * 註冊方式與 stubs/laravel/CubbyUiServiceProvider.php 相同
- * （Blade::anonymousComponentPath($path, 'cu')，以 <x-cu.*> 使用）。
+ * 註冊方式與文件及 stubs/laravel/CubbyUiServiceProvider.php 相同（只傳路徑、不帶前綴，以 <x-cu.*> 使用；
+ * check:sync 確保一致），元件之間的引用（date-picker 內的 <x-cu.calendar>）也在這個註冊下解析。
+ * 另以早期文件的註冊方式（同一路徑多帶 'cu' 前綴）逐一編譯每個元件，確認照舊文件註冊的專案不受影響。
  * 比照 Laravel 的 HandleExceptions，PHP warning / notice 一律轉為例外，
  * 因此 `Undefined variable` 等錯誤會讓測試失敗。
  *
@@ -101,7 +102,7 @@ $app->instance(Application::class, new class {
     }
 });
 
-Blade::anonymousComponentPath($componentsPath, 'cu');
+Blade::anonymousComponentPath($componentsPath);
 
 // ── 測試案例 ───────────────────────────────────────────
 
@@ -386,7 +387,22 @@ foreach ($bladeFiles as $path) {
     }
 }
 
+// ── 早期文件的註冊方式 ─────────────────────────────────
+// 早期文件的註冊多帶一個 'cu' 前綴；前綴對 <x-cu.*> 沒有作用，照那份文件註冊的專案不需要改。
+// 以獨立的 compiler 模擬 view:cache 逐一編譯每個元件，確認元件之間的引用在這個註冊下也解析得到。
+$legacyCompiler = new BladeCompiler($files, $cachePath);
+$legacyCompiler->anonymousComponentPath($componentsPath, 'cu');
+foreach ($bladeFiles as $path) {
+    try {
+        $legacyCompiler->compileString(file_get_contents($path));
+    } catch (Throwable $e) {
+        $failures++;
+        $relative = substr($path, strlen($componentsPath . '/cu/'));
+        echo "  ✗ {$relative} [早期文件的註冊（帶 'cu' 前綴）]: " . get_class($e) . ": {$e->getMessage()}\n";
+    }
+}
+
 $files->deleteDirectory($cachePath);
 
-echo "  " . count($bladeFiles) . " 個元件 / {$renders} 次渲染，{$failures} 個失敗\n";
+echo "  " . count($bladeFiles) . " 個元件 / {$renders} 次渲染 + 早期註冊方式編譯 " . count($bladeFiles) . " 個，{$failures} 個失敗\n";
 exit($failures > 0 ? 1 : 0);

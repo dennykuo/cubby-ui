@@ -9,6 +9,12 @@
 const fs = require("fs");
 const path = require("path");
 
+// ── 註冊方式（README 與 components.json 共用；check:sync 守門：只傳路徑、不帶前綴） ──
+
+const BLADE_REGISTRATION = "Blade::anonymousComponentPath(base_path('node_modules/cubby-ui/dist/laravel/components'));";
+const BLADE_REGISTRATION_NOTE =
+  "Register the `components` folder itself (not `components/cu`); no prefix is needed. `<x-cu::*>` is not supported: components reference each other as `<x-cu.*>` (date-picker renders `<x-cu.calendar>`), so registering `components/cu` makes `php artisan view:cache` fail.";
+
 // ── 分類顯示順序 ────────────────────────────────────────
 
 const CATEGORY_ORDER = [
@@ -99,9 +105,11 @@ function generateBladeReadme(componentTree) {
   lines.push("2. Register in `AppServiceProvider::boot()`:");
   lines.push("");
   lines.push("```php");
-  lines.push("// 從 node_modules 載入 Cubby UI Blade 元件，使用 <x-cu.*> 前綴");
-  lines.push("Blade::anonymousComponentPath(base_path('node_modules/cubby-ui/dist/laravel/components'), 'cu');");
+  lines.push("// 從 node_modules 載入 Cubby UI Blade 元件，以 <x-cu.*> 使用");
+  lines.push(BLADE_REGISTRATION);
   lines.push("```");
+  lines.push("");
+  lines.push(`   ${BLADE_REGISTRATION_NOTE}`);
   lines.push("");
   lines.push("3. Import CSS / JS via Vite in `resources/js/app.js`:");
   lines.push("");
@@ -231,6 +239,8 @@ function generateBladeManifest(componentTree) {
     prefix: "x-cu",
     description: "Laravel Blade anonymous components for Cubby UI",
     setup: {
+      register: BLADE_REGISTRATION,
+      registerNote: BLADE_REGISTRATION_NOTE,
       css: "cubby-ui.min.css",
       js: "cubby-ui.min.js",
       jsNote: "Only needed for components with interactive: true",

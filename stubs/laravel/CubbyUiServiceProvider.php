@@ -12,6 +12,9 @@ class CubbyUiServiceProvider extends ServiceProvider
         // Load Cubby UI Blade components from node_modules.
         // Usage: <x-cu.button>, <x-cu.card>, <x-cu.card.header>, etc.
         //
+        // Point at the components folder itself, not components/cu: <x-cu::*> is not supported
+        // (see Troubleshooting in node_modules/cubby-ui/dist/laravel/README.md).
+        //
         // Default path works for standard npm/yarn/pnpm installs.
         // For monorepos with hoisted deps, override in config/cubby-ui.php:
         //   'components_path' => base_path('../../node_modules/cubby-ui/dist/laravel/components'),
@@ -20,6 +23,6 @@ class CubbyUiServiceProvider extends ServiceProvider
             base_path('node_modules/cubby-ui/dist/laravel/components')
         );
 
-        Blade::anonymousComponentPath($path, 'cu');
+        Blade::anonymousComponentPath($path);
     }
 }

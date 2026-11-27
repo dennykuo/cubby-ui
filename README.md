@@ -150,11 +150,10 @@ const button = manifest.components.find(c => c.name === 'Button');
 
 ```php
 // app/Providers/AppServiceProvider.php boot()
-Blade::anonymousComponentPath(
-    base_path('node_modules/cubby-ui/dist/laravel/components'),
-    'cu'
-);
+Blade::anonymousComponentPath(base_path('node_modules/cubby-ui/dist/laravel/components'));
 ```
+
+元件以 `<x-cu.button>`、`<x-cu.card.header>` 使用，路徑要指到 `components` 資料夾本身（不是 `components/cu`）。套件不支援 `<x-cu::*>` 寫法，原因與遷移方式見 `dist/laravel/README.md` 的「疑難排解」。
 
 CSS / JS 透過 Vite 引入：
 

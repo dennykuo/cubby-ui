@@ -10,6 +10,8 @@
  *       - `@class([,`、`, ]`（純空白前後的空元素）
  *       - 未轉譯的 JSX 屬性 `attr={...}`、內容中的單層 `{expr}` / `{cond && <tag>}`
  *       - 未轉譯的 Astro 元件 / 動態 tag（`<Calendar />`、`<Tag>`）
+ *       - 元件之間的 `<x-…>` 引用（如 date-picker 內的 `<x-cu.calendar>`）找不到對應的元件檔
+ *         （依文件的註冊方式解析；`<x-cu::*>` 命名空間寫法一律視為解析不到）
  *       - 單層 `{...}` 內殘留 JS 的 `||` / `??`（如文字位置的 `{filename || language}`）
  *       - 單引號字串以 `$` 開頭（如 `'$light'`：字串字面量被誤轉成 PHP 變數）
  *       - 同一個開頭標籤重複輸出屬性：
@@ -459,6 +461,37 @@ const SVG_ELEMENTS = new Set(
 );
 
 /**
+ * 元件之間的引用必須解析得到：依文件的註冊方式（anonymousComponentPath(dist/laravel/components)，不帶前綴），
+ * `<x-cu.card.header>` 對應 components/cu/card/header.blade.php 或 …/header/index.blade.php，
+ * 帶 `::` 的命名空間寫法解析不到。不需要 PHP，`--skip-php` 時也能抓到對應錯誤或打錯的引用。
+ */
+function checkComponentReferences(files) {
+  const componentsDir = path.join(DIST_DIR, "components");
+  const resolves = (name) => {
+    const base = path.join(componentsDir, ...name.split("."));
+    return !name.includes("::") && [`${base}.blade.php`, path.join(base, "index.blade.php")].some(fs.existsSync);
+  };
+  const failures = [];
+  for (const file of files) {
+    const lines = fs.readFileSync(file, "utf8").split(/\r?\n/);
+    lines.forEach((line, i) => {
+      for (const [, name] of line.matchAll(/<x-([\w.:-]+)/g)) {
+        // Blade 內建 tag，不是元件檔
+        if (name === "slot" || name.startsWith("slot:") || name === "dynamic-component" || resolves(name)) continue;
+        failures.push({
+          file: path.relative(ROOT, file),
+          line: i + 1,
+          pattern: "unresolved-component-reference",
+          hint: `<x-${name}> 找不到對應的元件檔；元件之間的引用應寫 <x-cu.*>（如 <x-cu.calendar>），檢查 generate-blade-components.cjs 的 toComponentTag() 或 override`,
+          snippet: line.trim().slice(0, 160),
+        });
+      }
+    });
+  }
+  return failures;
+}
+
+/**
  * 非 void 的 HTML 元素自閉合（`<span … />`）：HTML 解析器忽略 `/>`，標籤不會關閉，
  * 後面的兄弟元素被包進去。void 元素、SVG 元素、<x-*> 元件 tag 除外。
  */
@@ -600,7 +633,12 @@ function main() {
   let exitCode = 0;
 
   // (1) Pattern check
-  const patternFails = [...checkBadPatterns(files), ...checkDuplicateAttributes(files), ...checkSelfClosingTags(files)];
+  const patternFails = [
+    ...checkBadPatterns(files),
+    ...checkDuplicateAttributes(files),
+    ...checkSelfClosingTags(files),
+    ...checkComponentReferences(files),
+  ];
   if (patternFails.length > 0) {
     exitCode = 1;
     console.error(`\n✗ 發現 ${patternFails.length} 個壞 pattern：`);
@@ -611,7 +649,7 @@ function main() {
     }
   } else {
     console.log(
-      "✓ 無已知壞 pattern（`,,`、空陣列元素、未轉譯 JSX / Astro 語法、'$ 開頭的字串、同標籤重複 class / style / attribute bag、非 void 自閉合、半壓縮的 class 陣列）",
+      "✓ 無已知壞 pattern（`,,`、空陣列元素、未轉譯 JSX / Astro 語法、'$ 開頭的字串、同標籤重複 class / style / attribute bag、非 void 自閉合、半壓縮的 class 陣列、解析不到的元件引用）",
     );
   }
 
