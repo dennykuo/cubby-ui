@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Tooltip fixture</title>
+    <link rel="stylesheet" href="../../../dist/core/cubby-ui.css" />
+    <style>
+      body {
+        margin: 0;
+        padding: 64px;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 96px;
+        margin-block: 48px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Tab 順序：#before → 各 Tooltip 的 trigger（依序）→ #after -->
+    <button type="button" id="before">Before</button>
+    <div class="row">
+      <!-- 預設位置（top） -->
+      <span id="tt-default" class="cu-tooltip" data-cu-tooltip="Default">
+        <button type="button" class="cu-button cu-button-outline">Default</button>
+      </span>
+      <span id="tt-top" class="cu-tooltip cu-tooltip-top" data-cu-tooltip="Top">
+        <button type="button" class="cu-button cu-button-outline">Top</button>
+      </span>
+      <span id="tt-bottom" class="cu-tooltip cu-tooltip-bottom" data-cu-tooltip="Bottom">
+        <button type="button" class="cu-button cu-button-outline">Bottom</button>
+      </span>
+      <span id="tt-left" class="cu-tooltip cu-tooltip-left" data-cu-tooltip="Left">
+        <button type="button" class="cu-button cu-button-outline">Left</button>
+      </span>
+      <span id="tt-right" class="cu-tooltip cu-tooltip-right" data-cu-tooltip="Right">
+        <button type="button" class="cu-button cu-button-ghost cu-button-icon" aria-label="Right">R</button>
+      </span>
+      <!-- class 直接加在可聚焦元素上（沒有外層 span） -->
+      <button type="button" id="tt-self" class="cu-tooltip cu-button cu-button-outline" data-cu-tooltip="Self">
+        Self
+      </button>
+    </div>
+    <button type="button" id="after">After</button>
+    <script src="../../../dist/core/cubby-ui.js"></script>
+  </body>
+</html>

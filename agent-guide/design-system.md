@@ -66,6 +66,7 @@ Back to Top 預設在結束側角落，`cu-back-to-top-left` 放在起始側（L
 - Alert accent 變體：`cu-alert-accent`（醒目填色強調，全框 + 背景 tint，取代舊的左側色條）
 - Tabs pills 變體：`cu-tabs-list-pills`（圓角藥丸形標籤）
 - Popover 尺寸：`cu-popover-content-sm`（`w-56`）/ `cu-popover-content-lg`（`w-96`）
+- Tooltip 顯示時機：`:hover`，或鍵盤焦點落在 trigger 上（`.cu-tooltip:focus-visible` / `.cu-tooltip:has(:focus-visible)`）。刻意不用 Hover Card 純 CSS 模式的 `:focus-within`：提示是不可互動的純文字，不需要在焦點移進內容時保持開啟；而滑鼠點擊按鈕也會讓按鈕取得焦點，`:focus-within` 會讓提示在指標移開後卡在畫面上（`tests/e2e/tooltip.spec.ts` 驗證）
 - Separator base class（`cu-separator`）僅含 `shrink-0 bg-border`，需明確搭配 `cu-separator-horizontal`（`h-px w-full`）或 `cu-separator-vertical`（`h-full w-px`）指定方向
 - 展開收合觸發器（Accordion、Collapsible、Tree View）使用 `outline-none` 搭配輕量 `focus-visible:ring-1 focus-visible:ring-ring/30` 焦點環
 - 導航互動元素（Tabs、Pagination、Nav、Breadcrumb、Menubar）使用 `outline-none` 搭配 `focus-visible:ring-1 focus-visible:ring-ring/30`

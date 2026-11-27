@@ -25,7 +25,7 @@
 - [x] **Context Menu** — Overlay — 右鍵選單，結構與 Dropdown 相似，需 JS 定位
 - [x] **Resizable** — Layout — 可拖拽調整大小的面板，需 JS，但適合 dashboard 場景
 - [ ] **Search Input 清除按鈕沒有套件 JS**（PLAN-4 驗證時發現）— `cu-input-search-clear` / Astro・Blade 的 `clearable` 會輸出 `data-cu-search-clear` 按鈕，但清除行為只寫在文檔頁的 `<script>`，套件使用者點了沒反應；改為互動元件（或改用 Input Clearable 的 `data-cu-input-clearable`）並補 E2E
-- [ ] **Tooltip 只在 `:hover` 顯示**（PLAN-4 驗證時發現）— 鍵盤焦點看不到，可比照 Hover Card 加 `:focus-within`；文字由 `::after` 繪製，輔助技術讀不到，文件已要求 trigger 自帶 `aria-label`
+- [x] **Tooltip 只在 `:hover` 顯示**（PLAN-4 驗證時發現）— 鍵盤焦點看不到，可比照 Hover Card 加 `:focus-within`；文字由 `::after` 繪製，輔助技術讀不到，文件已要求 trigger 自帶 `aria-label`（完成：改以 `:focus-visible` / `:has(:focus-visible)` 顯示，不用 `:focus-within`，避免滑鼠點擊按鈕後提示卡住；`tests/e2e/tooltip.spec.ts` 驗證）
 - [ ] **Timeline 的 alternating / horizontal 在 RTL 不鏡像**（PLAN-4 #11 已知限制）— 以 `:dir(rtl)` 為兩個變體各寫一組定位，並在 `rtl.spec.ts` 補斷言
 
 ## Dashboard 元件

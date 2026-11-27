@@ -26,7 +26,7 @@ export const tooltipPage: Record<
       usage: {
         title: "Usage",
         description:
-          'Add <code class="cu-code">cu-tooltip</code> class and <code class="cu-code">data-cu-tooltip</code> attribute with your tooltip text. Pure CSS — no JavaScript required.',
+          'Add <code class="cu-code">cu-tooltip</code> class and <code class="cu-code">data-cu-tooltip</code> attribute with your tooltip text. Pure CSS — no JavaScript required. The tooltip shows on mouse hover and when the trigger receives keyboard focus (<code class="cu-code">:focus-visible</code>), so wrap a focusable element such as a button or link; a mouse click does not keep it open after the pointer leaves.',
       },
       classes: {
         title: "CSS Classes",
@@ -40,11 +40,13 @@ export const tooltipPage: Record<
       },
       iconButtons: {
         title: "On Icon Buttons",
-        description: "Tooltips are essential for icon-only buttons to convey their purpose.",
+        description:
+          'Tooltips are essential for icon-only buttons to convey their purpose. The tooltip text is drawn by CSS and is not exposed to assistive technology, so give each button its own <code class="cu-code">aria-label</code> as well.',
       },
       richContent: {
         title: "Rich Content",
-        description: "Tooltips can contain multiline text and formatted content for more detailed explanations.",
+        description:
+          'Tooltips can contain multiline text and formatted content for more detailed explanations. Build them from DOM elements with <code class="cu-code">role="tooltip"</code>, link them to the trigger with <code class="cu-code">aria-describedby</code>, and show them on hover and keyboard focus.',
       },
       withArrow: {
         title: "With Arrow",
@@ -67,7 +69,7 @@ export const tooltipPage: Record<
       usage: {
         title: "使用方式",
         description:
-          '加上 <code class="cu-code">cu-tooltip</code> 類別和 <code class="cu-code">data-cu-tooltip</code> 屬性來設定提示文字。純 CSS——不需要 JavaScript。',
+          '加上 <code class="cu-code">cu-tooltip</code> 類別和 <code class="cu-code">data-cu-tooltip</code> 屬性來設定提示文字。純 CSS——不需要 JavaScript。滑鼠移入或 trigger 取得鍵盤焦點（<code class="cu-code">:focus-visible</code>）時顯示，因此內層要放按鈕、連結等可聚焦元素；滑鼠點擊後指標移開，提示不會停留。',
       },
       classes: {
         title: "CSS 類別",
@@ -81,11 +83,13 @@ export const tooltipPage: Record<
       },
       iconButtons: {
         title: "搭配圖示按鈕",
-        description: "Tooltip 對於僅含圖示的按鈕至關重要，用來傳達按鈕的用途。",
+        description:
+          'Tooltip 對於僅含圖示的按鈕至關重要，用來傳達按鈕的用途。提示文字由 CSS 繪製，輔助技術讀不到，每個按鈕仍要自帶 <code class="cu-code">aria-label</code>。',
       },
       richContent: {
         title: "豐富內容",
-        description: "Tooltip 可包含多行文字和格式化內容，提供更詳細的說明。",
+        description:
+          'Tooltip 可包含多行文字和格式化內容，提供更詳細的說明。以帶 <code class="cu-code">role="tooltip"</code> 的 DOM 元素製作，用 <code class="cu-code">aria-describedby</code> 連結 trigger，並在滑鼠移入與鍵盤焦點時顯示。',
       },
       withArrow: {
         title: "帶箭頭",
