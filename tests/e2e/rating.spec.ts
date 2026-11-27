@@ -1,5 +1,5 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
-import { openFixture } from "./helpers";
+import { disableTransitions, openFixture } from "./helpers";
 
 declare const CubbyUI: any;
 
@@ -239,6 +239,7 @@ test.describe("Rating", () => {
   });
 
   test("forced colors：選取與未選取的星以系統色與實心 / 空心區分，焦點以 outline 顯示", async ({ page }) => {
+    await disableTransitions(page);
     await page.emulateMedia({ forcedColors: "active" });
     const root = page.locator("#basic");
     await root.evaluate((el) => el.setAttribute("data-cu-rating-value", "2"));
@@ -269,7 +270,7 @@ test.describe("Rating", () => {
 test.describe("Rating（radio 寫法）", () => {
   test.beforeEach(async ({ page }) => {
     await openFixture(page, "rating-radio");
-    await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; }" });
+    await disableTransitions(page);
   });
 
   const labelColors = (root: Locator) =>

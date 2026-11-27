@@ -21,3 +21,25 @@ export async function openFixture(page: Page, name: string): Promise<void> {
   await page.goto(fixtureUrl(name));
   await page.waitForFunction(() => typeof (window as any).CubbyUI !== "undefined");
 }
+
+/**
+ * 停用所有 transition。狀態切換（加 class、切 forced colors 等）後立刻讀 computed style 的測試需要：
+ * 否則讀到的是過渡中的值，兩個狀態可能剛好同色（CI 較慢時才會出現的 flaky）。
+ */
+export async function disableTransitions(page: Page): Promise<void> {
+  await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; }" });
+}
+
+/** 假時鐘的起點；元件不依賴實際日期，只要固定即可 */
+const CLOCK_START = Date.parse("2026-01-01T00:00:00Z");
+
+/**
+ * 安裝假時鐘並暫停，之後只有 clock.runFor() / fastForward() 會推進時間。
+ * 只呼叫 clock.install() 時時間仍以真實速度流動（直到 pauseAt），「runFor(4_900) 後還在、再 200ms 消失」
+ * 這類邊界斷言會被測試步驟之間的真實時間吃掉，CI 或平行負載較重時偶發失敗。
+ * 在開啟頁面前呼叫；頁面已開啟時呼叫後需 page.reload()，頁面腳本才會改用假時鐘（暫停狀態會保留）。
+ */
+export async function installPausedClock(page: Page): Promise<void> {
+  await page.clock.install({ time: CLOCK_START });
+  await page.clock.pauseAt(CLOCK_START + 1000);
+}
