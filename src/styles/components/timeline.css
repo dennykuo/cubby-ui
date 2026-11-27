@@ -1,12 +1,12 @@
 /* Timeline
    ------------------------------------------------------------------ */
 .cu-timeline {
-  @apply relative space-y-0 pl-11;
+  @apply relative space-y-0 ps-11;
 }
 
 .cu-timeline::before {
   content: "";
-  @apply absolute top-3 bottom-3 left-3 w-px bg-border;
+  @apply absolute start-3 top-3 bottom-3 w-px bg-border;
 }
 
 .cu-timeline-item {
@@ -14,7 +14,13 @@
 }
 
 .cu-timeline-dot {
-  @apply absolute top-0.5 -left-8 flex size-7 -translate-x-1/2 items-center justify-center rounded-full border-2 border-border bg-background;
+  @apply absolute -start-8 top-0.5 flex size-7 -translate-x-1/2 items-center justify-center rounded-full border-2 border-border bg-background;
+}
+
+/* 圓點以 translate 往起始側退半個寬度，讓中心落在連接線上；translate 沒有邏輯版本，RTL 改往右推。
+   horizontal 與 alternating 奇數項沿用這組（同樣是往起始側），只有 alternating 偶數項另外覆寫 */
+.cu-timeline-dot:dir(rtl) {
+  @apply translate-x-1/2;
 }
 
 .cu-timeline-dot-icon {
@@ -95,19 +101,19 @@
 
 /* -- horizontal layout -- */
 .cu-timeline-horizontal {
-  @apply flex space-y-0 pl-0;
+  @apply flex space-y-0 ps-0;
 }
 
 .cu-timeline-horizontal::before {
-  @apply top-3.5 right-0 bottom-auto left-0 h-px w-full;
+  @apply inset-x-0 top-3.5 bottom-auto h-px w-full;
 }
 
 .cu-timeline-horizontal .cu-timeline-item {
-  @apply flex-1 pt-11 pb-0 pl-0 text-center;
+  @apply flex-1 ps-0 pt-11 pb-0 text-center;
 }
 
 .cu-timeline-horizontal .cu-timeline-dot {
-  @apply top-0 left-1/2 -translate-x-1/2;
+  @apply start-1/2 top-0;
 }
 
 .cu-timeline-horizontal .cu-timeline-content {
@@ -116,11 +122,15 @@
 
 /* -- alternating layout -- */
 .cu-timeline-alternating {
-  @apply pl-0;
+  @apply ps-0;
 }
 
 .cu-timeline-alternating::before {
-  @apply left-1/2 -translate-x-px;
+  @apply start-1/2 -translate-x-px;
+}
+
+.cu-timeline-alternating:dir(rtl)::before {
+  @apply translate-x-px;
 }
 
 .cu-timeline-alternating .cu-timeline-item {
@@ -128,19 +138,24 @@
 }
 
 .cu-timeline-alternating .cu-timeline-item:nth-child(odd) {
-  @apply ml-auto pl-10;
+  @apply ms-auto ps-10;
 }
 
 .cu-timeline-alternating .cu-timeline-item:nth-child(odd) .cu-timeline-dot {
-  @apply left-0 -translate-x-1/2;
+  @apply start-0;
 }
 
 .cu-timeline-alternating .cu-timeline-item:nth-child(even) {
-  @apply mr-auto pr-10 text-right;
+  @apply me-auto pe-10 text-end;
 }
 
+/* 偶數項的圓點貼在結束側邊緣，往結束側推半個寬度（RTL 為往左） */
 .cu-timeline-alternating .cu-timeline-item:nth-child(even) .cu-timeline-dot {
-  @apply right-0 left-auto translate-x-1/2;
+  @apply start-auto end-0 translate-x-1/2;
+}
+
+.cu-timeline-alternating .cu-timeline-item:nth-child(even) .cu-timeline-dot:dir(rtl) {
+  @apply -translate-x-1/2;
 }
 
 /* Forced colors（Windows 高對比）：連接線以背景色繪製，會被換成 Canvas 而消失，改用與邊框相同的 CanvasText */
