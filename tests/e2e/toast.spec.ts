@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { openFixture } from "./helpers";
+import { installPausedClock, openFixture } from "./helpers";
 
 declare const CubbyUI: any;
 
@@ -51,7 +51,7 @@ test.describe("Toast", () => {
   });
 
   test('trigger 的 data-cu-toast-duration="0" 不自動消失', async ({ page }) => {
-    await page.clock.install();
+    await installPausedClock(page);
     await page.reload();
     await page.click("#trigger");
     await page.clock.runFor(10_000);
@@ -59,7 +59,7 @@ test.describe("Toast", () => {
   });
 
   test("trigger 未設定 data-cu-toast-duration 時沿用預設 5000ms", async ({ page }) => {
-    await page.clock.install();
+    await installPausedClock(page);
     await page.reload();
     await page.click("#trigger-default");
     const live = page.locator(".cu-toast:not(.cu-toast-exit)");
@@ -157,7 +157,7 @@ test.describe("Toast", () => {
   });
 
   test("promise API：success / error 的 duration: 0 不自動消失，未指定時 5000ms 消失", async ({ page }) => {
-    await page.clock.install();
+    await installPausedClock(page);
     await page.reload();
     await page.waitForFunction(() => typeof (window as any).CubbyUI !== "undefined");
     await page.evaluate(() => {
