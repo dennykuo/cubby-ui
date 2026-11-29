@@ -109,6 +109,7 @@ Astro → Blade 轉換器採**大改**：改為中立的元件規格（IR），�
 - CSS anchor positioning 不在 Baseline 2024 內，未採用；等基準提高後再改為 CSS 優先
 - Hover Card 新增 JS 模式（`data-cu-hover-card`：hover 與 focus 都會開啟、延遲 `data-cu-hover-card-delay`、Escape 關閉、套用定位），純 CSS 模式保留並補上 `:focus-within`
 - 測試：`floating.spec.ts`（表格內 Dropdown、可捲動 Dialog 內 Combobox、貼近視窗底部翻轉、貼右緣位移、捲動跟隨、Hover Card；以四邊中點 `elementFromPoint` 命中面板判定完整可見——圓角讓四角命中不到）；既有 dropdown / combobox / multi-select / date-picker / overlays / examples spec 通過，forced colors fixture 不需變動
+- 2026-11-29 補：原本只在捲動 / 縮放視窗時重新定位，trigger 長高時面板停在原位——CI（Linux 字型較寬）上 Multi Select 第三個標籤換行，面板蓋住新的一行，移除按鈕點不到（macOS 沒換行所以本機沒抓到）。開啟期間改以 `ResizeObserver` 觀察 anchor 與面板（border-box），callback 排到下一個 frame 再定位，避免 `matchWidth` 改寬度觸發 ResizeObserver loop 錯誤；`floating.spec.ts` 與 `multi-select.spec.ts` 補上 trigger 長高、翻到上方的面板變矮、標籤換行三支測試
 
 ### #2 JS 核心改為元件自我註冊
 
@@ -491,7 +492,7 @@ export default defineComponent({
 - Tailwind 入口：`cubby-ui/tailwind.css`（`dist/tailwind/`：theme + motion + components，不帶 `source(none)`），Tailwind v4 專案 `@import` 後以 `@theme` 覆寫
 - color-mix fallback：基準內的瀏覽器都支援 `color-mix()`，建置時以 `unwrapColorMixFallbacks()` 展開 Tailwind 產生的 `@supports` 區塊（319 → 0），壓縮改用 lightningcss；`cubby-ui.min.css` 355 KB（gzip 34 KB）→ 313 KB（gzip 29 KB）
 - `tests/e2e/css-bundles.spec.ts`：每個分類包 + base 單獨載入時，該分類 fixture 的 computed style 與完整包相同；fallback 展開邏輯；Tailwind 入口在暫存專案可編譯
-- RTL：元件 CSS 的水平方向改為邏輯屬性（以 LTR 全部 fixture 與範例的 computed style 逐一比對確認 LTR 輸出不變），刻意保留實體方向的用法記錄在 `agent-guide/design-system.md`；文檔站元件預覽加 RTL 切換（`ComponentPreview` 的 RTL 按鈕，`docs-smoke.spec.ts` 驗證）；`tests/e2e/rtl.spec.ts` 驗證鏡像。補測試時發現可捲動 Tabs 的分頁列（`inline-flex`）會撐到內容寬、根本不會捲動（LTR 也壞），一併修正並讓捲動按鈕依書寫方向運作（`tabs-scroll.spec.ts`）；Back to Top 的 `cu-back-to-top-left` 原本沒有樣式，補上（起始側角落）。已知限制：Timeline alternating / horizontal 在 RTL 不鏡像
+- RTL：元件 CSS 的水平方向改為邏輯屬性（以 LTR 全部 fixture 與範例的 computed style 逐一比對確認 LTR 輸出不變），刻意保留實體方向的用法記錄在 `agent-guide/design-system.md`；文檔站元件預覽加 RTL 切換（`ComponentPreview` 的 RTL 按鈕，`docs-smoke.spec.ts` 驗證）；`tests/e2e/rtl.spec.ts` 驗證鏡像。補測試時發現可捲動 Tabs 的分頁列（`inline-flex`）會撐到內容寬、根本不會捲動（LTR 也壞），一併修正並讓捲動按鈕依書寫方向運作（`tabs-scroll.spec.ts`）；Back to Top 的 `cu-back-to-top-left` 原本沒有樣式，補上（起始側角落）。已知限制：Timeline alternating / horizontal 在 RTL 不鏡像（2026-11-28 已修正：基礎版實際上也未改為邏輯屬性，三種排列一併處理，`rtl.spec.ts` 補鏡像斷言）
 
 ---
 
