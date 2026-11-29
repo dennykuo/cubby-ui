@@ -370,18 +370,21 @@ export const PasswordInput = defineComponent({
 export const SearchInput = defineComponent({
   name: "SearchInput",
   blade: "search-input",
-  props: { clearable: prop.boolean(false) },
+  props: {
+    clearable: prop.boolean(false),
+    clearLabel: prop.string("Clear search", "清除按鈕的無障礙名稱（aria-label），非英文介面請傳入翻譯"),
+  },
   render: (p) => (
     <div class={cx("cu-input-search", UserClass)}>
-      <svg {...icon(16)} class="cu-input-search-icon">
+      <svg {...icon(16)} class="cu-input-search-icon" aria-hidden="true">
         <circle cx="11" cy="11" r="8"></circle>
         <path d="m21 21-4.3-4.3"></path>
       </svg>
       <input class="cu-input-search-field" type="search" {...Rest} />
       {when(
         p.clearable,
-        <button type="button" class="cu-input-search-clear" data-cu-search-clear>
-          <svg {...icon(14)}>
+        <button type="button" class="cu-input-search-clear" data-cu-search-clear aria-label={p.clearLabel}>
+          <svg {...icon(14)} aria-hidden="true">
             <path d="M18 6 6 18" />
             <path d="m6 6 12 12" />
           </svg>

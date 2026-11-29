@@ -18,10 +18,10 @@
 }
 
 .cu-input-search-clear {
-  @apply absolute end-2 top-1/2 flex size-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-sm text-muted-foreground opacity-0 transition-opacity duration-150 hover:text-foreground;
+  @apply invisible absolute end-2 top-1/2 flex size-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-sm text-muted-foreground opacity-0 transition-[opacity,visibility] duration-150 hover:text-foreground;
 }
 
-/* Show when input has a value */
+/* Show when input has a value (hidden = out of the tab order and not clickable) */
 .cu-input-search-field:not(:placeholder-shown) ~ .cu-input-search-clear {
-  @apply opacity-100;
+  @apply visible opacity-100;
 }

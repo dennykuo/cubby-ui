@@ -233,6 +233,41 @@ for (const spec of specs) {
   }
 }
 
+// 按鈕 / 連結要有無障礙名稱：aria-label、aria-labelledby、title，或 aria-hidden 以外的文字。
+// 純圖示的按鈕沒有名稱時，螢幕閱讀器只會念出「按鈕」。
+// KNOWN_UNNAMED 是已知缺口（TODO.md），修好後移除；清單內的元件已有名稱時也會報錯，避免清單過期。
+const KNOWN_UNNAMED = new Set(["NumberInput", "TransferListActions"]);
+const attrOf = (n, name) => (n.attrs || []).find((a) => a.name === name)?.value ?? null;
+const childrenOf = (n) => (n.content ? n.content.childNodes : n.childNodes || []);
+const visibleText = (n) =>
+  n.nodeName === "#text" ? n.value : attrOf(n, "aria-hidden") === "true" ? "" : childrenOf(n).map(visibleText).join("");
+function unnamedControls(node, out = []) {
+  const isControl = node.tagName === "button" || (node.tagName === "a" && attrOf(node, "href") !== null);
+  if (
+    isControl &&
+    !attrOf(node, "aria-label") &&
+    !attrOf(node, "aria-labelledby") &&
+    !attrOf(node, "title") &&
+    !visibleText(node).trim()
+  )
+    out.push(`<${node.tagName} class="${attrOf(node, "class") || ""}">`);
+  childrenOf(node).forEach((child) => unnamedControls(child, out));
+  return out;
+}
+const unnamedSpecs = new Set();
+for (const c of cases) {
+  const out = astro.get(c.id);
+  if (!out || out.error) continue;
+  const found = unnamedControls(parseFragment(out.html));
+  if (!found.length) continue;
+  unnamedSpecs.add(c.spec.name);
+  if (!KNOWN_UNNAMED.has(c.spec.name)) problems.push(`${c.id}：按鈕 / 連結沒有無障礙名稱 ${found.join(" ")}`);
+}
+for (const spec of specs) {
+  if (KNOWN_UNNAMED.has(spec.name) && !unnamedSpecs.has(spec.name))
+    problems.push(`${spec.name}：按鈕都已有無障礙名稱，請從 scripts/spec/parity.mjs 的 KNOWN_UNNAMED 移除`);
+}
+
 if (problems.length) {
   console.error(`✗ 規格等價比對：${problems.length} 個問題\n`);
   problems.slice(0, 40).forEach((p) => console.error("  • " + p));

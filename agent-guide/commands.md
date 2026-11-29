@@ -18,7 +18,7 @@
 - `npm run version-packages` — `changeset version`：依 `.changeset/` 決定版本號、寫入 `CHANGELOG.md` 並刪除已消耗的 changeset（發版時執行）
 - `npm run release` — `changeset publish`（由 `.github/workflows/release.yml` 在「Version Packages」PR 合併後執行；需要 repo secret `NPM_TOKEN`），之後 workflow 以 `npm pack` 的 tarball 附在 GitHub Release
 - `npm run spec:build` / `npm run spec:check` — 由元件規格（`src/components/spec/`）產生 `src/components/ui/*.astro` / 檢查兩者逐字一致（見 `component-spec.md`）
-- `npm run test:spec` — `scripts/spec/parity.mjs`：每個元件依 props 取樣，以 Astro Container API 與 illuminate/view 分別渲染，HTML 正規化後必須一致（`--only`、`--ref-git <rev>`、`--no-blade`）
+- `npm run test:spec` — `scripts/spec/parity.mjs`：每個元件依 props 取樣，以 Astro Container API 與 illuminate/view 分別渲染，HTML 正規化後必須一致，並檢查按鈕 / 連結都有無障礙名稱（`--only`、`--ref-git <rev>`、`--no-blade`）
 - `npm run meta:build` / `npm run meta:check` — `scripts/meta/build.mjs`：由 `src/components/meta/`（每元件一個 `<slug>.md`：JSON frontmatter = `components.json` 條目、本文 = `llms.txt` 段落；`_components.json` / `_llms.md` 為外層與版型）、`component-nav.ts` 與 `src/scripts/data-attrs.json` 產生 `components.json`、`llms.txt`、README 元件分類表、`cubby-ui.d.ts` 的 `DATA_ATTRS` 區段與 `src/scripts/data-attrs.js`；`--check` 只檢查是否為最新。兩者都會先檢查 meta 檔與 `_llms.md` 引用的 `cu-*` class 都定義在 `src/styles/components/`（`scripts/lib/css-classes.mjs`，與 `api-snapshot` 共用；`cu-x-{size}` / `cu-x-N` / `cu-x-*` 這類樣板寫法不算）
 - `npm run api:snapshot` / `npm run api:check` — `scripts/api-snapshot.mjs`：公開介面快照 `api-snapshot.json`（CSS class、CSS 變數、`data-cu-*`、事件、JS API、Blade 元件與 props）；有移除或改名時 `.changeset/` 須有標註「破壞性變更」或「棄用」的 changeset（政策見 `API.md`）
 - `npm run test:types` — `tsc -p tests/types/tsconfig.json`：以使用者角度型別檢查出貨的 `dist/` 型別（`cubby-ui`、`cubby-ui/esm/core`、`cubby-ui/esm/components/*`）；需先 `npm run build`

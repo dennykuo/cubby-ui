@@ -415,8 +415,9 @@ Styles apply only via `.cu-toggle-input + .cu-toggle`: never put `cu-toggle` on 
 ```
 
 **Search Input** ⚡ Interactive (clear button) — search field with an embedded icon
-Classes: `cu-input-search` (container), `cu-input-search-icon`, `cu-input-search-field`, `cu-input-search-clear` (optional clear button, shown while the field has a value)
+Classes: `cu-input-search` (container), `cu-input-search-icon`, `cu-input-search-field`, `cu-input-search-clear` (optional clear button, shown while the field has a value; hidden and out of the Tab order while empty)
 Data attributes: `data-cu-search-clear` (on the clear button; clears the field, returns focus and dispatches `input`)
+Astro `<SearchInput clearable />` / Blade `<x-cu.search-input clearable />` render the clear button; localize its `aria-label` with `clearLabel` / Blade `clear-label="清除搜尋"` (default "Clear search").
 ```html
 <div class="cu-input-search">
   <svg class="cu-input-search-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
