@@ -24,7 +24,10 @@
   animation: cu-float-in 0.15s ease;
 }
 
-/* .cu-menubar-item — shared with .cu-dropdown-item in dropdown.css */
+/* 與 .cu-dropdown-item 同款（dropdown.css）：Dropdown 在 overlay 分類包，各自定義才能只載入 navigation */
+.cu-menubar-item {
+  @apply relative flex w-full cursor-pointer items-center rounded-md px-2 py-1.5 text-sm transition-colors duration-150 outline-none hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground;
+}
 
 .cu-menubar-item-disabled {
   @apply pointer-events-none opacity-50;
@@ -46,19 +49,23 @@
   @apply ps-8;
 }
 
-/* Forced colors（Windows 高對比）：展開中的 trigger 只靠底色，改以系統選取色填滿
-   （forced-color-adjust: none 避免文字底板蓋掉 HighlightText；項目樣式見 dropdown.css）。
+/* Forced colors（Windows 高對比）：展開中的 trigger 與 hover / 鍵盤聚焦的項目只靠底色，改以系統選取色填滿
+   （與 Dropdown 項目一致；forced-color-adjust: none 避免文字底板蓋掉 HighlightText）。
    分隔線以背景色繪製會消失，改用與邊框相同的 CanvasText */
 @media (forced-colors: active) {
   .cu-menubar-separator {
     background-color: CanvasText;
   }
-  .cu-menubar-trigger[aria-expanded="true"] {
+  .cu-menubar-trigger[aria-expanded="true"],
+  .cu-menubar-item:hover,
+  .cu-menubar-item:focus-visible {
     forced-color-adjust: none;
     background-color: Highlight;
     color: HighlightText;
   }
-  .cu-menubar-trigger[aria-expanded="true"] * {
+  .cu-menubar-trigger[aria-expanded="true"] *,
+  .cu-menubar-item:hover *,
+  .cu-menubar-item:focus-visible * {
     border-color: currentColor;
     background-color: transparent;
     color: inherit;

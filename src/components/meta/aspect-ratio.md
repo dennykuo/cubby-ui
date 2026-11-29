@@ -1,7 +1,7 @@
 ---
 {
   "name": "Aspect Ratio",
-  "category": "layout",
+  "category": "basic",
   "interactive": false,
   "cssClasses": {
     "base": "cu-aspect-ratio",

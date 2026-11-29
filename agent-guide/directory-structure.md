@@ -37,7 +37,7 @@ src/
 ├── utils/                        — paths.ts（withBase / stripBase）、seo.ts（toPlainText / absoluteUrl）
 ├── styles/
 │   ├── theme.css                 — 設計 token（@theme static + .dark 覆寫）、全域焦點預設
-│   ├── motion.css                — prefers-reduced-motion 全域降低動畫
+│   ├── motion.css                — prefers-reduced-motion 全域降低動畫、跨分類共用的 keyframes（進 base.css）
 │   ├── components.css            — @layer components 包裝 + 依分類 @import components/*.css
 │   ├── components/               — 每元件一個 CSS 檔
 │   ├── lib.css                   — 套件 CSS 入口（tailwindcss source(none) + theme + motion + components）

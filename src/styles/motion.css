@@ -1,4 +1,6 @@
-/* 使用者偏好減少動態時，全域停用動畫與轉場（NPM 套件、分類 CSS 的 base.css 與 Tailwind 原始碼入口共用） */
+/* 動態：完整包、分類 CSS 的 base.css、Tailwind 原始碼入口與文檔站共用 */
+
+/* 使用者偏好減少動態時，全域停用動畫與轉場 */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -7,5 +9,14 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* 浮層面板的進場動畫：Dropdown、Popover、Context Menu（overlay）與 Menubar（navigation）共用。
+   放在 base，分類包只搭配 base.css 也拿得到 */
+@keyframes cu-float-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
   }
 }

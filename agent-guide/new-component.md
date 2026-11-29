@@ -2,7 +2,7 @@
 
 ## 新增元件完整 Checklist
 
-1. **CSS**：在 `src/styles/components/` 建立獨立 `.css` 檔（`cu-` 前綴），並在 `src/styles/components.css` 的 `@layer components` 對應分類區塊（TYPOGRAPHY / BASIC / FORMS / DATA DISPLAY / CONTENT / FEEDBACK / OVERLAY / NAVIGATION / LAYOUT / AI）加入 `@import`。分類 CSS 包（`dist/core/css/<分類>.css`）依這些區塊產生，放錯區塊會讓按需引入的使用者缺樣式
+1. **CSS**：在 `src/styles/components/` 建立獨立 `.css` 檔（`cu-` 前綴），並在 `src/styles/components.css` 的 `@layer components` 對應分類區塊（TYPOGRAPHY / BASIC / FORMS / DATA DISPLAY / CONTENT / FEEDBACK / OVERLAY / NAVIGATION / LAYOUT / AI）加入 `@import`。分類 CSS 包（`dist/core/css/<分類>.css`）依這些區塊產生，放錯區塊會讓按需引入的使用者缺樣式；區塊要與 `component-nav.ts` 的分類相同（meta 的 `category` 也要一致，`meta:check` 會擋），樣式不要寫進其他分類元件的檔案，跨分類共用的 keyframes 放 `motion.css`（`css-bundles.spec.ts` 會擋）
 2. **元件規格**：在 `src/components/spec/` 對應分類的 `*.spec.tsx` 新增規格（只有 class + slot 的子元件用 `simple()`），執行 `npm run spec:build` 產生 `src/components/ui/<Name>.astro`；寫法與限制見 [`component-spec.md`](./component-spec.md)。**不要手寫 `.astro` 或 Blade**
 3. **元資料**：在 `src/components/meta/<slug>.md` 新增 JSON frontmatter（`components.json` 條目：`cssClasses`、`dataAttributes`、`aria`、`notes`、`example`）與本文（`llms.txt` 段落：CSS class 清單 + HTML 範例），執行 `npm run meta:build` 產生 `components.json`、`llms.txt` 與 README 元件分類表
 4. **i18n 翻譯**：在 `src/i18n/pages/components/` 建立翻譯檔（`Record<Locale, {...}>`，含 en / zh-tw；頂層 `description` 為該頁專屬的一句描述）

@@ -3,7 +3,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { test, expect, type Page } from "@playwright/test";
-import { unwrapColorMixFallbacks } from "../../scripts/build-css.mjs";
+import { categories, unwrapColorMixFallbacks } from "../../scripts/build-css.mjs";
+import { readMeta } from "../../scripts/meta/build.mjs";
 import { fixtureUrl } from "./helpers";
 
 /**
@@ -14,18 +15,7 @@ import { fixtureUrl } from "./helpers";
  */
 const ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "../..");
 const dist = (p: string) => pathToFileURL(resolve(ROOT, "dist/core", p)).href;
-const CATEGORIES = [
-  "typography",
-  "basic",
-  "forms",
-  "data-display",
-  "feedback",
-  "overlay",
-  "navigation",
-  "content",
-  "layout",
-  "ai",
-];
+const CATEGORIES = categories().map((c) => c.slug);
 const PROPS = [
   "display",
   "position",
@@ -123,6 +113,56 @@ test.describe("CSS 產物", () => {
       });
     }
   }
+
+  // 上面的比對一次載入全部分類包，抓不到「只載入某一包」時缺的樣式；以下兩支確認每個分類包只搭配 base.css 就能使用
+
+  test("分類包只搭配 base.css 就能使用：用到的 @keyframes 定義在 base.css 或同一個分類包", () => {
+    const read = (p: string) => readFileSync(resolve(ROOT, "dist/core", p), "utf8");
+    const defined = (css: string) => new Set(Array.from(css.matchAll(/@keyframes\s+([\w-]+)/g), (m) => m[1]));
+    const all = defined(read("cubby-ui.css"));
+    const base = defined(read("css/base.css"));
+    const problems = new Set<string>();
+    for (const c of CATEGORIES) {
+      const css = read(`css/${c}.css`);
+      const own = defined(css);
+      for (const m of css.matchAll(/animation(?:-name)?\s*:([^;}]+)/g)) {
+        for (const name of m[1].split(/[\s,()]+/)) {
+          if (all.has(name) && !own.has(name) && !base.has(name)) problems.add(`${c}.css 用到 ${name}`);
+        }
+      }
+    }
+    expect([...problems]).toEqual([]);
+  });
+
+  test("元件樣式放在元件所屬的分類包：每個選擇器至少含一個該分類元件的 class（依 src/components/meta）", () => {
+    // 例如 Menubar（navigation）的項目樣式寫在 dropdown.css（overlay），只載入 navigation 時項目就沒有樣式。
+    // 情境樣式（.cu-data-table .cu-checkbox）含自己分類的 class，不算；meta 沒列的 class 不判斷
+    const kebab = (s: string) => s.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
+    const owners = new Map<string, Set<string>>();
+    const collect = (v: unknown, category: string): void => {
+      if (typeof v === "string") {
+        for (const k of v.split(/\s+/))
+          if (k.startsWith("cu-")) (owners.get(k) ?? owners.set(k, new Set()).get(k)!).add(category);
+      } else if (v && typeof v === "object") Object.values(v).forEach((x) => collect(x, category));
+    };
+    for (const { data } of readMeta().values()) collect(data.cssClasses, kebab(data.category));
+    const problems = new Set<string>();
+    for (const { slug, imports } of categories()) {
+      for (const file of imports) {
+        const css = readFileSync(resolve(ROOT, "src/styles/components", file), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+        for (const m of css.matchAll(/([^{};]+)\{/g)) {
+          if (m[1].trim().startsWith("@")) continue;
+          for (const part of m[1].split(",")) {
+            const known = Array.from(part.matchAll(/\.(cu-[a-z0-9-]+)/g), (x) => x[1]).filter((k) => owners.has(k));
+            if (known.length && !known.some((k) => owners.get(k)!.has(slug))) {
+              problems.add(`${file}（${slug}）：${part.trim()}（屬於 ${[...owners.get(known[0])!].join(" / ")}）`);
+            }
+          }
+        }
+      }
+    }
+    expect([...problems]).toEqual([]);
+  });
 
   test("color-mix fallback 展開：以 @supports 內引用 token 的宣告取代 fallback，含規則的 @supports 保留", () => {
     const input = [

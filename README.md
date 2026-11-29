@@ -44,7 +44,7 @@ import "cubby-ui";       // 全部互動元件，DOMContentLoaded 時自動初�
 只需要部分元件時可按需引入（CSS 依分類、JS 依元件）：
 
 ```javascript
-import "cubby-ui/css/base";      // 必要：preflight、設計 token、焦點與 reduced motion
+import "cubby-ui/css/base";      // 必要：preflight、設計 token、焦點、reduced motion 與共用動畫
 import "cubby-ui/css/overlay";   // 分類：typography、basic、forms、data-display、feedback、overlay、navigation、content、layout、ai
 
 import { register, init } from "cubby-ui/esm/core";

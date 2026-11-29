@@ -12,10 +12,9 @@
   animation: cu-float-in 0.15s ease;
 }
 
-/* Shared item style for Dropdown & Menubar
-   （項目為 <button> 時可被 Tab 聚焦，focus-visible 套用與 hover 相同的底色，鍵盤焦點才看得見） */
-.cu-dropdown-item,
-.cu-menubar-item {
+/* 項目為 <button> 時可被 Tab 聚焦，focus-visible 套用與 hover 相同的底色，鍵盤焦點才看得見。
+   Menubar 項目（menubar.css）同款：分屬 overlay / navigation 兩個分類包，各自定義才能單獨載入 */
+.cu-dropdown-item {
   @apply relative flex w-full cursor-pointer items-center rounded-md px-2 py-1.5 text-sm transition-colors duration-150 outline-none hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground;
 }
 
@@ -44,7 +43,7 @@
 }
 
 /* Forced colors（Windows 高對比）：背景色會被換成 Canvas，hover / 鍵盤高亮的項目看不出來。
-   改以系統選取色填滿（與原生選單一致；Menubar 項目共用）。forced-color-adjust: none 才不會在文字後方
+   改以系統選取色填滿（與原生選單一致；Menubar 項目同款，見 menubar.css）。forced-color-adjust: none 才不會在文字後方
    墊上 Canvas 底板（backplate）蓋掉 HighlightText；子元素（快捷鍵、圖示、Kbd）一併改用 HighlightText。
    分隔線以背景色繪製會跟著消失，改用與邊框相同的 CanvasText */
 @media (forced-colors: active) {
@@ -53,28 +52,16 @@
   }
   .cu-dropdown-item:hover,
   .cu-dropdown-item:focus-visible,
-  .cu-dropdown-item.cu-dropdown-item-highlight,
-  .cu-menubar-item:hover,
-  .cu-menubar-item:focus-visible {
+  .cu-dropdown-item.cu-dropdown-item-highlight {
     forced-color-adjust: none;
     background-color: Highlight;
     color: HighlightText;
   }
   .cu-dropdown-item:hover *,
   .cu-dropdown-item:focus-visible *,
-  .cu-dropdown-item.cu-dropdown-item-highlight *,
-  .cu-menubar-item:hover *,
-  .cu-menubar-item:focus-visible * {
+  .cu-dropdown-item.cu-dropdown-item-highlight * {
     border-color: currentColor;
     background-color: transparent;
     color: inherit;
-  }
-}
-
-/* Shared float-in animation for dropdown / popover / menubar */
-@keyframes cu-float-in {
-  from {
-    opacity: 0;
-    transform: scale(0.95);
   }
 }

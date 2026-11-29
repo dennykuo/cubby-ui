@@ -3,7 +3,7 @@
  * 建置 NPM 套件的 CSS（npm run build 呼叫）：
  *
  *   dist/core/cubby-ui.css / .min.css      全部元件（src/styles/lib.css）
- *   dist/core/css/base.css / .min.css      Tailwind preflight + 設計 token + 全域焦點與 reduced motion
+ *   dist/core/css/base.css / .min.css      Tailwind preflight + 設計 token + 全域焦點與 reduced motion + 跨分類共用的 keyframes
  *   dist/core/css/<分類>.css / .min.css     各分類的元件（typography、basic、forms、data-display、feedback、
  *                                           overlay、navigation、content、layout、ai；依 components.css 的區段），
  *                                           需搭配 base.css 使用
@@ -94,8 +94,12 @@ function emit(css, file) {
   writeFileSync(file.replace(/\.css$/, ".min.css"), minify(unwrapped, file));
 }
 
-/** components.css 的分類區段：`/* ===== FORMS ===== *\/` 之後的 @import */
-function categories() {
+/**
+ * components.css 的分類區段：`/* ===== FORMS ===== *\/` 之後的 @import（依出現順序，即完整包內的順序）。
+ * tests/e2e/css-bundles.spec.ts 共用。
+ * @returns {{ slug: string, imports: string[] }[]} slug 為分類包檔名（`data-display`），imports 為元件 CSS 檔名
+ */
+export function categories() {
   const src = readFileSync(resolve(STYLES, "components.css"), "utf8");
   const out = [];
   let current = null;

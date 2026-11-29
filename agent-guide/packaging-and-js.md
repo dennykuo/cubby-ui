@@ -10,7 +10,7 @@
 dist/
 ├── core/                       # 框架無關的核心檔案
 │   ├── cubby-ui.css / .min.css # 全部元件 CSS（@apply 已展開、source(none) 不含 utility；color-mix fallback 已展開，見下）
-│   ├── css/                    # 分類 CSS：base.css（preflight + 全部 token + 焦點 + reduced motion）與
+│   ├── css/                    # 分類 CSS：base.css（preflight + 全部 token + 焦點 + reduced motion + 跨分類共用的 keyframes）與
 │   │                           #   typography / basic / forms / data-display / feedback / overlay / navigation / content / layout / ai
 │   ├── cubby-ui.js / .min.js   # 互動元件 JS（UMD：CommonJS / AMD / window.CubbyUI），自動初始化
 │   ├── cubby-ui.min.js.map
@@ -23,7 +23,7 @@ dist/
 
 `package.json` 的 `exports`：`cubby-ui`（UMD + 型別 + style）、`cubby-ui/css`、`cubby-ui/css/min`、`cubby-ui/css/*`（分類）、`cubby-ui/tailwind.css`、`cubby-ui/js`、`cubby-ui/js/min`、`cubby-ui/esm`、`cubby-ui/esm/core`、`cubby-ui/esm/components/*`、`cubby-ui/components.json`。
 
-CSS 建置細節（`scripts/build-css.mjs`）：分類包以 `@reference "tailwindcss"` 與 `@reference` theme.css 編譯（可 `@apply` token 但不重複輸出 token / preflight），因此 theme.css 使用 `@theme static`，`base.css` 輸出全部 token；元件 CSS 直接引用 Tailwind 色票變數時，fallback 要寫成與 v4 token 相同的值（例如 Rating 的 `var(--color-amber-400, oklch(…))`），分類包才會與完整包一致。Tailwind 對 `bg-primary/8` 這類半透明修飾會輸出 fallback 與 `@supports (color: color-mix(in lab, red, red))` 兩份，瀏覽器支援基準下 fallback 永遠不會生效，建置時以 `unwrapColorMixFallbacks()` 展開（約減少 14%）；壓縮由 lightningcss 依 `BROWSER_TARGETS` 執行。`tests/e2e/css-bundles.spec.ts` 驗證分類包與完整包樣式相同、展開邏輯與 Tailwind 入口可編譯。
+CSS 建置細節（`scripts/build-css.mjs`）：分類包以 `@reference "tailwindcss"` 與 `@reference` theme.css 編譯（可 `@apply` token 但不重複輸出 token / preflight），因此 theme.css 使用 `@theme static`，`base.css` 輸出全部 token；元件 CSS 直接引用 Tailwind 色票變數時，fallback 要寫成與 v4 token 相同的值（例如 Rating 的 `var(--color-amber-400, oklch(…))`），分類包才會與完整包一致。Tailwind 對 `bg-primary/8` 這類半透明修飾會輸出 fallback 與 `@supports (color: color-mix(in lab, red, red))` 兩份，瀏覽器支援基準下 fallback 永遠不會生效，建置時以 `unwrapColorMixFallbacks()` 展開（約減少 14%）；壓縮由 lightningcss 依 `BROWSER_TARGETS` 執行。每個分類包只搭配 `base.css` 就要能用：元件樣式只寫在元件所屬分類的檔案（分類以 `src/components/meta` 為準；兩個分類的元件同款時各自定義，例如 Dropdown 與 Menubar 的項目），跨分類共用的 `@keyframes` 放 `motion.css`（進 base）。`tests/e2e/css-bundles.spec.ts` 驗證分類包與完整包樣式相同、每個選擇器都含所屬分類元件的 class、分類包用到的 keyframes 都在 base 或同一包內，以及展開邏輯與 Tailwind 入口可編譯。
 
 執行 `npm run build:blade` 後產生：
 

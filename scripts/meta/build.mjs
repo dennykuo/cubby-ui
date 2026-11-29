@@ -79,19 +79,45 @@ function buildLlms(meta) {
 }
 
 /** README「元件分類」表（component-nav.ts 的 componentGroups 與 ui.ts 的英文分類標籤） */
-function buildReadme() {
+/** component-nav.ts 的元件分類群組（依側邊欄順序）：key、i18n 標籤與元件名稱。README 分類表與分類檢查共用 */
+function navGroups() {
   const navSrc = read("src/data/component-nav.ts");
   const uiSrc = read("src/i18n/ui.ts");
-  const groups = [...navSrc.matchAll(/\{\s*key:\s*"(\w+)"\s+as const,\s*items:\s*(\w+),?\s*\}/g)].map(
-    ([, key, varName]) => {
-      const block = navSrc.match(new RegExp(`export const ${varName}: NavItem\\[\\] = \\[([\\s\\S]*?)\\];`));
-      const label = uiSrc.match(new RegExp(`^\\s+${key}:\\s*["']([^"']+)["']`, "m"));
-      return {
-        label: label ? label[1] : key,
-        names: block ? [...block[1].matchAll(/name:\s*"([^"]+)"/g)].map((m) => m[1]) : [],
-      };
-    },
-  );
+  return [...navSrc.matchAll(/\{\s*key:\s*"(\w+)"\s+as const,\s*items:\s*(\w+),?\s*\}/g)].map(([, key, varName]) => {
+    const block = navSrc.match(new RegExp(`export const ${varName}: NavItem\\[\\] = \\[([\\s\\S]*?)\\];`));
+    const label = uiSrc.match(new RegExp(`^\\s+${key}:\\s*["']([^"']+)["']`, "m"));
+    return {
+      key,
+      label: label ? label[1] : key,
+      names: block ? [...block[1].matchAll(/name:\s*"([^"]+)"/g)].map((m) => m[1]) : [],
+    };
+  });
+}
+
+/** nav 群組 key（沿用 i18n ui.ts 的鍵）與 meta category 寫法不同的對照 */
+const NAV_KEY_CATEGORY = { layouts: "layout" };
+
+/**
+ * meta 的 category 必須與 component-nav.ts 的分類一致：分類以 nav 為準（側邊欄、README 分類表、CSS 分類包），
+ * components.json 與 css-bundles.spec.ts 的分類歸屬檢查讀的是 meta。nav 沒有獨立頁的元件
+ * （Link、List、Paragraph 併在 Typography 頁）不檢查。
+ * @returns {string[]} 問題清單
+ */
+export function categoryMismatches(meta) {
+  const navCategory = new Map();
+  for (const g of navGroups()) for (const n of g.names) navCategory.set(n, NAV_KEY_CATEGORY[g.key] ?? g.key);
+  const problems = [];
+  for (const { file, data } of meta.values()) {
+    const expected = navCategory.get(data.name);
+    if (expected && expected !== data.category) {
+      problems.push(`src/components/meta/${file}：category 為 "${data.category}"，component-nav.ts 為 "${expected}"`);
+    }
+  }
+  return problems;
+}
+
+function buildReadme() {
+  const groups = navGroups();
   const table = [
     "| 分類 | 元件 |",
     "|------|------|",
@@ -169,6 +195,12 @@ async function main() {
   if (unknown.length) {
     console.error("✗ 文件引用了元件 CSS 沒有定義的 class：");
     unknown.forEach((p) => console.error("  • " + p));
+    process.exit(1);
+  }
+  const mismatched = categoryMismatches(meta);
+  if (mismatched.length) {
+    console.error("✗ 元件 meta 的 category 與 component-nav.ts 的分類不一致：");
+    mismatched.forEach((p) => console.error("  • " + p));
     process.exit(1);
   }
   const { dts, js } = buildDataAttrs();
