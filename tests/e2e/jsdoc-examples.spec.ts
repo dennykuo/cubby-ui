@@ -73,6 +73,15 @@ test.describe("JSDoc HTML 範例", () => {
     await expect(page.locator(".cu-multi-select-tag")).toHaveCount(0);
   });
 
+  test("search-clear：清除按鈕清空輸入框並把焦點還給輸入框", async ({ page }) => {
+    await mount(page, "search-clear");
+    const field = page.locator(".cu-input-search-field");
+    await field.fill("query");
+    await page.locator("[data-cu-search-clear]").click();
+    await expect(field).toHaveValue("");
+    await expect(field).toBeFocused();
+  });
+
   test("data-table-expandable：展開按鈕切換下一列與 aria-expanded", async ({ page }) => {
     await mount(page, "data-table-expandable");
     const trigger = page.locator("[data-cu-expand-row]");

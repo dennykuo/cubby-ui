@@ -272,13 +272,16 @@
     {
       "name": "Search Input",
       "category": "forms",
-      "interactive": false,
+      "interactive": true,
       "cssClasses": {
         "base": "cu-input-search",
         "parts": ["cu-input-search-icon", "cu-input-search-field", "cu-input-search-clear"]
       },
-      "notes": "The wrapper cu-input-search positions the icon; the <input> gets cu-input-search-field. Optional clear button cu-input-search-clear (after the input) appears while the field has a value; clearing the value is up to your script (or use Input Clearable).",
-      "example": "<div class=\"cu-input-search\"><svg class=\"cu-input-search-icon\" xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input type=\"search\" class=\"cu-input-search-field\" placeholder=\"Search...\" aria-label=\"Search\"></div>"
+      "dataAttributes": {
+        "clear": "data-cu-search-clear"
+      },
+      "notes": "The wrapper cu-input-search positions the icon; the <input> gets cu-input-search-field. Optional clear button cu-input-search-clear (after the input, with data-cu-search-clear and an aria-label) appears while the field has a value — visibility is pure CSS (:not(:placeholder-shown)), so give the input a placeholder; while hidden it is visibility: hidden, so it is out of the Tab order and cannot be clicked. cubby-ui.js handles the click: it empties the field, returns focus to it and dispatches a bubbling input event; disabled or read-only fields are left untouched. Astro <SearchInput clearable /> and Blade <x-cu.search-input clearable /> render the button; localize its aria-label with clearLabel / Blade clear-label (default \"Clear search\").",
+      "example": "<div class=\"cu-input-search\"><svg class=\"cu-input-search-icon\" xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input type=\"search\" class=\"cu-input-search-field\" placeholder=\"Search...\" aria-label=\"Search\"><button type=\"button\" class=\"cu-input-search-clear\" data-cu-search-clear aria-label=\"Clear search\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg></button></div>"
     },
     {
       "name": "File Input",
@@ -314,7 +317,7 @@
         "increment": "data-cu-number-increment"
       },
       "aria": ["spinbutton"],
-      "notes": "Use native <input type=\"number\"> with min/max/step. Buttons use data-cu-number-decrement / data-cu-number-increment. Give the buttons type=\"button\" so they do not submit a surrounding <form>.",
+      "notes": "Use native <input type=\"number\"> with min/max/step. Buttons use data-cu-number-decrement / data-cu-number-increment. Give the buttons type=\"button\" so they do not submit a surrounding <form>, and an aria-label (icon-only buttons are otherwise announced as just \"button\"). Astro <NumberInput /> / Blade <x-cu.number-input /> label them \"Decrease\" / \"Increase\"; localize with decrementLabel / incrementLabel (Blade decrement-label / increment-label).",
       "example": "<div class=\"cu-number-input\" data-cu-number-input><button type=\"button\" class=\"cu-button cu-button-outline cu-button-icon-sm\" data-cu-number-decrement aria-label=\"Decrease\">−</button><input type=\"number\" class=\"cu-input\" data-cu-number-field min=\"0\" max=\"100\" value=\"0\" aria-label=\"Quantity\"><button type=\"button\" class=\"cu-button cu-button-outline cu-button-icon-sm\" data-cu-number-increment aria-label=\"Increase\">+</button></div>"
     },
     {
@@ -419,7 +422,7 @@
         "search": "data-cu-transfer-search",
         "value": "data-cu-value"
       },
-      "notes": "data-cu-transfer-panel values: 'left' or 'right'. data-cu-transfer-check-all, count, search use 'left'/'right' values matching panel. Each item is a .cu-transfer-list-item (wrap the checkbox in <label>) inside .cu-transfer-list-content; both panels need a .cu-transfer-list-content so moved items have somewhere to go. Action buttons need type=\"button\".",
+      "notes": "data-cu-transfer-panel values: 'left' or 'right'. data-cu-transfer-check-all, count, search use 'left'/'right' values matching panel. Each item is a .cu-transfer-list-item (wrap the checkbox in <label>) inside .cu-transfer-list-content; both panels need a .cu-transfer-list-content so moved items have somewhere to go. Action buttons need type=\"button\" and an aria-label (they only contain an arrow icon). Astro <TransferListActions /> / Blade <x-cu.transfer-list.actions /> label them \"Move to selected\" / \"Move to available\"; localize with toRightLabel / toLeftLabel (Blade to-right-label / to-left-label).",
       "example": "<div class=\"cu-transfer-list\" data-cu-transfer-list><div class=\"cu-transfer-list-panel\" data-cu-transfer-panel=\"left\"><div class=\"cu-transfer-list-header\"><input type=\"checkbox\" class=\"cu-checkbox\" data-cu-transfer-check-all=\"left\" aria-label=\"Select all available\"><span class=\"cu-transfer-list-header-title\">Available</span><span class=\"cu-transfer-list-header-count\" data-cu-transfer-count=\"left\"></span></div><div class=\"cu-transfer-list-search\"><input class=\"cu-transfer-list-search-input\" data-cu-transfer-search=\"left\" placeholder=\"Search...\" aria-label=\"Search available\"></div><div class=\"cu-transfer-list-content\"><label class=\"cu-transfer-list-item\"><input type=\"checkbox\" class=\"cu-checkbox\" data-cu-transfer-check data-cu-value=\"react\"><span>React</span></label><label class=\"cu-transfer-list-item\"><input type=\"checkbox\" class=\"cu-checkbox\" data-cu-transfer-check data-cu-value=\"vue\"><span>Vue</span></label></div></div><div class=\"cu-transfer-list-actions\"><button type=\"button\" class=\"cu-transfer-list-actions-button\" data-cu-transfer-to-right aria-label=\"Move to selected\" disabled>→</button><button type=\"button\" class=\"cu-transfer-list-actions-button\" data-cu-transfer-to-left aria-label=\"Move to available\" disabled>←</button></div><div class=\"cu-transfer-list-panel\" data-cu-transfer-panel=\"right\"><div class=\"cu-transfer-list-header\"><input type=\"checkbox\" class=\"cu-checkbox\" data-cu-transfer-check-all=\"right\" aria-label=\"Select all selected\"><span class=\"cu-transfer-list-header-title\">Selected</span><span class=\"cu-transfer-list-header-count\" data-cu-transfer-count=\"right\"></span></div><div class=\"cu-transfer-list-search\"><input class=\"cu-transfer-list-search-input\" data-cu-transfer-search=\"right\" placeholder=\"Search...\" aria-label=\"Search selected\"></div><div class=\"cu-transfer-list-content\"></div></div></div>"
     },
     {

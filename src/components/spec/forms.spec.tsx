@@ -309,11 +309,19 @@ export const NumberInput = defineComponent({
     step: prop.number(1),
     value: prop.number(0),
     disabled: prop.boolean(false),
+    decrementLabel: prop.string("Decrease", "遞減按鈕的無障礙名稱（aria-label），非英文介面請傳入翻譯"),
+    incrementLabel: prop.string("Increase", "遞增按鈕的無障礙名稱（aria-label），非英文介面請傳入翻譯"),
   },
   render: (p) => (
     <div class={cx("cu-number-input", toggle("cu-number-input-disabled", p.disabled), UserClass)} data-cu-number-input>
-      <button type="button" class="cu-number-input-button" data-cu-number-decrement disabled={p.disabled}>
-        <svg {...icon(16)}>
+      <button
+        type="button"
+        class="cu-number-input-button"
+        data-cu-number-decrement
+        disabled={p.disabled}
+        aria-label={p.decrementLabel}
+      >
+        <svg {...icon(16)} aria-hidden="true">
           <path d="M5 12h14" />
         </svg>
       </button>
@@ -328,8 +336,14 @@ export const NumberInput = defineComponent({
         disabled={p.disabled}
         {...Rest}
       />
-      <button type="button" class="cu-number-input-button" data-cu-number-increment disabled={p.disabled}>
-        <svg {...icon(16)}>
+      <button
+        type="button"
+        class="cu-number-input-button"
+        data-cu-number-increment
+        disabled={p.disabled}
+        aria-label={p.incrementLabel}
+      >
+        <svg {...icon(16)} aria-hidden="true">
           <path d="M5 12h14" />
           <path d="M12 5v14" />
         </svg>
@@ -370,18 +384,21 @@ export const PasswordInput = defineComponent({
 export const SearchInput = defineComponent({
   name: "SearchInput",
   blade: "search-input",
-  props: { clearable: prop.boolean(false) },
+  props: {
+    clearable: prop.boolean(false),
+    clearLabel: prop.string("Clear search", "清除按鈕的無障礙名稱（aria-label），非英文介面請傳入翻譯"),
+  },
   render: (p) => (
     <div class={cx("cu-input-search", UserClass)}>
-      <svg {...icon(16)} class="cu-input-search-icon">
+      <svg {...icon(16)} class="cu-input-search-icon" aria-hidden="true">
         <circle cx="11" cy="11" r="8"></circle>
         <path d="m21 21-4.3-4.3"></path>
       </svg>
       <input class="cu-input-search-field" type="search" {...Rest} />
       {when(
         p.clearable,
-        <button type="button" class="cu-input-search-clear" data-cu-search-clear>
-          <svg {...icon(14)}>
+        <button type="button" class="cu-input-search-clear" data-cu-search-clear aria-label={p.clearLabel}>
+          <svg {...icon(14)} aria-hidden="true">
             <path d="M18 6 6 18" />
             <path d="m6 6 12 12" />
           </svg>
@@ -583,15 +600,31 @@ const SIDES = ["left", "right"] as const;
 export const TransferListActions = defineComponent({
   name: "TransferListActions",
   blade: "transfer-list.actions",
-  render: () => (
+  props: {
+    toRightLabel: prop.string("Move to selected", "移到右側清單按鈕的無障礙名稱（aria-label），非英文介面請傳入翻譯"),
+    toLeftLabel: prop.string("Move to available", "移到左側清單按鈕的無障礙名稱（aria-label），非英文介面請傳入翻譯"),
+  },
+  render: (p) => (
     <div class={cx("cu-transfer-list-actions", UserClass)} {...Rest}>
-      <button type="button" class="cu-transfer-list-actions-button" data-cu-transfer-to-right disabled>
-        <svg {...icon(16)}>
+      <button
+        type="button"
+        class="cu-transfer-list-actions-button"
+        data-cu-transfer-to-right
+        disabled
+        aria-label={p.toRightLabel}
+      >
+        <svg {...icon(16)} aria-hidden="true">
           <polyline points="9 18 15 12 9 6" />
         </svg>
       </button>
-      <button type="button" class="cu-transfer-list-actions-button" data-cu-transfer-to-left disabled>
-        <svg {...icon(16)}>
+      <button
+        type="button"
+        class="cu-transfer-list-actions-button"
+        data-cu-transfer-to-left
+        disabled
+        aria-label={p.toLeftLabel}
+      >
+        <svg {...icon(16)} aria-hidden="true">
           <polyline points="15 18 9 12 15 6" />
         </svg>
       </button>

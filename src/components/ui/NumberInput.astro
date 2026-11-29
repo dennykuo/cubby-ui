@@ -7,22 +7,26 @@ interface Props {
   step?: number;
   value?: number;
   disabled?: boolean;
+  /** 遞減按鈕的無障礙名稱（aria-label），非英文介面請傳入翻譯 */
+  decrementLabel?: string;
+  /** 遞增按鈕的無障礙名稱（aria-label），非英文介面請傳入翻譯 */
+  incrementLabel?: string;
   class?: string;
   [key: string]: any;
 }
 
-const { min, max, step = 1, value = 0, disabled = false, class: className, ...rest } = Astro.props;
+const { min, max, step = 1, value = 0, disabled = false, decrementLabel = "Decrease", incrementLabel = "Increase", class: className, ...rest } = Astro.props;
 ---
 
 <div class:list={["cu-number-input", (disabled ? "cu-number-input-disabled" : undefined), className]} data-cu-number-input>
-  <button type="button" class="cu-number-input-button" data-cu-number-decrement disabled={disabled}>
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <button type="button" class="cu-number-input-button" data-cu-number-decrement disabled={disabled} aria-label={decrementLabel}>
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M5 12h14" />
     </svg>
   </button>
   <input class="cu-number-input-field" data-cu-number-field type="number" value={value} min={min} max={max} step={step} disabled={disabled} {...rest} />
-  <button type="button" class="cu-number-input-button" data-cu-number-increment disabled={disabled}>
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <button type="button" class="cu-number-input-button" data-cu-number-increment disabled={disabled} aria-label={incrementLabel}>
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M5 12h14" />
       <path d="M12 5v14" />
     </svg>

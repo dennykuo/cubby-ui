@@ -69,6 +69,7 @@ const FORM_ROOTS = [
   "[data-cu-color-picker]",
   "[data-cu-transfer-list]",
   "[data-cu-input-clearable]",
+  ".cu-input-search",
   "[data-cu-toggle-group]",
   "[data-cu-rating]",
   "[data-cu-dropzone]",
@@ -137,6 +138,7 @@ const PART_ROOT: Record<string, string> = {
   "data-cu-kanban-card": "[data-cu-kanban]",
   "data-cu-expand-row": "[data-cu-data-table-expandable]",
   "data-cu-input-clear": "[data-cu-input-clearable]",
+  "data-cu-search-clear": ".cu-input-search",
   "data-cu-alert-expand-trigger": "[data-cu-alert-expandable]",
   "data-cu-alert-expandable-content": "[data-cu-alert-expandable]",
   "data-cu-password-toggle": "[data-cu-password-input]",
@@ -216,6 +218,7 @@ const ROOT_PARTS: Record<string, string[]> = {
   "[data-cu-speed-dial]": ["[data-cu-speed-dial-trigger]", "[data-cu-speed-dial-actions]"],
   "[data-cu-kanban]": ["[data-cu-kanban-column-body]"],
   "[data-cu-input-clearable]": ["input", "[data-cu-input-clear]"],
+  ".cu-input-search:has([data-cu-search-clear])": [".cu-input-search-field"],
   "[data-cu-alert-expandable]": ["[data-cu-alert-expand-trigger]", "[data-cu-alert-expandable-content]"],
   "[data-cu-data-table-expandable]": ["[data-cu-expand-row]"],
   "[data-cu-pin-input]": [".cu-pin-input-field"],
@@ -257,6 +260,7 @@ const CLASS_HOOKS: Array<[string, string]> = [
   [".cu-date-picker-content", "data-cu-date-picker-content"],
   [".cu-password-input-toggle", "data-cu-password-toggle"],
   [".cu-input-clear", "data-cu-input-clear"],
+  [".cu-input-search-clear", "data-cu-search-clear"],
   [".cu-alert-expand-trigger", "data-cu-alert-expand-trigger"],
   [".cu-alert-expandable-content", "data-cu-alert-expandable-content"],
   [".cu-data-table-expand-trigger", "data-cu-expand-row"],
@@ -326,6 +330,7 @@ const ACTIVATABLE = [
   "[data-cu-alert-expand-trigger]",
   "[data-cu-expand-row]",
   "[data-cu-input-clear]",
+  "[data-cu-search-clear]",
   "[data-cu-back-to-top]",
   "[data-cu-dialog-close]",
   "[data-cu-drawer-close]",
@@ -1138,6 +1143,17 @@ const PROBES: Array<{ selector: string; run: Probe }> = [
       await input.fill("e2e");
       await btn.click();
       if ((await input.inputValue()) !== "") return "點擊清除鈕後輸入框沒有清空";
+    },
+  },
+  {
+    selector: ".cu-input-search:has([data-cu-search-clear])",
+    run: async (_page, root) => {
+      const field = root.locator(".cu-input-search-field").first();
+      if (!(await field.isEditable())) return;
+      await field.fill("e2e");
+      await root.locator("[data-cu-search-clear]").first().click();
+      if ((await field.inputValue()) !== "") return "點擊清除鈕後輸入框沒有清空";
+      if (!(await field.evaluate((el) => el === document.activeElement))) return "清除後焦點沒有回到輸入框";
     },
   },
   {

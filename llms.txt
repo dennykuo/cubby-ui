@@ -414,11 +414,21 @@ Styles apply only via `.cu-toggle-input + .cu-toggle`: never put `cu-toggle` on 
 <input type="range" class="cu-range" min="0" max="100" value="50">
 ```
 
-**Search Input**
+**Search Input** ⚡ Interactive (clear button) — search field with an embedded icon
+Classes: `cu-input-search` (container), `cu-input-search-icon`, `cu-input-search-field`, `cu-input-search-clear` (optional clear button, shown while the field has a value; hidden and out of the Tab order while empty)
+Data attributes: `data-cu-search-clear` (on the clear button; clears the field, returns focus and dispatches `input`)
+Astro `<SearchInput clearable />` / Blade `<x-cu.search-input clearable />` render the clear button; localize its `aria-label` with `clearLabel` / Blade `clear-label="清除搜尋"` (default "Clear search").
 ```html
 <div class="cu-input-search">
   <svg class="cu-input-search-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
   <input type="search" class="cu-input-search-field" placeholder="Search..." aria-label="Search">
+</div>
+
+<!-- Clearable -->
+<div class="cu-input-search">
+  <svg class="cu-input-search-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+  <input type="search" class="cu-input-search-field" placeholder="Search..." aria-label="Search">
+  <button type="button" class="cu-input-search-clear" data-cu-search-clear aria-label="Clear search"><svg aria-hidden="true"><!-- x icon --></svg></button>
 </div>
 ```
 
@@ -441,7 +451,7 @@ Styles apply only via `.cu-toggle-input + .cu-toggle`: never put `cu-toggle` on 
 ```
 
 **Number Input** ⚡ Interactive
-`data-cu-number-input` on container, `data-cu-number-field` on `<input>`, `data-cu-number-decrement` / `data-cu-number-increment` on buttons. Give the buttons `type="button"` so they never submit a surrounding `<form>`.
+`data-cu-number-input` on container, `data-cu-number-field` on `<input>`, `data-cu-number-decrement` / `data-cu-number-increment` on buttons. Give the buttons `type="button"` so they never submit a surrounding `<form>`, and an `aria-label` when they only contain an icon. Astro `<NumberInput />` / Blade `<x-cu.number-input />` label them "Decrease" / "Increase"; localize with `decrementLabel` / `incrementLabel` (Blade `decrement-label="減少"` / `increment-label="增加"`).
 ```html
 <div class="cu-number-input" data-cu-number-input>
   <button type="button" class="cu-button cu-button-outline cu-button-icon-sm" data-cu-number-decrement aria-label="Decrease">−</button>
@@ -555,7 +565,7 @@ Active drag state: `cu-dropzone-active` class is toggled automatically. Dropped 
 
 **Transfer List** ⚡ Interactive — move items between two lists
 Classes: `cu-transfer-list`, `cu-transfer-list-panel`, `cu-transfer-list-header`, `cu-transfer-list-header-title`, `cu-transfer-list-header-count`, `cu-transfer-list-search`, `cu-transfer-list-search-input`, `cu-transfer-list-content`, `cu-transfer-list-item`, `cu-transfer-list-actions`, `cu-transfer-list-actions-button`
-Each item must be a `.cu-transfer-list-item` inside `.cu-transfer-list-content`, and both panels need a `.cu-transfer-list-content` (moved items are appended there). Action buttons need `type="button"`.
+Each item must be a `.cu-transfer-list-item` inside `.cu-transfer-list-content`, and both panels need a `.cu-transfer-list-content` (moved items are appended there). Action buttons need `type="button"` and an `aria-label` (they only contain an arrow icon). Astro `<TransferListActions />` / Blade `<x-cu.transfer-list.actions />` label them "Move to selected" / "Move to available"; localize with `toRightLabel` / `toLeftLabel` (Blade `to-right-label="移到已選"` / `to-left-label="移回可選"`).
 ```html
 <div class="cu-transfer-list" data-cu-transfer-list>
   <div class="cu-transfer-list-panel" data-cu-transfer-panel="left">
@@ -1674,6 +1684,7 @@ Data attributes: `data-cu-resizable`, `data-cu-resizable-panel`, `data-cu-resiza
 | Alert Dialog | — | `data-cu-alert-dialog-trigger="id"` | `data-cu-alert-dialog` (on `<dialog id="...">`) | `data-cu-alert-dialog-cancel`, `data-cu-alert-dialog-action` | — |
 | Toast | — | `data-cu-toast-trigger` | `data-cu-toast-container` | `data-cu-toast-close` | `data-cu-toast-title`, `data-cu-toast-description`, `data-cu-toast-variant`, `data-cu-toast-duration`, `data-cu-toast-max`, `data-cu-toast-close-text`. JS API: `CubbyUI.toast.show()`, `CubbyUI.toast.promise()` |
 | Input Clearable | `data-cu-input-clearable` | — | — | `data-cu-input-clear` | — |
+| Search Input | — | — | — | `data-cu-search-clear` (on the clear button inside `cu-input-search`) | — |
 | Alert Expandable | `data-cu-alert-expandable` | `data-cu-alert-expand-trigger` | `data-cu-alert-expandable-content` | — | — |
 | Data Table Expandable | `data-cu-data-table-expandable` | `data-cu-expand-row` | — | — | — |
 | Copy Button | — | `data-cu-copy="text"` / `data-cu-copy-target="#id"` | — | — | `data-cu-copy-label`, `data-cu-copy-success-text`, `data-cu-copy-error-text`, `data-cu-copy-duration`, `data-cu-copy-live`; states `data-cu-copied`, `data-cu-copy-failed` |

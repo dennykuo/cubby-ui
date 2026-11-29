@@ -49,5 +49,5 @@ export const Button = defineComponent({
 ## 驗證
 
 - `npm run spec:check` — `src/components/ui/` 與規格產生的結果逐字一致
-- `npm run test:spec`（`scripts/spec/parity.mjs`）— 依 props schema 取樣（`src/spec/samples.ts`：預設、每個 enum 值、boolean 兩態、全部非預設值，皆帶使用者 `class` / `id` / `style`），以 Vite + Astro Container API 渲染 Astro、以 `tests/blade-render/render-cases.php`（illuminate/view）渲染 Blade，parse5 正規化後必須相同；同一 prop 不同值的輸出相同也會失敗（分支遺失）。`--only A,B` 只比對指定元件，`--ref-git <rev>` 另與 git 版本中的 `.astro` 比對（重構規格時確認輸出不變）
+- `npm run test:spec`（`scripts/spec/parity.mjs`）— 依 props schema 取樣（`src/spec/samples.ts`：預設、每個 enum 值、boolean 兩態、全部非預設值，皆帶使用者 `class` / `id` / `style`），以 Vite + Astro Container API 渲染 Astro、以 `tests/blade-render/render-cases.php`（illuminate/view）渲染 Blade，parse5 正規化後必須相同；同一 prop 不同值的輸出相同也會失敗（分支遺失）；Astro 輸出中的 `<button>` / `<a href>` 要有無障礙名稱（`aria-label`、`aria-labelledby`、`title`，或 `aria-hidden` 以外的文字），純圖示按鈕請給 `aria-label`，要讓使用者翻譯時開一個帶預設值的 string prop（例如 SearchInput 的 `clearLabel`）；已知缺口列在 `parity.mjs` 的 `KNOWN_UNNAMED`，修好後移除。`--only A,B` 只比對指定元件，`--ref-git <rev>` 另與 git 版本中的 `.astro` 比對（重構規格時確認輸出不變）
 - `npm run test:blade` — 元件引用、未宣告變數、`php -l`、illuminate/view render smoke（含早期註冊方式的編譯）
