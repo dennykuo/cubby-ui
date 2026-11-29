@@ -20,8 +20,15 @@
   border: 4px solid transparent;
 }
 
+/* 滑鼠移入，或鍵盤焦點落在 trigger 上時顯示（trigger 為內層元素，或 cu-tooltip 本身可聚焦）。
+   用 :focus-visible 而非 Hover Card 的 :focus-within：提示是不可互動的純文字，不需要在焦點移進內容時保持開啟；
+   而滑鼠點擊按鈕也會讓按鈕取得焦點，:focus-within 會讓提示在指標移開後仍卡在畫面上，直到使用者點別處 */
 .cu-tooltip:hover::before,
-.cu-tooltip:hover::after {
+.cu-tooltip:hover::after,
+.cu-tooltip:focus-visible::before,
+.cu-tooltip:focus-visible::after,
+.cu-tooltip:has(:focus-visible)::before,
+.cu-tooltip:has(:focus-visible)::after {
   @apply visible opacity-100;
 }
 
