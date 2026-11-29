@@ -236,7 +236,8 @@ for (const spec of specs) {
 // 按鈕 / 連結要有無障礙名稱：aria-label、aria-labelledby、title，或 aria-hidden 以外的文字。
 // 純圖示的按鈕沒有名稱時，螢幕閱讀器只會念出「按鈕」。
 // KNOWN_UNNAMED 是已知缺口（TODO.md），修好後移除；清單內的元件已有名稱時也會報錯，避免清單過期。
-const KNOWN_UNNAMED = new Set(["NumberInput", "TransferListActions"]);
+/** @type {Set<string>} */
+const KNOWN_UNNAMED = new Set([]);
 const attrOf = (n, name) => (n.attrs || []).find((a) => a.name === name)?.value ?? null;
 const childrenOf = (n) => (n.content ? n.content.childNodes : n.childNodes || []);
 const visibleText = (n) =>

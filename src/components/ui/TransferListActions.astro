@@ -2,21 +2,25 @@
 // Generated from src/components/spec — do not edit (npm run spec:build)
 
 interface Props {
+  /** 移到右側清單按鈕的無障礙名稱（aria-label），非英文介面請傳入翻譯 */
+  toRightLabel?: string;
+  /** 移到左側清單按鈕的無障礙名稱（aria-label），非英文介面請傳入翻譯 */
+  toLeftLabel?: string;
   class?: string;
   [key: string]: any;
 }
 
-const { class: className, ...rest } = Astro.props;
+const { toRightLabel = "Move to selected", toLeftLabel = "Move to available", class: className, ...rest } = Astro.props;
 ---
 
 <div class:list={["cu-transfer-list-actions", className]} {...rest}>
-  <button type="button" class="cu-transfer-list-actions-button" data-cu-transfer-to-right disabled>
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <button type="button" class="cu-transfer-list-actions-button" data-cu-transfer-to-right disabled aria-label={toRightLabel}>
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <polyline points="9 18 15 12 9 6" />
     </svg>
   </button>
-  <button type="button" class="cu-transfer-list-actions-button" data-cu-transfer-to-left disabled>
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <button type="button" class="cu-transfer-list-actions-button" data-cu-transfer-to-left disabled aria-label={toLeftLabel}>
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <polyline points="15 18 9 12 15 6" />
     </svg>
   </button>

@@ -451,7 +451,7 @@ Astro `<SearchInput clearable />` / Blade `<x-cu.search-input clearable />` rend
 ```
 
 **Number Input** ⚡ Interactive
-`data-cu-number-input` on container, `data-cu-number-field` on `<input>`, `data-cu-number-decrement` / `data-cu-number-increment` on buttons. Give the buttons `type="button"` so they never submit a surrounding `<form>`.
+`data-cu-number-input` on container, `data-cu-number-field` on `<input>`, `data-cu-number-decrement` / `data-cu-number-increment` on buttons. Give the buttons `type="button"` so they never submit a surrounding `<form>`, and an `aria-label` when they only contain an icon. Astro `<NumberInput />` / Blade `<x-cu.number-input />` label them "Decrease" / "Increase"; localize with `decrementLabel` / `incrementLabel` (Blade `decrement-label="減少"` / `increment-label="增加"`).
 ```html
 <div class="cu-number-input" data-cu-number-input>
   <button type="button" class="cu-button cu-button-outline cu-button-icon-sm" data-cu-number-decrement aria-label="Decrease">−</button>
@@ -565,7 +565,7 @@ Active drag state: `cu-dropzone-active` class is toggled automatically. Dropped 
 
 **Transfer List** ⚡ Interactive — move items between two lists
 Classes: `cu-transfer-list`, `cu-transfer-list-panel`, `cu-transfer-list-header`, `cu-transfer-list-header-title`, `cu-transfer-list-header-count`, `cu-transfer-list-search`, `cu-transfer-list-search-input`, `cu-transfer-list-content`, `cu-transfer-list-item`, `cu-transfer-list-actions`, `cu-transfer-list-actions-button`
-Each item must be a `.cu-transfer-list-item` inside `.cu-transfer-list-content`, and both panels need a `.cu-transfer-list-content` (moved items are appended there). Action buttons need `type="button"`.
+Each item must be a `.cu-transfer-list-item` inside `.cu-transfer-list-content`, and both panels need a `.cu-transfer-list-content` (moved items are appended there). Action buttons need `type="button"` and an `aria-label` (they only contain an arrow icon). Astro `<TransferListActions />` / Blade `<x-cu.transfer-list.actions />` label them "Move to selected" / "Move to available"; localize with `toRightLabel` / `toLeftLabel` (Blade `to-right-label="移到已選"` / `to-left-label="移回可選"`).
 ```html
 <div class="cu-transfer-list" data-cu-transfer-list>
   <div class="cu-transfer-list-panel" data-cu-transfer-panel="left">

@@ -9,32 +9,32 @@ const locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(numberInputPage, locale);
 
 const usageCode = `<div class="cu-number-input" data-cu-number-input>
-  <button type="button" class="cu-number-input-button" data-cu-number-decrement>
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>
+  <button type="button" class="cu-number-input-button" data-cu-number-decrement aria-label="Decrease">
+    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>
   </button>
   <input class="cu-number-input-field" data-cu-number-field type="number" value="0" />
-  <button type="button" class="cu-number-input-button" data-cu-number-increment>
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+  <button type="button" class="cu-number-input-button" data-cu-number-increment aria-label="Increase">
+    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
   </button>
 </div>`.trim();
 
 const minMaxCode = `<div class="cu-number-input" data-cu-number-input>
-  <button type="button" class="cu-number-input-button" data-cu-number-decrement>
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>
+  <button type="button" class="cu-number-input-button" data-cu-number-decrement aria-label="Decrease">
+    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>
   </button>
   <input class="cu-number-input-field" data-cu-number-field type="number" value="1" min="1" max="10" step="1" />
-  <button type="button" class="cu-number-input-button" data-cu-number-increment>
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+  <button type="button" class="cu-number-input-button" data-cu-number-increment aria-label="Increase">
+    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
   </button>
 </div>`.trim();
 
 const disabledCode = `<div class="cu-number-input cu-number-input-disabled" data-cu-number-input>
-  <button type="button" class="cu-number-input-button" data-cu-number-decrement disabled>
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>
+  <button type="button" class="cu-number-input-button" data-cu-number-decrement aria-label="Decrease" disabled>
+    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>
   </button>
   <input class="cu-number-input-field" data-cu-number-field type="number" value="5" disabled />
-  <button type="button" class="cu-number-input-button" data-cu-number-increment disabled>
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+  <button type="button" class="cu-number-input-button" data-cu-number-increment aria-label="Increase" disabled>
+    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
   </button>
 </div>`.trim();
 
@@ -43,12 +43,12 @@ const withPrefixSuffixCode = `<div class="flex items-center gap-6">
     <label class="cu-label text-xs" for="ni-weight">Weight</label>
     <div class="flex items-center">
       <div class="cu-number-input" data-cu-number-input>
-        <button type="button" class="cu-number-input-button" data-cu-number-decrement>
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>
+        <button type="button" class="cu-number-input-button" data-cu-number-decrement aria-label="Decrease">
+          <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>
         </button>
         <input type="number" id="ni-weight" class="cu-number-input-field" data-cu-number-field value="75" min="0" max="500" />
-        <button type="button" class="cu-number-input-button" data-cu-number-increment>
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+        <button type="button" class="cu-number-input-button" data-cu-number-increment aria-label="Increase">
+          <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
         </button>
       </div>
       <span class="ml-2 text-sm text-muted-foreground">kg</span>
@@ -58,12 +58,12 @@ const withPrefixSuffixCode = `<div class="flex items-center gap-6">
     <label class="cu-label text-xs" for="ni-opacity">Opacity</label>
     <div class="flex items-center">
       <div class="cu-number-input" data-cu-number-input>
-        <button type="button" class="cu-number-input-button" data-cu-number-decrement>
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>
+        <button type="button" class="cu-number-input-button" data-cu-number-decrement aria-label="Decrease">
+          <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>
         </button>
         <input type="number" id="ni-opacity" class="cu-number-input-field" data-cu-number-field value="80" min="0" max="100" />
-        <button type="button" class="cu-number-input-button" data-cu-number-increment>
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+        <button type="button" class="cu-number-input-button" data-cu-number-increment aria-label="Increase">
+          <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
         </button>
       </div>
       <span class="ml-2 text-sm text-muted-foreground">%</span>
@@ -99,8 +99,9 @@ const currencyCode = `<div class="w-[250px]">
       <p class="text-base text-muted-foreground leading-relaxed" set:html={t.sections.usage.description} />
       <ComponentPreview code={usageCode}>
         <div class="cu-number-input" data-cu-number-input>
-          <button type="button" class="cu-number-input-button" data-cu-number-decrement>
+          <button type="button" class="cu-number-input-button" data-cu-number-decrement aria-label="Decrease">
             <svg
+              aria-hidden="true"
               xmlns="http://www.w3.org/2000/svg"
               width="16"
               height="16"
@@ -115,8 +116,9 @@ const currencyCode = `<div class="w-[250px]">
             </svg>
           </button>
           <input class="cu-number-input-field" data-cu-number-field type="number" value="0" />
-          <button type="button" class="cu-number-input-button" data-cu-number-increment>
+          <button type="button" class="cu-number-input-button" data-cu-number-increment aria-label="Increase">
             <svg
+              aria-hidden="true"
               xmlns="http://www.w3.org/2000/svg"
               width="16"
               height="16"
@@ -182,8 +184,9 @@ const currencyCode = `<div class="w-[250px]">
       <p class="text-base text-muted-foreground leading-relaxed" set:html={t.sections.withMinMax.description} />
       <ComponentPreview code={minMaxCode}>
         <div class="cu-number-input" data-cu-number-input>
-          <button type="button" class="cu-number-input-button" data-cu-number-decrement>
+          <button type="button" class="cu-number-input-button" data-cu-number-decrement aria-label="Decrease">
             <svg
+              aria-hidden="true"
               xmlns="http://www.w3.org/2000/svg"
               width="16"
               height="16"
@@ -198,8 +201,9 @@ const currencyCode = `<div class="w-[250px]">
             </svg>
           </button>
           <input class="cu-number-input-field" data-cu-number-field type="number" value="1" min="1" max="10" step="1" />
-          <button type="button" class="cu-number-input-button" data-cu-number-increment>
+          <button type="button" class="cu-number-input-button" data-cu-number-increment aria-label="Increase">
             <svg
+              aria-hidden="true"
               xmlns="http://www.w3.org/2000/svg"
               width="16"
               height="16"
@@ -224,8 +228,9 @@ const currencyCode = `<div class="w-[250px]">
       <p class="text-base text-muted-foreground leading-relaxed" set:html={t.sections.disabled.description} />
       <ComponentPreview code={disabledCode}>
         <div class="cu-number-input cu-number-input-disabled" data-cu-number-input>
-          <button type="button" class="cu-number-input-button" data-cu-number-decrement disabled>
+          <button type="button" class="cu-number-input-button" data-cu-number-decrement aria-label="Decrease" disabled>
             <svg
+              aria-hidden="true"
               xmlns="http://www.w3.org/2000/svg"
               width="16"
               height="16"
@@ -240,8 +245,9 @@ const currencyCode = `<div class="w-[250px]">
             </svg>
           </button>
           <input class="cu-number-input-field" data-cu-number-field type="number" value="5" disabled />
-          <button type="button" class="cu-number-input-button" data-cu-number-increment disabled>
+          <button type="button" class="cu-number-input-button" data-cu-number-increment aria-label="Increase" disabled>
             <svg
+              aria-hidden="true"
               xmlns="http://www.w3.org/2000/svg"
               width="16"
               height="16"
@@ -272,8 +278,9 @@ const currencyCode = `<div class="w-[250px]">
             </label>
             <div class="flex items-center">
               <div class="cu-number-input" data-cu-number-input>
-                <button type="button" class="cu-number-input-button" data-cu-number-decrement>
+                <button type="button" class="cu-number-input-button" data-cu-number-decrement aria-label="Decrease">
                   <svg
+                    aria-hidden="true"
                     xmlns="http://www.w3.org/2000/svg"
                     width="16"
                     height="16"
@@ -296,8 +303,9 @@ const currencyCode = `<div class="w-[250px]">
                   min="0"
                   max="500"
                 />
-                <button type="button" class="cu-number-input-button" data-cu-number-increment>
+                <button type="button" class="cu-number-input-button" data-cu-number-increment aria-label="Increase">
                   <svg
+                    aria-hidden="true"
                     xmlns="http://www.w3.org/2000/svg"
                     width="16"
                     height="16"
@@ -322,8 +330,9 @@ const currencyCode = `<div class="w-[250px]">
             </label>
             <div class="flex items-center">
               <div class="cu-number-input" data-cu-number-input>
-                <button type="button" class="cu-number-input-button" data-cu-number-decrement>
+                <button type="button" class="cu-number-input-button" data-cu-number-decrement aria-label="Decrease">
                   <svg
+                    aria-hidden="true"
                     xmlns="http://www.w3.org/2000/svg"
                     width="16"
                     height="16"
@@ -346,8 +355,9 @@ const currencyCode = `<div class="w-[250px]">
                   min="0"
                   max="100"
                 />
-                <button type="button" class="cu-number-input-button" data-cu-number-increment>
+                <button type="button" class="cu-number-input-button" data-cu-number-increment aria-label="Increase">
                   <svg
+                    aria-hidden="true"
                     xmlns="http://www.w3.org/2000/svg"
                     width="16"
                     height="16"
