@@ -62,6 +62,14 @@ const PROPS = [
 async function computed(page: Page, hrefs: string[], dark: boolean) {
   return page.evaluate(
     async ({ hrefs, PROPS, dark }) => {
+      // 換樣式表時，若「移除舊表 → 新表套用」之間沒有經過 style recalc，animation-name 前後相同，
+      // CSS 動畫不會重新開始：頁面載入時已播完的有限次動畫（浮層的 cu-float-in）不在 getAnimations() 裡，
+      // 量到結束值；有 recalc 則重新開始、量到起點。是否 recalc 取決於時機，兩次量測會不一致。
+      // 因此先以 animation-name: none 取消所有 CSS 動畫（getAnimations() 會 flush 樣式），換完樣式表再一起解除，
+      // 讓每個 CSS 動畫都在同一次 flush 重新建立，固定在起點比對（keyframes 的起點值也一併比對到）
+      const freeze = document.head.appendChild(document.createElement("style"));
+      freeze.textContent = "*, ::before, ::after { animation-name: none !important; }";
+      document.getAnimations();
       document.querySelectorAll('link[rel="stylesheet"]').forEach((l) => l.remove());
       await Promise.all(
         hrefs.map(
@@ -78,7 +86,8 @@ async function computed(page: Page, hrefs: string[], dark: boolean) {
         ),
       );
       document.documentElement.classList.toggle("dark", dark);
-      // 換樣式表觸發的轉場直接跳到結束值；無限循環的動畫（Skeleton、Spinner）固定在起點
+      freeze.remove();
+      // 換樣式表觸發的轉場直接跳到結束值；動畫（含無限循環的 Skeleton、Spinner）固定在起點
       document.getAnimations().forEach((a) => {
         if (a instanceof CSSTransition) a.finish();
         else {
