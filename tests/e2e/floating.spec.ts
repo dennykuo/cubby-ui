@@ -91,6 +91,37 @@ test.describe("浮層定位", () => {
     await page.mouse.wheel(0, 20);
     await expect.poll(async () => Math.round((await panel.boundingBox())!.y)).toBe(Math.round(before - 20));
   });
+
+  test("trigger 尺寸改變時面板跟著重新定位", async ({ page }) => {
+    // 例如 Multi Select 選取標籤換行使外框變高：面板不能停在原位蓋住 trigger
+    const trigger = page.locator("#dd-table [data-cu-dropdown-trigger]");
+    const panel = page.locator("#dd-table [data-cu-dropdown-content]");
+    await trigger.click();
+    await expectFullyVisible(panel);
+    await trigger.evaluate((el) => (el.style.height = "48px"));
+    await expect
+      .poll(async () => {
+        const [t, p] = await Promise.all([trigger.boundingBox(), panel.boundingBox()]);
+        return Math.round(p!.y - (t!.y + t!.height));
+      })
+      .toBe(4);
+  });
+
+  test("翻到上方的面板內容變少時仍貼齊 trigger", async ({ page }) => {
+    // 例如 Combobox 在視窗底部翻到上方後篩選：清單變矮，底緣不能離開 trigger
+    const trigger = page.locator("#pop-bottom [data-cu-popover-trigger]");
+    const panel = page.locator("#pop-bottom [data-cu-popover-content]");
+    await trigger.click();
+    await expectFullyVisible(panel);
+    await expect(panel).toHaveAttribute("data-cu-side", "top");
+    await panel.evaluate((el) => (el.textContent = "Short"));
+    await expect
+      .poll(async () => {
+        const [t, p] = await Promise.all([trigger.boundingBox(), panel.boundingBox()]);
+        return Math.round(t!.y - (p!.y + p!.height));
+      })
+      .toBe(8);
+  });
 });
 
 test.describe("Hover Card", () => {

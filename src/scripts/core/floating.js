@@ -84,7 +84,8 @@ export function positionFloating(panel, anchor, options = {}) {
 }
 
 /**
- * 建立浮層控制：show() 放進 top layer 並定位，開啟期間捲動 / 縮放時重新定位；hide() 移出 top layer。
+ * 建立浮層控制：show() 放進 top layer 並定位，開啟期間捲動 / 縮放視窗，或 anchor / 面板尺寸改變時重新定位；
+ * hide() 移出 top layer。
  * 面板的 `hidden` 屬性（或 display）仍由呼叫端切換，show() 需在面板可見後呼叫。
  * @param {HTMLElement} panel
  * @param {Element | (() => Element)} anchor anchor 元素，或回傳 anchor 的函式（Menubar 依目前選單決定）
@@ -123,9 +124,16 @@ export function createFloating(panel, anchor, options = {}) {
       if (!stop) {
         window.addEventListener("scroll", schedule, { capture: true, passive: true });
         window.addEventListener("resize", schedule, { passive: true });
+        // anchor 或面板尺寸改變時也要重新定位：例如 Multi Select 標籤換行使外框變高（面板會蓋住新的一行）、
+        // 翻到上方的 Combobox 篩選後清單變矮（底緣會離開 trigger）。排到下一個 frame，避免在 callback 內
+        // 改面板寬度（matchWidth）觸發 ResizeObserver loop 錯誤
+        const resize = new ResizeObserver(schedule);
+        resize.observe(getAnchor(), { box: "border-box" });
+        resize.observe(panel, { box: "border-box" });
         stop = function () {
           window.removeEventListener("scroll", schedule, { capture: true });
           window.removeEventListener("resize", schedule);
+          resize.disconnect();
           if (frame) cancelAnimationFrame(frame);
           frame = 0;
         };
