@@ -28,6 +28,57 @@ const style = (page: Page, selector: string, props: string[], pseudo?: string) =
     { props, pseudo },
   );
 
+type Span = Pick<Rect, "left" | "right">;
+type TimelineLayout = { root: Span; line: Span; items: { item: Span; dot: Span; text: Span }[] };
+
+const center = (s: Span) => (s.left + s.right) / 2;
+
+/** Timeline 各部位的水平位置。連接線是 `::before`，沒有 getBoundingClientRect，以計算後的 left / width / translate 換算 */
+const timeline = (page: Page, selector: string): Promise<TimelineLayout> =>
+  page.locator(selector).evaluate((root) => {
+    const span = (r: DOMRect) => ({ left: r.left, right: r.right });
+    const rootRect = root.getBoundingClientRect();
+    const line = getComputedStyle(root, "::before");
+    const lineLeft =
+      rootRect.left + parseFloat(line.left) + (line.translate === "none" ? 0 : parseFloat(line.translate));
+    return {
+      root: span(rootRect),
+      line: { left: lineLeft, right: lineLeft + parseFloat(line.width) },
+      items: Array.from(root.querySelectorAll(":scope > .cu-timeline-item"), (item) => {
+        const text = document.createRange();
+        text.selectNodeContents(item.querySelector(".cu-timeline-title")!);
+        return {
+          item: span(item.getBoundingClientRect()),
+          dot: span(item.querySelector(".cu-timeline-dot")!.getBoundingClientRect()),
+          text: span(text.getBoundingClientRect()),
+        };
+      }),
+    };
+  });
+
+/** 換成「距起始側的距離」：LTR 從左緣量、RTL 從右緣量；鏡像正確時 RTL 與同寬的 LTR 對照組數值相同 */
+const fromStart = ({ root, line, items }: TimelineLayout, dir: "ltr" | "rtl") => {
+  const out: Record<string, number> = {};
+  const put = (name: string, s: Span) => {
+    out[`${name} 起始側`] = dir === "ltr" ? s.left - root.left : root.right - s.right;
+    out[`${name} 結束側`] = dir === "ltr" ? s.right - root.left : root.right - s.left;
+  };
+  put("連接線", line);
+  items.forEach(({ item, dot, text }, i) => {
+    put(`第 ${i + 1} 項`, item);
+    put(`第 ${i + 1} 項圓點`, dot);
+    put(`第 ${i + 1} 項文字`, text);
+  });
+  return out;
+};
+
+const expectMirrored = (rtl: TimelineLayout, ltr: TimelineLayout) => {
+  const actual = fromStart(rtl, "rtl");
+  const expected = fromStart(ltr, "ltr");
+  expect(Object.keys(actual)).toEqual(Object.keys(expected));
+  for (const key of Object.keys(expected)) expect.soft(actual[key], key).toBeCloseTo(expected[key], 0);
+};
+
 test.beforeEach(async ({ page }) => {
   await openFixture(page, "rtl");
 });
@@ -173,4 +224,41 @@ test("Back to Top：預設在結束側角落，cu-back-to-top-left 在起始側"
   expect(await fromLeft("#btt-default")).toBeCloseTo(24, 0); // RTL：結束側 = 左
   expect(await fromRight("#btt-left")).toBeCloseTo(24, 0); // RTL：起始側 = 右
   expect(await fromLeft("#btt-ltr-left")).toBeCloseTo(24, 0); // LTR：起始側 = 左
+});
+
+// Timeline：先以 LTR 對照組錨定原本的版面（LTR 輸出不變），再驗證 RTL 是它的鏡像
+test("Timeline：連接線與圓點在右側，內容在圓點左側", async ({ page }) => {
+  const ltr = await timeline(page, "#timeline-ltr");
+  expect(ltr.line.left - ltr.root.left).toBeCloseTo(12, 0); // start-3
+  for (const { dot, text } of ltr.items) {
+    expect(center(dot) - ltr.root.left).toBeCloseTo(12, 0); // 圓點中心落在連接線上
+    expect(text.left - ltr.root.left).toBeCloseTo(44, 0); // ps-11
+  }
+  expectMirrored(await timeline(page, "#timeline"), ltr);
+});
+
+test("Timeline alternating：第一項在左半、第二項在右半，圓點在中線，文字靠向中線", async ({ page }) => {
+  const ltr = await timeline(page, "#timeline-alt-ltr");
+  const mid = center(ltr.root);
+  const [odd, even] = ltr.items;
+  expect(Math.abs(center(ltr.line) - mid)).toBeLessThanOrEqual(1);
+  // LTR：奇數項在右半（結束側）、偶數項在左半，文字都從中線外推 40px（ps-10 / pe-10 + text-end）
+  expect(odd.item.left).toBeCloseTo(mid, 0);
+  expect(even.item.right).toBeCloseTo(mid, 0);
+  for (const { dot } of ltr.items) expect(Math.abs(center(dot) - mid)).toBeLessThanOrEqual(1);
+  expect(odd.text.left - mid).toBeCloseTo(40, 0);
+  expect(mid - even.text.right).toBeCloseTo(40, 0);
+  expectMirrored(await timeline(page, "#timeline-alt"), ltr);
+});
+
+test("Timeline horizontal：第一項在最右，圓點在各項中央，連接線橫跨整列", async ({ page }) => {
+  const ltr = await timeline(page, "#timeline-h-ltr");
+  expect(ltr.items[0].item.left).toBeCloseTo(ltr.root.left, 0);
+  for (const { item, dot, text } of ltr.items) {
+    expect(center(dot)).toBeCloseTo(center(item), 0);
+    expect(center(text)).toBeCloseTo(center(item), 0);
+  }
+  expect(ltr.line.left).toBeCloseTo(ltr.root.left, 0);
+  expect(ltr.line.right).toBeCloseTo(ltr.root.right, 0);
+  expectMirrored(await timeline(page, "#timeline-h"), ltr);
 });

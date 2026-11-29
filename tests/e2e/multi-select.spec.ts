@@ -394,6 +394,24 @@ test.describe("Multi Select", () => {
     expect(errors).toEqual([]);
   });
 
+  test("標籤換行使外框變高時，面板跟著下移、不蓋住新的標籤", async ({ page }) => {
+    // 字型較寬的環境（例如 CI 的 Linux）標籤會換行；面板停在原位時會蓋住新的一行，移除按鈕點不到
+    const ms = multiSelect(page, "ms-frameworks");
+    await ms.root.evaluate((el) => (el.style.width = "160px"));
+    await ms.trigger.click();
+    const initial = (await ms.control.boundingBox())!.height;
+    for (const name of ["Angular", "Svelte", "Astro"]) await ms.item(name).click();
+    await expect.poll(async () => (await ms.control.boundingBox())!.height).toBeGreaterThan(initial + 10);
+    await expect
+      .poll(async () => {
+        const [c, p] = await Promise.all([ms.control.boundingBox(), ms.content.boundingBox()]);
+        return Math.round(p!.y - (c!.y + c!.height));
+      })
+      .toBe(4);
+    await ms.removeBtn("astro").click();
+    await expect.poll(ms.tagLabels).toEqual(["Angular", "Svelte"]);
+  });
+
   test("放在 <form> 內：開啟、選取、移除標籤都不會送出表單", async ({ page }) => {
     const ms = multiSelect(page, "ms-preset");
     await ms.trigger.click();

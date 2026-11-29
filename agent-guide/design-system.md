@@ -23,7 +23,7 @@
 
 ## 書寫方向（RTL）
 
-元件 CSS 的水平方向一律用邏輯屬性：`ms-*` / `me-*`、`ps-*` / `pe-*`、`start-*` / `end-*`（不用 Tailwind 4.2 才有的 `inset-s-*`，`dist/tailwind/` 由使用者自己的 Tailwind v4 編譯）、`border-s` / `border-e`、`rounded-s-*` / `rounded-e-*` / `rounded-ss/se/es/ee-*`、`text-start` / `text-end`，原生屬性用 `margin-inline-start`、`inset-inline-end` 等。沒有邏輯版本的（漸層方向、箭頭圖示）以 `:dir(rtl)` 覆寫（例如 Tabs 捲動按鈕）。JS 讀寫水平捲動時注意 RTL 的 `scrollLeft` 由 0 往負值走（Tabs 以 `Math.abs(scrollLeft)` 判斷距離起始側）。`tests/e2e/rtl.spec.ts`（`fixtures/rtl.html`）驗證鏡像，`tabs-scroll.spec.ts` 驗證捲動方向。
+元件 CSS 的水平方向一律用邏輯屬性：`ms-*` / `me-*`、`ps-*` / `pe-*`、`start-*` / `end-*`（不用 Tailwind 4.2 才有的 `inset-s-*`，`dist/tailwind/` 由使用者自己的 Tailwind v4 編譯）、`border-s` / `border-e`、`rounded-s-*` / `rounded-e-*` / `rounded-ss/se/es/ee-*`、`text-start` / `text-end`，原生屬性用 `margin-inline-start`、`inset-inline-end` 等。沒有邏輯版本的（漸層方向、箭頭圖示、以 `translate` 置中對齊的定位）以 `:dir(rtl)` 覆寫（例如 Tabs 捲動按鈕、Timeline 圓點與 alternating 中線）。JS 讀寫水平捲動時注意 RTL 的 `scrollLeft` 由 0 往負值走（Tabs 以 `Math.abs(scrollLeft)` 判斷距離起始側）。`tests/e2e/rtl.spec.ts`（`fixtures/rtl.html`）驗證鏡像，`tabs-scroll.spec.ts` 驗證捲動方向。
 
 刻意維持實體方向（新增元件時比照）：
 
@@ -31,7 +31,6 @@
 - **由 JS 以實體座標計算**：Tour 箭頭與定位、Image Compare、Color Picker 指標、Rating 半星（`clientX` / `left %`、`clip-path`）、Toggle thumb（`translate-x`）
 - **滑入動畫**：Sidebar overlay、Header 行動版面板（`left-0` / `right-0` 搭配 `translateX`）
 - **圖示與裝飾**：Carousel prev / next 箭頭、Data Table / Tree View 的 chevron 旋轉、Progress 漸層與條紋、Marquee / Skeleton 漸層、Avatar forced colors 的 away 漸層、Floating Label 的 `origin-top-left`（只用 translateY，不影響畫面）
-- **已知限制**：Timeline 的 alternating / horizontal 變體以 `-translate-x-1/2` 對齊線條並覆寫基礎版的 inset，RTL 下版面不會鏡像（基礎版正常）；需要時以 `:dir(rtl)` 為兩個變體各寫一組
 
 Back to Top 預設在結束側角落，`cu-back-to-top-left` 放在起始側（LTR 左下、RTL 右下）——名稱沿用舊版，語意為「預設的另一側」。
 
@@ -82,9 +81,9 @@ Back to Top 預設在結束側角落，`cu-back-to-top-left` 放在起始側（L
 - Avatar 方形變體：`cu-avatar-square`（`rounded-lg`）
 - Badge 脈衝動畫：`cu-badge-dot-animated`（在 `cu-badge-dot` 基礎上加入 pulse 動畫）
 - Toast action 按鈕：`cu-toast-action`（容器）+ `cu-toast-action-btn`（按鈕樣式）
-- Timeline 交錯排列：`cu-timeline-alternating`（置中軸線，`:nth-child(odd/even)` 左右交替）；水平排列：`cu-timeline-horizontal`（flex 橫向）
+- Timeline 交錯排列：`cu-timeline-alternating`（置中軸線，`:nth-child(odd/even)` 在結束側 / 起始側半邊交替，LTR 第一項在右半）；水平排列：`cu-timeline-horizontal`（flex 橫向）
 - Timeline dot 色彩背景使用 `color-mix(in srgb, var(--color-*) 12%, var(--color-background))` 產生不透明實色，避免直線透過圓圈顯示
-- Timeline alternating/horizontal dot 使用 `translate` 置中對齊線條（alternating: `left-0 -translate-x-1/2` / `right-0 translate-x-1/2`；horizontal: `left-1/2 -translate-x-1/2 top-0`）
+- Timeline dot 以 `translate` 置中對齊線條：基礎版 `-start-8 -translate-x-1/2`，`:dir(rtl)` 改為 `translate-x-1/2`（往起始側退半個寬度）；horizontal（`start-1/2`）與 alternating 奇數項（`start-0`）沿用這組，alternating 偶數項為 `end-0 translate-x-1/2`、RTL 反向；alternating 中線 `start-1/2 -translate-x-px`、RTL 為 `translate-x-px`。`rtl.spec.ts` 以同頁 LTR 對照組比對三種排列的鏡像
 - Progress 多段：`cu-progress-multi`（flex 容器，多個 `cu-progress-bar` 彩色段落）；環形 `cu-progress-circular`（SVG-based，`stroke-dasharray/dashoffset` 控制填充）
 - Input 可清除：`cu-input-clearable` + `cu-input-clear`（清除按鈕，JS 控制顯隱）
 - Alert 可展開：`cu-alert-expandable-content`（`grid-template-rows: 0fr/1fr` 動畫）+ `cu-alert-expand-trigger`

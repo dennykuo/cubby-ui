@@ -124,6 +124,83 @@
       ></button>
     </div>
 
+    <!--
+      Timeline 三種排列；同頁 LTR 對照組用相同文字，spec 以「距起始側的距離」比對 RTL 是否為 LTR 的鏡像。
+      基礎版：連接線與圓點在起始側（右），內容在圓點的結束側。
+      alternating：第一項在結束側半邊（左）、第二項在起始側半邊（右），圓點落在中線，文字靠向中線。
+      horizontal：第一項在最右，圓點在各項中央，連接線橫跨整列。
+    -->
+    <div id="timeline" class="cu-timeline">
+      <div class="cu-timeline-item">
+        <div class="cu-timeline-dot"></div>
+        <div class="cu-timeline-content"><p class="cu-timeline-title">حدث</p></div>
+      </div>
+      <div class="cu-timeline-item">
+        <div class="cu-timeline-dot"></div>
+        <div class="cu-timeline-content"><p class="cu-timeline-title">حدث آخر</p></div>
+      </div>
+    </div>
+    <div id="timeline-alt" class="cu-timeline cu-timeline-alternating">
+      <div class="cu-timeline-item">
+        <div class="cu-timeline-dot"></div>
+        <div class="cu-timeline-content"><p class="cu-timeline-title">حدث</p></div>
+      </div>
+      <div class="cu-timeline-item">
+        <div class="cu-timeline-dot"></div>
+        <div class="cu-timeline-content"><p class="cu-timeline-title">حدث آخر</p></div>
+      </div>
+    </div>
+    <div id="timeline-h" class="cu-timeline cu-timeline-horizontal">
+      <div class="cu-timeline-item">
+        <div class="cu-timeline-dot"></div>
+        <div class="cu-timeline-content"><p class="cu-timeline-title">حدث</p></div>
+      </div>
+      <div class="cu-timeline-item">
+        <div class="cu-timeline-dot"></div>
+        <div class="cu-timeline-content"><p class="cu-timeline-title">حدث آخر</p></div>
+      </div>
+      <div class="cu-timeline-item">
+        <div class="cu-timeline-dot"></div>
+        <div class="cu-timeline-content"><p class="cu-timeline-title">نهاية</p></div>
+      </div>
+    </div>
+    <div dir="ltr">
+      <div id="timeline-ltr" class="cu-timeline">
+        <div class="cu-timeline-item">
+          <div class="cu-timeline-dot"></div>
+          <div class="cu-timeline-content"><p class="cu-timeline-title">حدث</p></div>
+        </div>
+        <div class="cu-timeline-item">
+          <div class="cu-timeline-dot"></div>
+          <div class="cu-timeline-content"><p class="cu-timeline-title">حدث آخر</p></div>
+        </div>
+      </div>
+      <div id="timeline-alt-ltr" class="cu-timeline cu-timeline-alternating">
+        <div class="cu-timeline-item">
+          <div class="cu-timeline-dot"></div>
+          <div class="cu-timeline-content"><p class="cu-timeline-title">حدث</p></div>
+        </div>
+        <div class="cu-timeline-item">
+          <div class="cu-timeline-dot"></div>
+          <div class="cu-timeline-content"><p class="cu-timeline-title">حدث آخر</p></div>
+        </div>
+      </div>
+      <div id="timeline-h-ltr" class="cu-timeline cu-timeline-horizontal">
+        <div class="cu-timeline-item">
+          <div class="cu-timeline-dot"></div>
+          <div class="cu-timeline-content"><p class="cu-timeline-title">حدث</p></div>
+        </div>
+        <div class="cu-timeline-item">
+          <div class="cu-timeline-dot"></div>
+          <div class="cu-timeline-content"><p class="cu-timeline-title">حدث آخر</p></div>
+        </div>
+        <div class="cu-timeline-item">
+          <div class="cu-timeline-dot"></div>
+          <div class="cu-timeline-content"><p class="cu-timeline-title">نهاية</p></div>
+        </div>
+      </div>
+    </div>
+
     <script src="../../../dist/core/cubby-ui.js"></script>
   </body>
 </html>
